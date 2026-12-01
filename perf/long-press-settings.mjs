@@ -17,8 +17,27 @@ if (!appId) {
   process.exit(1);
 }
 
-const capture = (command, args) =>
-  spawnSync(command, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+const android = appId === 'com.templewallet';
+
+const restartAdb = () => {
+  spawnSync('adb', ['kill-server'], { stdio: 'ignore' });
+  spawnSync('adb', ['start-server'], { stdio: 'ignore' });
+};
+
+const capture = (command, args) => {
+  const result = spawnSync(command, args, {
+    encoding: 'utf8',
+    maxBuffer: 32 * 1024 * 1024,
+    timeout: android ? 90000 : undefined,
+    killSignal: 'SIGKILL'
+  });
+  if (android && result.error?.code === 'ETIMEDOUT') {
+    process.stdout.write('MAESTRO_DRIVER_STALL Android driver produced no result before the hold timed out\n');
+    restartAdb();
+    process.exit(1);
+  }
+  return result;
+};
 
 // Platform and device are top-level maestro options. hierarchy rejects them
 // after its subcommand, and an Android emulator is chosen when one is connected.
@@ -61,7 +80,9 @@ const findInTree = node => {
 };
 
 const settingsCenter = () => {
-  const hierarchy = capture('maestro', [...target, 'hierarchy']);
+  const hierarchyArgs = [...target, 'hierarchy'];
+  if (android) hierarchyArgs.push('--no-reinstall-driver');
+  const hierarchy = capture('maestro', hierarchyArgs);
   if (hierarchy.status !== 0) {
     process.stderr.write(hierarchy.stderr || hierarchy.stdout || 'maestro hierarchy failed\n');
     process.exit(hierarchy.status ?? 1);
@@ -95,10 +116,20 @@ fs.writeFileSync(
 `
 );
 const testArgs = [...target, 'test'];
+if (android) testArgs.push('--no-reinstall-driver');
 if (process.env.MAESTRO_ARTIFACTS) {
   fs.mkdirSync(process.env.MAESTRO_ARTIFACTS, { recursive: true });
   testArgs.push('--debug-output', process.env.MAESTRO_ARTIFACTS, '--flatten-debug-output');
 }
 testArgs.push(flow);
-const pressed = spawnSync('maestro', testArgs, { stdio: 'inherit' });
+const pressed = spawnSync('maestro', testArgs, {
+  stdio: 'inherit',
+  timeout: android ? 90000 : undefined,
+  killSignal: 'SIGKILL'
+});
+if (android && pressed.error?.code === 'ETIMEDOUT') {
+  process.stdout.write('MAESTRO_DRIVER_STALL Android driver produced no result before the hold timed out\n');
+  restartAdb();
+  process.exit(1);
+}
 if (pressed.status !== 0) process.exit(pressed.status ?? 1);

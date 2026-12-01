@@ -1,0 +1,31 @@
+# Opens Manage assets on Collectibles and flings to the end of that list.
+appId: ${APP_ID}
+name: Scroll manage collectibles
+---
+- tapOn:
+    id: "Tab/Wallet"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Manage Assets Button"
+    timeout: 30000
+- tapOn:
+    id: "Wallet/Manage Assets Button"
+- tapOn:
+    id: "Manage Assets/Collectibles Tab"
+- extendedWaitUntil:
+    visible:
+      id: "Manage Assets/Collectibles List"
+    timeout: 30000
+- repeat:
+    times: 10
+    commands:
+      - swipe:
+          start: "50%, 82%"
+          end: "50%, 22%"
+          duration: 100
+- tapOn:
+    id: "Header/Back Button"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Token List"
+    timeout: 30000

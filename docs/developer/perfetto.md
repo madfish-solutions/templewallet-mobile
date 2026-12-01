@@ -3,7 +3,7 @@
 Record with:
 
 ```bash
-MYAPP_UPLOAD_STORE_PASSWORD=... MYAPP_UPLOAD_KEY_PASSWORD=... yarn android:perfetto
+yarn android:perfetto
 ```
 
 Open the file in `perfetto-reports/` at [ui.perfetto.dev](https://ui.perfetto.dev). The trace stays in the browser.

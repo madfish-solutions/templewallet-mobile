@@ -3,8 +3,8 @@
 //   node perf/compare.mjs --platform ios --profile etherlink base=... mine=.
 //   node perf/compare.mjs --platform ios --flow tokens --iterations 5 base=... mine=.
 //
-// Start the proxy first, with TW_API_CACHE pointed at the same directory:
-//   TW_API_CACHE=api-cache TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
+// Start the proxy first. TW_API_CACHE is read from .env.perf:
+//   TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
 import { validateAddress, ValidationResult } from '@taquito/utils';
 import { isAddress } from 'viem';
 import { spawn } from 'node:child_process';
@@ -13,10 +13,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import dotenv from 'dotenv';
+
 import { countFreezes } from './freezes.mjs';
 import { writeReport } from './results.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+dotenv.config({ path: path.join(root, '.env.perf') });
 
 // A name copied from a shell or an editor can carry a BOM, a trailing space, or a
 // carriage return. It still shows up when the environment is printed, and
@@ -29,13 +32,23 @@ const canonicalizeEnv = () => {
     if (process.env[canonical] === undefined) process.env[canonical] = value;
     delete process.env[key];
   }
-  for (const name of ['MYAPP_UPLOAD_STORE_PASSWORD', 'MYAPP_UPLOAD_KEY_PASSWORD']) {
+  for (const name of [
+    'MYAPP_UPLOAD_STORE_PASSWORD',
+    'MYAPP_UPLOAD_KEY_PASSWORD',
+    'DEFAULT_HD_ACCOUNT_SEED_PHRASE',
+    'DEFAULT_PASSWORD'
+  ]) {
     const value = process.env[name];
-    if (typeof value === 'string') process.env[name] = value.replace(/\r$/, '');
+    if (typeof value === 'string') process.env[name] = value.replace(/\r$/, '').trim();
   }
 };
 
 canonicalizeEnv();
+
+if (!process.env.DEFAULT_HD_ACCOUNT_SEED_PHRASE || !process.env.DEFAULT_PASSWORD) {
+  process.stderr.write('Set DEFAULT_HD_ACCOUNT_SEED_PHRASE and DEFAULT_PASSWORD in .env.perf.\n');
+  process.exit(1);
+}
 
 const PROFILES = {
   tezos: { name: 'whale-tezos', address: 'tz2RDjqC2bpUPvy43C7DNFNUuV6Ma5R9fcab' },
@@ -51,14 +64,19 @@ const FLOW_DEPS = {
   unlock: [],
   tokens: [],
   nfts: [],
+  send: [],
+  activity: [],
+  assets: [],
+  collectible: [],
+  buy: [],
   network: ['tokens', 'nfts'],
   jank: []
 };
-const PROBE_ORDER = ['unlock', 'tokens', 'nfts', 'network', 'jank'];
+const PROBE_ORDER = ['unlock', 'tokens', 'nfts', 'network', 'send', 'activity', 'assets', 'collectible', 'buy', 'jank'];
 
 const usage = () => {
   process.stderr.write(
-    'Usage: node perf/compare.mjs --platform android|ios [--profile tezos|etherlink] [--account address] [--unlocks 5] [--flow unlock|tokens|nfts|network|jank] [--iterations N] [--no-warmup] [--out dir] name=ref ...\n'
+    'Usage: node perf/compare.mjs --platform android|ios [--profile tezos|etherlink] [--account address] [--unlocks 5] [--flow unlock|tokens|nfts|send|activity|assets|collectible|buy|network|jank] [--iterations N] [--no-warmup] [--out dir] name=ref ...\n'
   );
   process.exit(1);
 };
@@ -114,6 +132,8 @@ const activeProbes = flowName
   : PROBE_ORDER;
 
 const profile = whaleAccount ? { name: 'custom', address: whaleAccount } : PROFILES[profileName];
+// The same visible NFT cell is opened on every version. 0–2 stays inside the first grid rows.
+const nftIndex = Math.floor(Math.random() * 3);
 const appId = APP_IDS[platform];
 let maestroDevice = '';
 const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
@@ -163,7 +183,8 @@ const measureEnv = () => {
     APP_ID: appId,
     HERMES_PROFILE: '1',
     WHALE_NAME: profile.name,
-    WHALE_ADDRESS: profile.address
+    WHALE_ADDRESS: profile.address,
+    NFT_INDEX: String(nftIndex)
   };
   delete env.MYAPP_UPLOAD_STORE_PASSWORD;
   delete env.MYAPP_UPLOAD_KEY_PASSWORD;
@@ -173,17 +194,49 @@ const measureEnv = () => {
 
 const relaunches = new Set(['maestro/import-wallet.yaml', 'maestro/perf-unlock-screen.yaml', 'maestro/perf-jank.yaml']);
 
-const maestro = async (flow, log, artifacts) => {
+// A driver sometimes never opens its port, or dies in the middle of a command.
+// Before the wallet exists, the version starts over. Afterwards the wallet is
+// locked and unlocked, and the flow that failed runs once more.
+const DRIVER_RESTARTS = 2;
+let walletImported = false;
+let recoveringDriver = false;
+
+class RestartTests extends Error {
+  constructor() {
+    super('The UI driver failed before the wallet was imported');
+  }
+}
+
+const driverTimedOut = result => {
+  if (typeof result?.out !== 'string') return false;
+  if (platform === 'android') {
+    return (
+      result.out.includes('AndroidDriverTimeoutException') ||
+      result.out.includes('MAESTRO_DRIVER_STALL') ||
+      result.out.includes('DeviceServerDiedException')
+    );
+  }
+  return (
+    result.out.includes('IOSDriverTimeoutException') ||
+    result.out.includes('Address already in use') ||
+    result.out.includes('Device unreachable') ||
+    result.out.includes('MAESTRO_DRIVER_LOST')
+  );
+};
+
+const runMaestro = async (flow, log, artifacts, extraEnv = {}) => {
+  const env = { ...measureEnv(), ...extraEnv };
   // MAESTRO_MS is the Maestro run. Flushing the trace happens after that line.
   if (platform === 'ios' && artifacts) {
     const traced = await run('bash', [path.join(root, 'xctrace-test.sh')], {
       env: {
-        ...measureEnv(),
+        ...env,
         MAESTRO_FLOW: flow,
         MAESTRO_ARTIFACTS: artifacts,
         XCTRACE_OUT_DIR: artifacts,
-        // Animation Hitches keeps the Time Profiler chart and adds hitch and hang rows.
-        XCTRACE_TEMPLATE: process.env.XCTRACE_TEMPLATE || 'Animation Hitches',
+        // Time Profiler opens in Instruments on the simulator. Animation Hitches
+        // needs a physical device; on a simulator it saves an empty .trace shell.
+        XCTRACE_TEMPLATE: process.env.XCTRACE_TEMPLATE || 'Time Profiler',
         XCTRACE_RELAUNCH: relaunches.has(flow) ? '1' : '0',
         HOST_VIDEO: '0',
         ...(maestroDevice ? { XCTRACE_DEVICE: maestroDevice } : {})
@@ -202,7 +255,7 @@ const maestro = async (flow, log, artifacts) => {
   if (platform === 'android' && artifacts) {
     const traced = await run('bash', [path.join(root, 'android-test.sh'), 'perfetto'], {
       env: {
-        ...measureEnv(),
+        ...env,
         SKIP_INSTALL: '1',
         MAESTRO_FLOW: flow,
         MAESTRO_ARTIFACTS: artifacts,
@@ -219,9 +272,28 @@ const maestro = async (flow, log, artifacts) => {
     };
   }
   return run('bash', [path.join(root, 'maestro-test.sh'), flow], {
-    env: { ...measureEnv(), ...(artifacts ? { MAESTRO_ARTIFACTS: artifacts } : {}) },
+    env: { ...env, ...(artifacts ? { MAESTRO_ARTIFACTS: artifacts } : {}) },
     log
   });
+};
+
+const recoverDriver = async log => {
+  process.stdout.write('The UI driver stopped answering. Locking and unlocking the wallet, then retrying the last flow.\n');
+  recoveringDriver = true;
+  try {
+    return runMaestro('maestro/perf-lock-unlock.yaml', log);
+  } finally {
+    recoveringDriver = false;
+  }
+};
+
+const maestro = async (flow, log, artifacts, extraEnv = {}) => {
+  const result = await runMaestro(flow, log, artifacts, extraEnv);
+  if (recoveringDriver || !driverTimedOut(result)) return result;
+  if (!walletImported) throw new RestartTests();
+  const recovered = await recoverDriver(log);
+  if (recovered.status !== 0) return result;
+  return runMaestro(flow, log, artifacts, extraEnv);
 };
 
 const readStats = () => {
@@ -240,7 +312,8 @@ const readStats = () => {
 const ignoredBuildFiles = () => {
   const files = ['android/local.properties', 'android/sentry.properties', 'ios/sentry.properties', 'ios/.xcode.env.local'];
   for (const name of fs.readdirSync(root)) {
-    if (name === '.env' || (name.startsWith('.env.') && name !== '.env.dist')) files.push(name);
+    // .env.perf holds the wallet seed and stays in this checkout. The release build reads .env.
+    if (name === '.env' || (name.startsWith('.env.') && name !== '.env.dist' && name !== '.env.perf')) files.push(name);
   }
   const appDir = path.join(root, 'android', 'app');
   if (fs.existsSync(appDir)) {
@@ -341,7 +414,7 @@ const install = version => {
     platform === 'android' &&
     (!process.env.MYAPP_UPLOAD_STORE_PASSWORD || !process.env.MYAPP_UPLOAD_KEY_PASSWORD)
   ) {
-    throw new Error('Set MYAPP_UPLOAD_STORE_PASSWORD and MYAPP_UPLOAD_KEY_PASSWORD.');
+    throw new Error('Set MYAPP_UPLOAD_STORE_PASSWORD and MYAPP_UPLOAD_KEY_PASSWORD in .env.perf.');
   }
   const env = {
     ...process.env,
@@ -385,10 +458,10 @@ const collectHermes = (version, artifacts, startedAt) => {
 // A relaunch drops samples that were recorded in the previous process, so those
 // flows start sampling themselves once the new process is up. Every other flow
 // is bracketed here. The stop link writes the file the collect step converts.
-const maestroProfiled = async (version, flow, log, artifacts) => {
+const maestroProfiled = async (version, flow, log, artifacts, extraEnv) => {
   const startedAt = Date.now();
   if (!relaunches.has(flow)) await maestro('maestro/hermes-start.yaml', log);
-  const result = await maestro(flow, log, artifacts);
+  const result = await maestro(flow, log, artifacts, extraEnv);
   await maestro('maestro/hermes-stop.yaml', log);
   await collectHermes(version, path.join(artifacts, 'hermes'), startedAt);
   return result;
@@ -432,6 +505,23 @@ const collectCrashes = async (version, startedAt) => {
 };
 
 const measure = async version => {
+  for (let attempt = 0; attempt <= DRIVER_RESTARTS; attempt += 1) {
+    walletImported = false;
+    try {
+      await measureOnce(version);
+      return;
+    } catch (error) {
+      if (!(error instanceof RestartTests)) throw error;
+      if (attempt === DRIVER_RESTARTS) {
+        process.stdout.write('Android driver timed out before the wallet was imported. This version stops here.\n');
+        return;
+      }
+      process.stdout.write('Android driver timed out before the wallet was imported. Restarting these tests.\n');
+    }
+  }
+};
+
+const measureOnce = async version => {
   const startedAt = Date.now();
   const slot = name => path.join(dir, 'artifacts', version.name, name);
   try {
@@ -449,15 +539,24 @@ const measure = async version => {
 
     const imported = await maestroProfiled(version, 'maestro/import-wallet.yaml', setupLog, slot('setup-import'));
     if (imported.status !== 0) return;
+    walletImported = true;
     // Maestro's long press always lasts 3s. Settings opens Debug after 4s, so the
     // hold is injected here and the flow continues in Maestro.
-    const held = await run(process.execPath, [path.join(root, 'perf', 'long-press-settings.mjs')], {
-      env: { ...measureEnv(), MAESTRO_ARTIFACTS: slot('setup-settings') },
-      log: setupLog
-    });
+    const holdSettings = () =>
+      run(process.execPath, [path.join(root, 'perf', 'long-press-settings.mjs')], {
+        env: { ...measureEnv(), MAESTRO_ARTIFACTS: slot('setup-settings') },
+        log: setupLog
+      });
+    let held = await holdSettings();
+    if (driverTimedOut(held)) {
+      const recovered = await recoverDriver(setupLog);
+      if (recovered.status === 0) held = await holdSettings();
+    }
     if (held.status !== 0) return;
     const watched = await maestroProfiled(version, 'maestro/perf-watch-only.yaml', setupLog, slot('setup-watch'));
     if (watched.status !== 0) return;
+    const accounts = await maestroProfiled(version, 'maestro/perf-create-accounts.yaml', setupLog, slot('setup-accounts'));
+    if (accounts.status !== 0) return;
 
     if (warmup) {
       const filled = await run('python3', [path.join(root, 'api-cache.py'), '--fill'], {
@@ -567,6 +666,90 @@ const measure = async version => {
       }
     }
 
+    const runCounted = async (probe, flow) => {
+      const probeLog = log(probe);
+      await runs(repeatCount(probe), async index => {
+        const result = await annotate(
+          await maestroProfiled(version, flow, probeLog, slot(`${probe}-${index + 1}`))
+        );
+        resultLine(probeLog, {
+          probe,
+          freezes: result.freezes,
+          freezeMs: result.freezeMs,
+          ok: result.status === 0
+        });
+      });
+    };
+
+    if (activeProbes.includes('send')) {
+      const sendLog = log('send');
+      await runs(repeatCount('send'), async index => {
+        // Send is disabled on the watch-only account. Measure it from Account 1, then return.
+        const onHdAccount = await maestro('maestro/perf-select-account.yaml', sendLog, undefined, {
+          ACCOUNT_QUERY: 'Account 1'
+        });
+        if (onHdAccount.status !== 0) {
+          resultLine(sendLog, {
+            probe: 'send',
+            freezes: null,
+            freezeMs: null,
+            ok: false
+          });
+          return;
+        }
+        const result = await annotate(
+          await maestroProfiled(version, 'maestro/perf-send.yaml', sendLog, slot(`send-${index + 1}`))
+        );
+        const backToWhale = await maestro('maestro/perf-select-account.yaml', sendLog, undefined, {
+          ACCOUNT_QUERY: profile.name
+        });
+        resultLine(sendLog, {
+          probe: 'send',
+          freezes: result.freezes,
+          freezeMs: result.freezeMs,
+          ok: result.status === 0 && backToWhale.status === 0
+        });
+      });
+    }
+    if (activeProbes.includes('activity')) await runCounted('activity', 'maestro/perf-activity.yaml');
+    if (activeProbes.includes('assets')) await runCounted('assets', 'maestro/perf-assets.yaml');
+    if (activeProbes.includes('collectible')) await runCounted('collectible', 'maestro/perf-collectible.yaml');
+
+    if (activeProbes.includes('buy')) {
+      const buyLog = log('buy');
+      await runs(repeatCount('buy'), async index => {
+        const onHdAccount = await maestro('maestro/perf-select-account.yaml', buyLog, undefined, {
+          ACCOUNT_QUERY: 'Account 1'
+        });
+        if (onHdAccount.status !== 0) {
+          resultLine(buyLog, {
+            probe: 'buy',
+            cryptoFreezes: null,
+            cryptoFreezeMs: null,
+            cardFreezes: null,
+            cardFreezeMs: null,
+            ok: false
+          });
+          return;
+        }
+        const crypto = await annotate(
+          await maestroProfiled(version, 'maestro/perf-buy-crypto.yaml', buyLog, slot(`buy-${index + 1}-crypto`))
+        );
+        const card = await annotate(
+          await maestroProfiled(version, 'maestro/perf-buy-card.yaml', buyLog, slot(`buy-${index + 1}-card`))
+        );
+        await maestro('maestro/perf-select-account.yaml', buyLog, undefined, { ACCOUNT_QUERY: profile.name });
+        resultLine(buyLog, {
+          probe: 'buy',
+          cryptoFreezes: crypto.freezes,
+          cryptoFreezeMs: crypto.freezeMs,
+          cardFreezes: card.freezes,
+          cardFreezeMs: card.freezeMs,
+          ok: crypto.status === 0 && card.status === 0
+        });
+      });
+    }
+
     if (activeProbes.includes('jank')) {
       const jankLog = log('jank');
       await runs(repeatCount('jank'), async index => {
@@ -581,7 +764,7 @@ const measure = async version => {
           video: traced.video,
           freezes: traced.freezes,
           freezeMs: traced.freezeMs,
-          ok: traced.status === 0 && Boolean(traced.trace)
+          ok: traced.status === 0
         });
       });
     }
@@ -618,6 +801,7 @@ const main = async () => {
   process.stdout.write(`Comparison: ${dir}\n`);
   process.stdout.write(`API cache: ${cacheDir}\n`);
   process.stdout.write(`Watch-only ${profileName}: ${profile.address}\n`);
+  process.stdout.write(`Collectible cell index: ${nftIndex}\n`);
   if (flowName) process.stdout.write(`Flow ${flowName}, ${repeatCount(flowName)} iteration(s)\n`);
 
   const builds = [];

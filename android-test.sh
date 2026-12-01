@@ -7,14 +7,14 @@
 # Hermes records JavaScript function samples and does not use that buffer.
 #
 # Release signing reads MYAPP_UPLOAD_STORE_PASSWORD and MYAPP_UPLOAD_KEY_PASSWORD
-# from android/gradle.properties. Pass them in the environment. The script writes
-# them only for the install, then removes them again on success, failure, or interrupt.
+# from .env.perf. The script writes them only for the install, then removes them
+# again on success, failure, or interrupt.
 #
 # Usage:
-#   MYAPP_UPLOAD_STORE_PASSWORD=... MYAPP_UPLOAD_KEY_PASSWORD=... yarn android:flashlight
-#   MYAPP_UPLOAD_STORE_PASSWORD=... MYAPP_UPLOAD_KEY_PASSWORD=... yarn android:perfetto
-#   MYAPP_UPLOAD_STORE_PASSWORD=... MYAPP_UPLOAD_KEY_PASSWORD=... yarn android:hermes
-#   MYAPP_UPLOAD_STORE_PASSWORD=... MYAPP_UPLOAD_KEY_PASSWORD=... bash android-test.sh install
+#   yarn android:flashlight
+#   yarn android:perfetto
+#   yarn android:hermes
+#   bash android-test.sh install
 #   bash android-test.sh install-cached /path/app-release.apk
 #
 # install stops after the release install. install-cached installs a saved APK
@@ -49,6 +49,9 @@ case "$mode" in
 esac
 
 export APP_ID="${APP_ID:-com.templewallet}"
+# shellcheck disable=SC1091
+source "$script_root/perf/env.sh"
+load_perf_env "$script_root"
 props="$root/android/gradle.properties"
 config="$script_root/perfetto.cfg"
 
@@ -64,7 +67,7 @@ hermes_started=0
 
 if [[ "$mode" != "install-cached" && "$mode" != "collect" && "${SKIP_INSTALL:-}" != "1" ]]; then
   if [[ -z "${MYAPP_UPLOAD_STORE_PASSWORD:-}" || -z "${MYAPP_UPLOAD_KEY_PASSWORD:-}" ]]; then
-    echo "Set MYAPP_UPLOAD_STORE_PASSWORD and MYAPP_UPLOAD_KEY_PASSWORD." >&2
+    echo "Set MYAPP_UPLOAD_STORE_PASSWORD and MYAPP_UPLOAD_KEY_PASSWORD in .env.perf." >&2
     exit 1
   fi
 fi
@@ -159,6 +162,49 @@ release_stuck_ftrace() {
       fi
     fi
   done
+}
+
+perfetto_is_tracing() {
+  [[ "$(adb shell cat /sys/kernel/tracing/tracing_on 2>/dev/null | tr -d '\r')" == "1" ]]
+}
+
+# A failed detach can leave the session name reserved and tracing_on clear.
+# Drop that attempt so the next one can take the ftrace buffer.
+abandon_perfetto_attempt() {
+  if [[ -n "$perfetto_session" ]]; then
+    adb shell perfetto --attach="$perfetto_session" --stop >/dev/null 2>&1 || true
+    perfetto_session=""
+  fi
+  if [[ -n "$device_trace" ]]; then
+    adb shell rm -f "$device_trace" >/dev/null 2>&1 || true
+  fi
+}
+
+# Returns 0 once a detached session is tracing. Three attempts, then the caller
+# skips the flow: a run without a trace is not a measurement.
+start_perfetto_with_retries() {
+  local attempt output
+  for attempt in 1 2 3; do
+    if [[ "$attempt" -gt 1 ]]; then
+      echo "Perfetto did not start. Retrying ($attempt/3)." >&2
+      abandon_perfetto_attempt
+      release_stuck_ftrace || true
+      sleep 2
+    fi
+    perfetto_session="temple-${stamp}-${attempt}"
+    # The "Connected" line is written to stderr. Keep it with the exit status.
+    output="$(adb shell "cat '$pushed_config' | perfetto --txt -c - --detach='$perfetto_session' -o '$device_trace'" 2>&1)" || true
+    sleep 1
+    if perfetto_is_tracing && [[ "$output" != *"Session detach failed"* ]]; then
+      echo "Perfetto is tracing $APP_ID"
+      return 0
+    fi
+    echo "Perfetto did not start." >&2
+    printf '%s\n' "$output" >&2
+  done
+  abandon_perfetto_attempt
+  echo "Perfetto did not start. The flow was not run." >&2
+  return 1
 }
 
 stop_perfetto() {
@@ -383,23 +429,11 @@ case "$mode" in
     fi
     rm -f "$tmp_config"
     release_stuck_ftrace || exit 1
-    perfetto_session="temple-$stamp"
-    # The "Connected" line is written to stderr. Keep it with the exit status.
-    perfetto_output="$(adb shell "cat '$pushed_config' | perfetto --txt -c - --detach='$perfetto_session' -o '$device_trace'" 2>&1)" || true
-    adb shell rm -f "$pushed_config" >/dev/null 2>&1 || true
-    sleep 1
-    if [[ "$(adb shell cat /sys/kernel/tracing/tracing_on 2>/dev/null | tr -d '\r')" != "1" ]]; then
-      echo "Perfetto did not start." >&2
-      printf '%s\n' "$perfetto_output" >&2
-      perfetto_session=""
-      # A comparison still runs the flow. The standalone command exists to record.
-      if [[ -z "${MAESTRO_FLOW:-}" ]]; then
-        exit 1
-      fi
-      echo "The flow continues without a trace." >&2
-    else
-      echo "Perfetto is tracing $APP_ID"
+    if ! start_perfetto_with_retries; then
+      adb shell rm -f "$pushed_config" >/dev/null 2>&1 || true
+      exit 1
     fi
+    adb shell rm -f "$pushed_config" >/dev/null 2>&1 || true
     now_ms() {
       perl -MTime::HiRes=time -e 'printf "%d\n", time * 1000'
     }

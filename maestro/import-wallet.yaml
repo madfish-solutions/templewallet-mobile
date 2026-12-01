@@ -1,5 +1,4 @@
-# Same variable names as the extension e2e tests. Set them in Maestro Studio, or pass
-# -e DEFAULT_HD_ACCOUNT_SEED_PHRASE=... -e DEFAULT_PASSWORD=...
+# Same variable names as the extension e2e tests. maestro-test.sh reads them from .env.perf.
 # Android is the default app id. For iOS add -e APP_ID=com.madfish.temple-wallet
 # The device must have a passcode, or the app stays on the passcode gate.
 appId: ${APP_ID}

@@ -50,6 +50,14 @@ if [[ -z "$device" ]]; then
   device="${udids[0]}"
 fi
 
+# Animation Hitches needs a physical device. On a simulator it exits at once and
+# leaves a .trace shell that Instruments rejects as missing run data.
+if [[ "$template" == "Animation Hitches" ]] &&
+  xcrun simctl list devices booted 2>/dev/null | grep -q "$device"; then
+  echo "Animation Hitches is not supported on the simulator. Using Time Profiler." >&2
+  template="Time Profiler"
+fi
+
 # Simulator apps are host processes. -ww keeps the full path, which contains
 # the device id and ends in TempleWallet. A narrow `ps` truncates that away.
 list_app_pids() {

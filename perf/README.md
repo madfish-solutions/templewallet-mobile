@@ -45,32 +45,31 @@ Turn the Mac proxy off when you are finished. While it is on, traffic from this 
 
 ```bash
 # Point mitmproxy at the cache, with the warm-up fill on, and leave it running.
-TW_API_CACHE=api-cache TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
-
-# Android needs the keystore passwords in the environment. They are written
-# only for the Gradle install and cleared again when that step ends.
-export TW_API_CACHE=api-cache
-export MYAPP_UPLOAD_STORE_PASSWORD=...
-export MYAPP_UPLOAD_KEY_PASSWORD=...
+# TW_API_CACHE is read from .env.perf.
+TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
 
 # Replace TW-2411-only-add-tests-selectors with $(git merge-base HEAD development) when all necessary selectors appear there
 yarn perf --platform android base=TW-2411-only-add-tests-selectors mine=.
 yarn perf --platform ios --profile etherlink base=TW-2411-only-add-tests-selectors mine=.
 ```
 
+`.env.perf` is gitignored. It holds `DEFAULT_HD_ACCOUNT_SEED_PHRASE`, `DEFAULT_PASSWORD`, `TW_API_CACHE`, `MYAPP_UPLOAD_STORE_PASSWORD`, and `MYAPP_UPLOAD_KEY_PASSWORD`. A run stops if the seed, the password, or, on Android, either keystore password is missing. The keystore passwords are written only for the Gradle install and cleared again when that step ends.
+
 An iOS comparison uses the one booted simulator, or `HERMES_DEVICE` when that is set, and passes that id to Maestro with `--platform ios`. The install and every flow, including the Settings hold, use that simulator. A cached iOS install reboots that simulator, then waits 20 seconds before Maestro starts.
 
 `--profile tezos` (the default) watches `tz2RDjqC2bpUPvy43C7DNFNUuV6Ma5R9fcab`. `--profile etherlink` watches `0xb4a28bec10175315bafce05c5d474cee14e18971`. `--unlocks` defaults to 5. The first sample of a repeated probe is left out of the median once there are at least three. `--no-warmup` skips the fill. `--out` chooses the folder; the default is `perf/out/cmp-<time>/`.
 
-`--flow unlock|tokens|nfts|network|jank` measures that probe after the setup it needs. `--iterations N` repeats the selected probe; it requires `--flow`. A network iteration is one tokens pass and one collectibles pass, because those requests are what the cache counters measure. Unlock still repeats `--unlocks` times when no flow is selected. The other probes then run once.
+`--flow unlock|tokens|nfts|network|send|activity|assets|collectible|buy|jank` measures that probe after the setup it needs. `--iterations N` repeats the selected probe; it requires `--flow`. A network iteration is one tokens pass and one collectibles pass, because those requests are what the cache counters measure. Unlock still repeats `--unlocks` times when no flow is selected. The other probes then run once. Setup also creates eight extra accounts from My Accounts and selects the watch-only account again, so later probes still measure that account. Send selects Account 1, fills a transfer, opens the confirmation sheet, and leaves it unconfirmed, then selects the watch-only account again. Activity scrolls until the bottom loader appears three times. Manage assets flings the Collectibles tab to the end. The NFT modal opens one visible cell; the same index is used for every version. Buy types a crypto quote and a card quote from Account 1, opens the deposit step and the provider page, cancels both, and selects the watch-only account again.
 
 ```bash
 yarn perf --platform ios --profile etherlink --flow tokens --iterations 5 base=TW-2411-only-add-tests-selectors mine=.
 ```
 
+A driver that never opens its port, or dies during a command, restarts that version before the wallet import finishes, up to twice. After the import, the same failure stops the app, unlocks it, and runs the failed flow once more. On Android the driver stays installed between flows, because reinstalling it streams an APK through adb and that write can stall with no timeout. A session that never logs its first command for 90 seconds is stopped, adb is restarted, and the flow is retried the same way. The watch reads the log of that session, so an import that is already tapping through the screens keeps running. A driver that dies as soon as the flow starts is retried the same way. On iOS the next flow first stops a leftover XCUITest runner, because that runner keeps the driver port. If the debug log passes 8MB, the run is stopped: that growth is Maestro retrying a driver that has already exited.
+
 Each version is installed from a git worktree under that folder. A failed release build stops the comparison before its scenarios, and before the next version. `mine=.` is the current checkout and is left as it is, and it is built on every run. A worktree does not contain ignored files, so the keystore, `.env`, `local.properties`, Sentry properties, and `.xcode.env.local` are copied from the current checkout. A release build of a git commit is saved in `perf/out/builds/<platform>/<commit>-<env>/`. The next comparison of that commit installs the saved APK or simulator app. The directory name includes a hash of `.env`, which the release build embeds. Release builds cannot export their data, so setup runs again for each version: import a wallet, hold Settings for 4.5 seconds, then import the watch-only address. Maestro's own long press stops at 3 seconds, so that hold is one stationary swipe at the button, which can last 4.5 seconds. The rest of the screen stays in the normal Maestro flow. The shared `TW_API_CACHE` directory is what makes the server answers match. After setup, and before the timed probes, the script runs `python3 api-cache.py --fill` while the app is idle.
 
-Each flow writes its Maestro screenshots, log, and screen recording under `artifacts/<version>/` in the comparison folder. A host recording fills `video.mp4` on iOS, and `video.webm` on an Android emulator, when that run is not already being recorded. The emulator writes that file itself, so stopping the recording does not encode it again. A physical Android device still uses `screenrecord`, which stops after three minutes. On Android, each of those flows also writes an `.perfetto-trace` in the same folder. The session runs until the flow ends, so a long import keeps a large file. On iOS, each flow is recorded with xctrace using the Animation Hitches template, the same way as `xctrace-test.sh`. That template keeps the Time Profiler chart and adds hitch and hang rows. The `.trace` opens in Xcode. The measured time stays the Maestro run. Crash reports from that version's run are copied into `artifacts/<version>/crashes/`.
+Each flow writes its Maestro screenshots, log, and screen recording under `artifacts/<version>/` in the comparison folder. A host recording fills `video.mp4` on iOS, and `video.webm` on an Android emulator, when that run is not already being recorded. The emulator writes that file itself, so stopping the recording does not encode it again. A physical Android device still uses `screenrecord`, which stops after three minutes. On Android, each of those flows also writes an `.perfetto-trace` in the same folder. If Perfetto does not start, it is tried three times. The flow is skipped when all three fail. The session runs until the flow ends, so a long import keeps a large file. On iOS, each flow is recorded with xctrace using the Time Profiler template, the same way as `xctrace-test.sh`. That `.trace` opens in Instruments. Animation Hitches is only for a physical device (`XCTRACE_TEMPLATE='Animation Hitches'`); on a simulator that template exits at once and leaves a shell Instruments rejects as missing run data. The measured time stays the Maestro run. Crash reports from that version's run are copied into `artifacts/<version>/crashes/`.
 
 Each flow also records a Hermes sample profile. The symbolicated trace is `artifacts/<version>/<flow>/hermes/profile.json`, next to the raw `profile.cpuprofile` and the build's `bundle.map`. The source map on its own has no samples. In the profile, a re-render is time spent in that component while Maestro was waiting. A cached build made before this keeps its samples as bytecode offsets until that commit is built again.
 
@@ -129,7 +128,7 @@ WHERE p.name = 'com.templewallet'
 
 `over_16ms` counts late frames. `over_100ms` counts the long callbacks. The report's freeze count is the gaps between those frames. This emulator often records no `cpu_frequency` track, so an empty frequency row means the counter was not traced.
 
-On iOS, open the flow's `.trace` in Xcode. The Animation Hitches template plots the Time Profiler and lists Hitches and Hangs. A hitch or hang of at least 100 ms is the freeze the report counts.
+On iOS, open the flow's `.trace` in Instruments. Time Profiler shows CPU samples. Freeze counts need the Animation Hitches template on a physical device; a hitch or hang of at least 100 ms is what the report counts. On a simulator those freeze rows stay empty.
 
 `yarn android:hermes` and `yarn ios:hermes` still record one profile of the import flow on their own.
 

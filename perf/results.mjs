@@ -5,32 +5,60 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PROBES = ['unlock', 'tokens', 'nfts', 'network', 'jank'];
+const PROBES = ['unlock', 'tokens', 'nfts', 'network', 'send', 'activity', 'assets', 'collectible', 'buy', 'jank'];
 
-const readResults = file => {
+const readProbe = file => {
   let text = '';
   try {
     text = fs.readFileSync(file, 'utf8');
   } catch {
-    return [];
+    return { text: '', rows: [] };
   }
-  return [...text.matchAll(/^RESULT (.+)$/gm)].flatMap(match => {
+  const rows = [...text.matchAll(/^RESULT (.+)$/gm)].flatMap(match => {
     try {
       return [JSON.parse(match[1])];
     } catch {
       return [];
     }
   });
+  return { text, rows };
 };
 
+// Older jank results set ok to false when Perfetto saved nothing, even though
+// every Maestro command completed. A saved video and a log with no failure is
+// that case. A failed or killed flow stays unfinished.
+const jankFlowFinished = (text, row) =>
+  row.probe === 'jank' &&
+  Boolean(row.video) &&
+  !row.trace &&
+  text.includes('MAESTRO_MS ') &&
+  !text.includes('FAILED') &&
+  !text.includes('Killed:') &&
+  !text.includes('MAESTRO_DRIVER_STALL');
+
 const load = (dir, name) => {
-  const data = { name, unlock: [], tokens: [], nfts: [], network: [], jank: [], unfinished: [], ran: new Set() };
+  const data = {
+    name,
+    unlock: [],
+    tokens: [],
+    nfts: [],
+    network: [],
+    send: [],
+    activity: [],
+    assets: [],
+    collectible: [],
+    buy: [],
+    jank: [],
+    unfinished: [],
+    ran: new Set()
+  };
   for (const probe of PROBES) {
     const file = path.join(dir, `${name}-${probe}.log`);
     if (!fs.existsSync(file)) continue;
     data.ran.add(probe);
-    for (const row of readResults(file)) {
-      if (row.ok === false) {
+    const { text, rows } = readProbe(file);
+    for (const row of rows) {
+      if (row.ok === false && !jankFlowFinished(text, row)) {
         if (!data.unfinished.includes(probe)) data.unfinished.push(probe);
         continue;
       }
@@ -149,6 +177,48 @@ const METRICS = [
     probe: 'nfts',
     fewerBetter: true,
     values: data => samples(data.nfts).map(row => row.scrollFreezes)
+  },
+  {
+    label: 'Send, freezes',
+    kind: 'freeze',
+    probe: 'send',
+    fewerBetter: true,
+    values: data => samples(data.send).map(row => row.freezes)
+  },
+  {
+    label: 'Activity, freezes',
+    kind: 'freeze',
+    probe: 'activity',
+    fewerBetter: true,
+    values: data => samples(data.activity).map(row => row.freezes)
+  },
+  {
+    label: 'Manage collectibles, freezes',
+    kind: 'freeze',
+    probe: 'assets',
+    fewerBetter: true,
+    values: data => samples(data.assets).map(row => row.freezes)
+  },
+  {
+    label: 'NFT modal, freezes',
+    kind: 'freeze',
+    probe: 'collectible',
+    fewerBetter: true,
+    values: data => samples(data.collectible).map(row => row.freezes)
+  },
+  {
+    label: 'Buy with crypto, freezes',
+    kind: 'freeze',
+    probe: 'buy',
+    fewerBetter: true,
+    values: data => samples(data.buy).map(row => row.cryptoFreezes)
+  },
+  {
+    label: 'Buy with card, freezes',
+    kind: 'freeze',
+    probe: 'buy',
+    fewerBetter: true,
+    values: data => samples(data.buy).map(row => row.cardFreezes)
   },
   {
     label: 'Tokens scroll trace, freezes',
@@ -320,7 +390,10 @@ export const writeReport = dir => {
     const jankCells = versions.map(jankLine);
     const jankVerdicts = versions.slice(1).map(version => {
       if (!base) return null;
-      if (base.jank.length && version.jank.length) return 'same';
+      const baseTrace = base.jank.some(row => row.trace);
+      const ownTrace = version.jank.some(row => row.trace);
+      if (baseTrace && ownTrace) return 'same';
+      if (!baseTrace && !ownTrace) return null;
       return 'broken';
     });
     lines.push(
@@ -359,6 +432,26 @@ export const writeReport = dir => {
         const dropped = version.nfts.length >= 3 && index === 0 ? ' (dropped)' : '';
         lines.push(
           `Collectibles ${index + 1}${dropped}: list ${time(row.openMs)}${freezeNote(row.openFreezes, row.openFreezeMs)}, scroll ${time(row.scrollMs)}${freezeNote(row.scrollFreezes, row.scrollFreezeMs)}.`
+        );
+      });
+    }
+    const counted = (label, rows, countKey, longestKey) => {
+      if (!rows.length) lines.push(`${label}: no finished run.`);
+      rows.forEach((row, index) => {
+        const dropped = rows.length >= 3 && index === 0 ? ' (dropped)' : '';
+        lines.push(`${label} ${index + 1}${dropped}: ${freezeNote(row[countKey], row[longestKey]).replace(/^, /, '') || 'no freeze count'}.`);
+      });
+    };
+    if (version.ran.has('send')) counted('Send', version.send, 'freezes', 'freezeMs');
+    if (version.ran.has('activity')) counted('Activity', version.activity, 'freezes', 'freezeMs');
+    if (version.ran.has('assets')) counted('Manage collectibles', version.assets, 'freezes', 'freezeMs');
+    if (version.ran.has('collectible')) counted('NFT modal', version.collectible, 'freezes', 'freezeMs');
+    if (version.ran.has('buy')) {
+      if (!version.buy.length) lines.push('Buy: no finished run.');
+      version.buy.forEach((row, index) => {
+        const dropped = version.buy.length >= 3 && index === 0 ? ' (dropped)' : '';
+        lines.push(
+          `Buy ${index + 1}${dropped}: crypto${freezeNote(row.cryptoFreezes, row.cryptoFreezeMs) || ' no freeze count'}, card${freezeNote(row.cardFreezes, row.cardFreezeMs) || ' no freeze count'}.`
         );
       });
     }

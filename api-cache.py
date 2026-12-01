@@ -6,11 +6,12 @@ throttled. The warm-up pass remembers those requests and fetches them again
 after the app has stopped, one at a time, so the measured run replays a
 complete set.
 
-    TW_API_CACHE=api-cache TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
+    TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
     # run the import once, leave the app idle, then:
-    TW_API_CACHE=api-cache python3 api-cache.py --fill
+    python3 api-cache.py --fill
     # measured runs, fill off:
-    TW_API_CACHE=api-cache mitmdump -s api-cache.py
+    mitmdump -s api-cache.py
+    # TW_API_CACHE is read from .env.perf when it is not already set.
 
 Only GET and POST to the wallet APIs are stored. Every other connection,
 including chromewebstore.google.com, is tunneled without decryption.
@@ -28,8 +29,29 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from email.message import EmailMessage
 from pathlib import Path
+
+
+def _load_perf_env():
+    path = Path(__file__).resolve().parent / ".env.perf"
+    if not path.is_file():
+        return
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if not key or os.environ.get(key):
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        os.environ[key] = value
+
+
+_load_perf_env()
+from email.message import EmailMessage
 from urllib.parse import urlparse
 
 CACHEABLE_HOST = ("madfish", "templewallet", "tzkt", "objkt")

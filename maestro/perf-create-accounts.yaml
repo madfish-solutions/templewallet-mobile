@@ -1,0 +1,45 @@
+# Adds HD accounts from My Accounts, then returns to the watch-only whale.
+# Eight accounts make the account list and the send recipient list long enough to scroll.
+appId: ${APP_ID}
+name: Create accounts
+---
+- tapOn:
+    id: "Tab/Wallet"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Token List"
+    timeout: 30000
+- repeat:
+    times: 8
+    commands:
+      - tapOn:
+          id: "Wallet/Account Dropdown Button"
+      - extendedWaitUntil:
+          visible:
+            id: "Wallet/Add Account Button"
+          timeout: 15000
+      - tapOn:
+          id: "Wallet/Add Account Button"
+      - tapOn:
+          id: "Wallet/New Account Option"
+      # The loader can appear and disappear before Maestro looks. Pause, then wait only while it is still up.
+      # Maestro has no pause command. waitForAnimationToEnd returns as soon as the screen is still.
+      - evalScript:
+          script: "var end = Date.now() + 500; while (Date.now() < end) {}"
+      - runFlow:
+          when:
+            visible:
+              id: "App/Loader"
+          commands:
+            - extendedWaitUntil:
+                notVisible:
+                  id: "App/Loader"
+                timeout: 120000
+      - extendedWaitUntil:
+          visible:
+            id: "Wallet/Token List"
+          timeout: 30000
+- runFlow:
+    file: perf-select-account.yaml
+    env:
+      ACCOUNT_QUERY: "${WHALE_NAME}"
