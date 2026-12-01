@@ -4194,7 +4194,11 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
 SPEC CHECKSUMS:
+<<<<<<< HEAD
   AppAuth: 3a08d0739dfbebc98104f5baa69d23201122bfd9
+=======
+  AppAuth: ef4da5a3fc2e10b90c09a0a94a9baeaedc0341d5
+>>>>>>> 7e0ca516687cf8be247aaeff02bacd2ea215e1f6
   AppCheckCore: be8fce5469f68d7f6a29aa94b25f097409ff7fdc
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
