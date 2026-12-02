@@ -25,7 +25,7 @@ import { useCollectiblesGridStyles } from '../styles';
 import { CollectibleItem } from './collectible-item';
 import { useCollectibleItemStyles } from './collectible-item/styles';
 import { CollectiblesListSelectors } from './collectibles-list.selectors';
-import { CollectiblesListStyles, GRID_GAP } from './styles';
+import { CollectiblesListStyles, GRID_GAP, LIST_EDGE_HEIGHT } from './styles';
 
 interface Props {
   collectibles: DisplayedCollectible[];
@@ -67,20 +67,24 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
     return (gridWidth - GRID_GAPS_TOTAL_WIDTH) / ITEMS_PER_ROW;
   }, [windowWidth]);
 
-  const getItemLayout = useMemo(
-    () =>
-      createGetItemLayout<DisplayedCollectible>(
-        showInfo
-          ? itemSize +
-              itemStyles.description.paddingTop +
-              itemStyles.description.paddingBottom +
-              itemStyles.name.fontSize +
-              itemStyles.price.fontSize
-          : itemSize,
-        GRID_GAP
-      ),
-    [showInfo, itemSize, itemStyles]
-  );
+  const getItemLayout = useMemo(() => {
+    const itemLayout = createGetItemLayout<DisplayedCollectible>(
+      showInfo
+        ? itemSize +
+            itemStyles.description.paddingTop +
+            itemStyles.description.paddingBottom +
+            itemStyles.name.fontSize +
+            itemStyles.price.fontSize
+        : itemSize,
+      GRID_GAP
+    );
+
+    return (data: ArrayLike<DisplayedCollectible> | null | undefined, index: number) => {
+      const item = itemLayout(data, index);
+
+      return { ...item, offset: item.offset + LIST_EDGE_HEIGHT };
+    };
+  }, [showInfo, itemSize, itemStyles]);
 
   const renderItem: ListRenderItem<DisplayedCollectible> = useCallback(
     ({ item: collectible, index }) => {
@@ -102,12 +106,17 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
       getItemLayout={getItemLayout}
       style={screenStyles.scrollView}
       contentContainerStyle={screenStyles.scrollViewContentContainer}
+      ListHeaderComponent={<ListEdge testID={CollectiblesListSelectors.listStart} />}
       ListFooterComponent={<ListFooterComponent empty={sortedCollectibles.length < 1} isSyncing={isSyncing} />}
       onScroll={onScroll}
       scrollEventThrottle={16}
     />
   );
 });
+
+const ListEdge: FC<{ testID: string }> = ({ testID }) => (
+  <View collapsable={false} style={CollectiblesListStyles.listEdge} {...setTestID(testID)} />
+);
 
 const ListFooterComponent: FC<{ empty: boolean; isSyncing: boolean }> = ({ empty, isSyncing }) => {
   if (empty) {
@@ -118,7 +127,7 @@ const ListFooterComponent: FC<{ empty: boolean; isSyncing: boolean }> = ({ empty
     );
   }
 
-  return isSyncing ? <Spinner /> : null;
+  return isSyncing ? <Spinner /> : <ListEdge testID={CollectiblesListSelectors.listEnd} />;
 };
 
 const Spinner = () => {
