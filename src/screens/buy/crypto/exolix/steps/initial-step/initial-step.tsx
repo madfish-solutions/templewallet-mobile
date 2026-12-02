@@ -243,6 +243,7 @@ Otherwise, you may lose your assets permanently.`
               disabled={submitCount !== 0 && !isValid}
               isLoading={isLoading}
               onPress={submitForm}
+              testID={ExolixSelectors.TopupFirstStepSubmit}
             />
           </ButtonsFloatingContainer>
         </>
