@@ -6,6 +6,7 @@ import { dispatch } from 'src/store';
 import { hideLoaderAction, showLoaderAction } from 'src/store/settings/settings-actions';
 import { loadWhitelistAction } from 'src/store/tokens-metadata/tokens-metadata-actions';
 import { addAccountAction, setSelectedAccountIdAction } from 'src/store/wallet/wallet-actions';
+import { getNewAccountName } from 'src/utils/account.utils';
 
 import { Shelter } from '../shelter';
 
@@ -16,10 +17,11 @@ export const createHdAccountSubscription = (createHdAccount$: Subject<unknown>, 
     .pipe(
       tap(() => dispatch(showLoaderAction())),
       switchMap(() => {
+        const name = getNewAccountName(accounts);
         let nextIndex = getNextHdIndex(accounts);
         let attempts = 0;
 
-        return Shelter.createHdAccount$(`Account ${accounts.length + 1}`, nextIndex, accounts).pipe(
+        return Shelter.createHdAccount$(name, nextIndex, accounts).pipe(
           expand(publicData => {
             if (publicData !== undefined) {
               return EMPTY;
@@ -33,7 +35,7 @@ export const createHdAccountSubscription = (createHdAccount$: Subject<unknown>, 
 
             nextIndex++;
 
-            return Shelter.createHdAccount$(`Account ${accounts.length + 1}`, nextIndex, accounts);
+            return Shelter.createHdAccount$(name, nextIndex, accounts);
           }),
           first(publicData => publicData !== undefined || attempts >= MAX_HD_SKIP_ATTEMPTS)
         );

@@ -1,6 +1,11 @@
 import { AccountTypeEnum } from 'src/enums/account-type.enum';
 import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
-import { Account, AccountWithEvmAddress, AccountWithTezosAddress } from 'src/interfaces/account.interfaces';
+import {
+  Account,
+  AccountWithEvmAddress,
+  AccountWithTezosAddress,
+  DeletableAccount
+} from 'src/interfaces/account.interfaces';
 
 import { isDefined } from './is-defined';
 import { includesIgnoreCase } from './string.utils';
@@ -46,6 +51,24 @@ export function hasTezosAddress(account: Account): account is AccountWithTezosAd
     account.chain === TempleChainKind.Tezos
   );
 }
+
+export const isFirstHdAccount = (account: Account) => account.type === AccountTypeEnum.HD && account.hdIndex === 0;
+
+export const toDeletableAccount = (account: Account | null | undefined): DeletableAccount | undefined =>
+  !isDefined(account) || account.type === AccountTypeEnum.WATCH_ONLY_DEBUG || isFirstHdAccount(account)
+    ? undefined
+    : account;
+
+export const getNewAccountName = (accounts: Account[]) => {
+  const takenNames = new Set(accounts.map(({ name }) => name));
+  let index = accounts.length + 1;
+
+  while (takenNames.has(`Account ${index}`)) {
+    index++;
+  }
+
+  return `Account ${index}`;
+};
 
 export const truncateAccountAddress = (address: string) =>
   address.length > 10 ? `${address.slice(0, 2)}...${address.slice(-4)}` : address;

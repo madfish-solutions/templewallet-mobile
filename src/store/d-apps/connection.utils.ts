@@ -1,6 +1,6 @@
 import { Network, NetworkType, PermissionInfo } from '@ecadlabs/beacon-sdk';
 import { SessionTypes } from '@walletconnect/types';
-import { capitalize } from 'lodash-es';
+import { capitalize, partition, uniq } from 'lodash-es';
 import { Address } from 'viem';
 
 import { DAppConnectionProtocol } from 'src/enums/dapp-connection-protocol.enum';
@@ -54,6 +54,21 @@ export const isAccountConnection = (connection: DAppConnection, account: Account
   return connection.accountAddress.toLowerCase() === getAccountAddressForEvm(account)?.toLowerCase();
 };
 
+const isOrphanedConnection = (connection: DAppConnection, accounts: Account[]) =>
+  isDefined(connection.accountAddress) && !accounts.some(account => isAccountConnection(connection, account));
+
+export const splitOrphanedBeaconPermissions = (permissions: PermissionInfo[], accounts: Account[]) => {
+  const [orphanedPermissions, keptPermissions] = partition(permissions, permission =>
+    isOrphanedConnection(mapBeaconPermissionToConnection(permission), accounts)
+  );
+  const keptSenderIds = new Set(keptPermissions.map(({ senderId }) => senderId));
+  const orphanedSenderIds = uniq(orphanedPermissions.map(({ senderId }) => senderId)).filter(
+    senderId => !keptSenderIds.has(senderId)
+  );
+
+  return { orphanedPermissions, orphanedSenderIds };
+};
+
 const getWcSessionConnectedAt = (session: SessionTypes.Struct) => (session.expiry - WC_SESSION_TTL_SECONDS) * 1000;
 
 export const mapWcSessionToConnection = (
@@ -93,6 +108,12 @@ export const mapWcSessionToConnection = (
     connectedAt: getWcSessionConnectedAt(session)
   };
 };
+
+export const getOrphanedWcSessions = (
+  sessions: SessionTypes.Struct[],
+  accounts: Account[],
+  evmChainsSpecs: EvmChainSpecs[]
+) => sessions.filter(session => isOrphanedConnection(mapWcSessionToConnection(session, evmChainsSpecs), accounts));
 
 export const sortConnectionsByNewest = (connections: DAppConnection[]) =>
   [...connections].sort((a, b) => b.connectedAt - a.connectedAt);

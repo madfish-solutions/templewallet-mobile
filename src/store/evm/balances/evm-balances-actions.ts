@@ -30,7 +30,7 @@ export const processLoadedOnChainEvmBalancesAction = createAction<ProcessLoadedO
 );
 
 /** An in-flight load can finish after the address was removed, for example by a wallet reset. */
-const isExistingEvmAccount = (state: RootState, account: HexString) =>
+export const isExistingEvmAccount = (state: RootState, account: HexString) =>
   state.wallet.accounts.some(walletAccount => equalsIgnoreCase(getAccountAddressForEvm(walletAccount), account));
 
 const withExistingEvmAccount =

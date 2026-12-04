@@ -11,7 +11,11 @@ import {
 import { dispatch, store } from 'src/store';
 import { processLoadedEvmAssetsAction } from 'src/store/evm/assets/evm-assets-actions';
 import { EvmChainAssetsRecord } from 'src/store/evm/assets/evm-assets-state';
-import { processLoadedEvmBalances, processLoadedOnChainEvmBalances } from 'src/store/evm/balances/evm-balances-actions';
+import {
+  isExistingEvmAccount,
+  processLoadedEvmBalances,
+  processLoadedOnChainEvmBalances
+} from 'src/store/evm/balances/evm-balances-actions';
 import { processLoadedEvmCollectiblesMetadataAction } from 'src/store/evm/collectibles-metadata/evm-collectibles-metadata-actions';
 import { buildEvmCollectibleMetadataFromApi } from 'src/store/evm/collectibles-metadata/utils';
 import { processLoadedEvmExchangeRatesAction } from 'src/store/evm/exchange-rates/evm-exchange-rates-actions';
@@ -135,6 +139,10 @@ export const dispatchEtherlinkAccountData = ({
   timestamp = Date.now(),
   preservedSlugs
 }: DispatchEtherlinkAccountDataParams) => {
+  if (!isExistingEvmAccount(store.getState(), account)) {
+    return;
+  }
+
   const chainId = ETHERLINK_MAINNET_CHAIN_ID;
 
   const evmAssetsRecord = store.getState().evmAssets.record;
