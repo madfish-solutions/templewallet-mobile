@@ -48,10 +48,16 @@ fi
 # A host recording fills video.mp4 when this run is not already being recorded.
 test_opts=()
 video_pid=""
+video_chunk_pid=""
+video_chunk_dir=""
+video_stop_flag=""
+video_kind=""
 video_file=""
-device_video=""
-emu_video=0
 video_stopped=0
+# Android's emulator recorder and screenrecord both close the file at three
+# minutes. A new piece starts before that, and the pieces are joined at the end.
+# Each piece is already a finished file, so a crash keeps the minutes recorded so far.
+VIDEO_CHUNK_SECONDS=150
 if [[ -n "${MAESTRO_ARTIFACTS:-}" ]]; then
   mkdir -p "$MAESTRO_ARTIFACTS"
   test_opts+=(--debug-output "$MAESTRO_ARTIFACTS" --flatten-debug-output)
@@ -63,13 +69,112 @@ if [[ "$APP_ID" == "com.templewallet" ]]; then
   test_opts+=(--no-reinstall-driver)
 fi
 
+join_video_chunks() {
+  local ext="${video_file##*.}"
+  local chunks=() chunk list
+  while IFS= read -r chunk; do
+    [[ -s "$chunk" ]] && chunks+=("$chunk")
+  done < <(find "$video_chunk_dir" -name "chunk-*.${ext}" -type f | sort)
+  if [[ ${#chunks[@]} -eq 0 ]]; then
+    return 0
+  fi
+  if [[ ${#chunks[@]} -eq 1 ]]; then
+    mv "${chunks[0]}" "$video_file"
+    rmdir "$video_chunk_dir" 2>/dev/null || true
+    echo "Saved $video_file"
+    return 0
+  fi
+  if ! command -v ffmpeg >/dev/null 2>&1; then
+    echo "ffmpeg is not installed, so the recording stays in $video_chunk_dir" >&2
+    return 0
+  fi
+  list="$video_chunk_dir/concat.txt"
+  : >"$list"
+  for chunk in "${chunks[@]}"; do
+    printf "file '%s'\n" "$chunk" >>"$list"
+  done
+  # Copying the streams joins the pieces without encoding them again.
+  if ffmpeg -y -loglevel error -f concat -safe 0 -i "$list" -c copy "$video_file" >>"$MAESTRO_ARTIFACTS/video.log" 2>&1; then
+    rm -f "${chunks[@]}" "$list"
+    rmdir "$video_chunk_dir" 2>/dev/null || true
+    echo "Saved $video_file"
+  else
+    echo "The recording pieces could not be joined. They stay in $video_chunk_dir" >&2
+  fi
+}
+
+# The emulator writes each piece on this machine. stop closes the current file.
+record_emu_chunks() {
+  local index=0 elapsed=0 chunk
+  while [[ ! -f "$video_stop_flag" ]]; do
+    chunk="$video_chunk_dir/$(printf 'chunk-%03d.webm' "$index")"
+    if ! adb emu screenrecord start "$chunk" >>"$MAESTRO_ARTIFACTS/video.log" 2>&1; then
+      echo "Emulator screen recording did not start." >>"$MAESTRO_ARTIFACTS/video.log"
+      return 1
+    fi
+    elapsed=0
+    while [[ "$elapsed" -lt "$VIDEO_CHUNK_SECONDS" && ! -f "$video_stop_flag" ]]; do
+      sleep 1
+      elapsed=$((elapsed + 1))
+    done
+    adb emu screenrecord stop >>"$MAESTRO_ARTIFACTS/video.log" 2>&1 || true
+    sleep 0.5
+    index=$((index + 1))
+  done
+}
+
+# A physical device encodes in the guest. --time-limit asks it to close the file
+# itself; an interrupt does the same for the last piece.
+record_shell_chunks() {
+  local index=0 remote chunk
+  while [[ ! -f "$video_stop_flag" ]]; do
+    remote="/sdcard/temple-perf-video-$(printf '%03d' "$index").mp4"
+    chunk="$video_chunk_dir/$(printf 'chunk-%03d.mp4' "$index")"
+    adb shell rm -f "$remote" >/dev/null 2>&1 || true
+    adb shell screenrecord --time-limit "$VIDEO_CHUNK_SECONDS" "$remote" >>"$MAESTRO_ARTIFACTS/video.log" 2>&1 || true
+    if [[ -f "$video_stop_flag" ]]; then
+      sleep 1
+    fi
+    adb pull "$remote" "$chunk" >>"$MAESTRO_ARTIFACTS/video.log" 2>&1 || true
+    adb shell rm -f "$remote" >/dev/null 2>&1 || true
+    index=$((index + 1))
+  done
+}
+
 stop_video() {
   if [[ "$video_stopped" -eq 1 ]]; then
     return 0
   fi
   video_stopped=1
+  if [[ -n "$video_stop_flag" ]]; then
+    touch "$video_stop_flag"
+  fi
+  if [[ "$video_kind" == "emu" ]]; then
+    adb emu screenrecord stop >>"$MAESTRO_ARTIFACTS/video.log" 2>&1 || true
+  elif [[ "$video_kind" == "shell" ]]; then
+    local screen_pid
+    screen_pid="$(adb shell pidof screenrecord 2>/dev/null | tr -d '\r' || true)"
+    if [[ -n "$screen_pid" ]]; then
+      adb shell kill -INT "$screen_pid" >/dev/null 2>&1 || true
+    fi
+  fi
+  if [[ -n "$video_chunk_pid" ]]; then
+    local _wait
+    for _wait in $(seq 1 240); do
+      if ! kill -0 "$video_chunk_pid" 2>/dev/null; then
+        break
+      fi
+      sleep 0.25
+    done
+    if kill -0 "$video_chunk_pid" 2>/dev/null; then
+      kill -TERM "$video_chunk_pid" 2>/dev/null || true
+    fi
+    wait "$video_chunk_pid" 2>/dev/null || true
+    video_chunk_pid=""
+  fi
   if [[ -n "$video_pid" ]] && kill -0 "$video_pid" 2>/dev/null; then
     kill -INT "$video_pid" 2>/dev/null || true
+    local _
     for _ in $(seq 1 40); do
       if ! kill -0 "$video_pid" 2>/dev/null; then
         break
@@ -81,19 +186,12 @@ stop_video() {
     wait "$video_pid" 2>/dev/null || true
   fi
   video_pid=""
-  if [[ "$emu_video" -eq 1 ]]; then
-    # The emulator already wrote the file on this machine. stop only closes it.
-    adb emu screenrecord stop >>"$MAESTRO_ARTIFACTS/video.log" 2>&1 || true
-    emu_video=0
-  fi
-  if [[ -n "$device_video" ]]; then
-    adb pull "$device_video" "$video_file" >/dev/null 2>&1 || true
-    adb shell rm -f "$device_video" >/dev/null 2>&1 || true
-    device_video=""
-  fi
-  if [[ -n "$video_file" && -f "$video_file" ]]; then
+  if [[ -n "$video_chunk_dir" && -n "$video_file" ]]; then
+    join_video_chunks
+  elif [[ -n "$video_file" && -f "$video_file" ]]; then
     echo "Saved $video_file"
   fi
+  rm -f "$video_stop_flag"
 }
 
 start_video() {
@@ -116,18 +214,40 @@ start_video() {
       video_pid=$!
       ;;
     com.templewallet)
-      # The emulator records frames it already displayed and writes them here.
-      # adb shell screenrecord encodes inside the guest, then rewrites the mp4 when it stops.
-      video_file="$(cd "$MAESTRO_ARTIFACTS" && pwd)/video.webm"
-      if adb emu screenrecord start "$video_file" >"$MAESTRO_ARTIFACTS/video.log" 2>&1; then
-        emu_video=1
+      local artifacts _wait started=0
+      artifacts="$(cd "$MAESTRO_ARTIFACTS" && pwd)"
+      video_chunk_dir="$artifacts/video-chunks"
+      rm -rf "$video_chunk_dir"
+      mkdir -p "$video_chunk_dir"
+      video_stop_flag="$artifacts/video.stop"
+      rm -f "$video_stop_flag"
+      video_file="$artifacts/video.webm"
+      record_emu_chunks &
+      video_chunk_pid=$!
+      for _wait in $(seq 1 20); do
+        if find "$video_chunk_dir" -name 'chunk-*.webm' -type f | grep -q .; then
+          started=1
+          break
+        fi
+        if ! kill -0 "$video_chunk_pid" 2>/dev/null; then
+          break
+        fi
+        sleep 0.25
+      done
+      if [[ "$started" -eq 1 ]]; then
+        video_kind="emu"
       else
-        video_file="$MAESTRO_ARTIFACTS/video.mp4"
-        device_video="/sdcard/temple-perf-video.mp4"
-        adb shell rm -f "$device_video" >/dev/null 2>&1 || true
-        # A physical device has no emulator recorder. screenrecord stops after three minutes.
-        adb shell screenrecord --time-limit 180 "$device_video" >"$MAESTRO_ARTIFACTS/video.log" 2>&1 &
-        video_pid=$!
+        touch "$video_stop_flag"
+        adb emu screenrecord stop >>"$artifacts/video.log" 2>&1 || true
+        wait "$video_chunk_pid" 2>/dev/null || true
+        video_chunk_pid=""
+        rm -rf "$video_chunk_dir"
+        mkdir -p "$video_chunk_dir"
+        rm -f "$video_stop_flag"
+        video_file="$artifacts/video.mp4"
+        record_shell_chunks &
+        video_chunk_pid=$!
+        video_kind="shell"
       fi
       ;;
   esac

@@ -1,7 +1,6 @@
-# One watch-only account is already selected. Waits until the NFTs page has loaded
-# at least 100 items, flings that list to its end and back, then opens one collection.
+# One watch-only account is already selected. Later processes scroll and open a collection.
 appId: ${APP_ID}
-name: Stress collectibles
+name: Open stressed collectibles
 ---
 - tapOn:
     id: "Tab/Wallet"
@@ -11,24 +10,3 @@ name: Stress collectibles
     visible:
       id: "Collectibles/Items Count/[1-9][0-9]{2,}"
     timeout: 300000
-- scrollUntilVisible:
-    element:
-      id: "Collectibles/List End"
-    direction: DOWN
-    timeout: 900000
-    speed: 80
-- scrollUntilVisible:
-    element:
-      id: "Collectibles/List Start"
-    direction: UP
-    timeout: 900000
-    speed: 80
-- swipe:
-    start: "50%, 55%"
-    end: "50%, 84%"
-    duration: 180
-- runFlow:
-    when:
-      visible:
-        id: "Collectibles/Collection"
-    file: perf-collection.yaml

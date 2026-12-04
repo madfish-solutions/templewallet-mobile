@@ -1,0 +1,5 @@
+appId: ${APP_ID}
+name: Collection is open
+---
+- assertVisible:
+    id: "Collection/List"

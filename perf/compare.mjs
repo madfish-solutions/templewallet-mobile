@@ -585,24 +585,75 @@ const measureOnce = async version => {
           accountEnv
         );
         if (imported.status !== 0) return;
-        const stressed = await annotate(
-          await maestroProfiled(
-            version,
-            'maestro/perf-nfts-stress.yaml',
-            stressLog,
-            slot(`nfts-stress-${index + 1}`),
-            accountEnv
-          )
+        // The Android driver connection dies after about ten minutes, and one
+        // scroll direction already lasts that long. Each piece is its own process.
+        // A driver death must not lock the wallet: that would leave the NFT list.
+        const runs = [];
+        const stressPiece = async (flow, artifactsName) => {
+          const artifacts = slot(artifactsName);
+          const startedAt = Date.now();
+          await maestro('maestro/hermes-start.yaml', stressLog);
+          const result = await runMaestro(flow, stressLog, artifacts, accountEnv);
+          await maestro('maestro/hermes-stop.yaml', stressLog);
+          await collectHermes(version, path.join(artifacts, 'hermes'), startedAt);
+          const counted = await annotate(result);
+          runs.push(counted);
+          return counted;
+        };
+        const report = ok => {
+          const freezes = runs.map(result => result.freezes).filter(value => value != null);
+          const freezeMs = runs.map(result => result.freezeMs).filter(value => value != null);
+          resultLine(stressLog, {
+            probe: 'nfts-stress',
+            account: address,
+            ms: runs.reduce((sum, result) => sum + (result.ms ?? 0), 0),
+            freezes: freezes.length ? freezes.reduce((sum, value) => sum + value, 0) : null,
+            freezeMs: freezeMs.length ? Math.max(...freezeMs) : null,
+            ok
+          });
+        };
+        const scrollTo = async (flow, marker, label) => {
+          for (let chunk = 1; chunk <= 4; chunk += 1) {
+            const result = await stressPiece(flow, `nfts-stress-${index + 1}-${label}-${chunk}`);
+            if (result.status === 0) return true;
+            if (driverTimedOut(result) || !result.out?.includes(marker)) return false;
+          }
+          return false;
+        };
+        const openedPage = await stressPiece('maestro/perf-nfts-stress.yaml', `nfts-stress-${index + 1}-open`);
+        if (openedPage.status !== 0 || !(await scrollTo('maestro/perf-nfts-stress-down.yaml', 'Collectibles/List End', 'down'))) {
+          report(false);
+          return;
+        }
+        if (!(await scrollTo('maestro/perf-nfts-stress-up.yaml', 'Collectibles/List Start', 'up'))) {
+          report(false);
+          return;
+        }
+        const revealed = await stressPiece('maestro/perf-nfts-stress-reveal.yaml', `nfts-stress-${index + 1}-reveal`);
+        if (revealed.status !== 0) {
+          report(false);
+          return;
+        }
+        const onCollection = await runMaestro(
+          'maestro/perf-nfts-stress-on-collection.yaml',
+          stressLog,
+          undefined,
+          accountEnv
         );
-        resultLine(stressLog, {
-          probe: 'nfts-stress',
-          account: address,
-          ms: stressed.ms,
-          freezes: stressed.freezes,
-          freezeMs: stressed.freezeMs,
-          ok: stressed.status === 0
-        });
-        if (stressed.status !== 0) return;
+        if (driverTimedOut(onCollection)) {
+          report(false);
+          return;
+        }
+        if (onCollection.status === 0) {
+          const scrolled = await scrollTo('maestro/perf-collection-down.yaml', 'Collection/List End', 'collection-down');
+          if (!scrolled || !(await scrollTo('maestro/perf-collection-up.yaml', 'Collection/List Start', 'collection-up'))) {
+            report(false);
+            return;
+          }
+        }
+        const returned = await stressPiece('maestro/perf-nfts-stress-return.yaml', `nfts-stress-${index + 1}-return`);
+        report(returned.status === 0);
+        if (returned.status !== 0) return;
       }
       if (warmup) {
         const filled = await run('python3', [path.join(root, 'api-cache.py'), '--fill'], {

@@ -6,7 +6,7 @@ import Animated, { ScrollHandlerProcessed } from 'react-native-reanimated';
 
 import { ActivityIndicator } from 'src/components/activity-indicator';
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
-import { LIST_EDGE_HEIGHT, ListEdge } from 'src/components/list-edge';
+import { LIST_EDGE_SIZE, ListEdge } from 'src/components/list-edge';
 import {
   SCREEN_HORIZONTAL_PADDING,
   useScreenContainerStyles
@@ -76,7 +76,7 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
         ? itemSize + description.paddingTop + description.paddingBottom + name.fontSize + price.fontSize
         : itemSize,
       GRID_GAP,
-      LIST_EDGE_HEIGHT
+      LIST_EDGE_SIZE
     );
   }, [showInfo, itemSize, itemStyles]);
 
