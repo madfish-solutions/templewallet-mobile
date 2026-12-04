@@ -4,6 +4,7 @@ import { FlatList } from 'react-native-gesture-handler';
 
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
 import { DeadEndBoundaryError } from 'src/components/error-boundary';
+import { ListEdge } from 'src/components/list-edge';
 import { LIMIT_NFT_FEATURES } from 'src/config/system';
 import { useInnerScreenProgress } from 'src/hooks/use-inner-screen-progress';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
@@ -88,6 +89,7 @@ export const Collection = memo(() => {
         initialNumToRender={3}
         onEndReachedThreshold={0.5}
         windowSize={3}
+        ListHeaderComponent={<ListEdge testID={CollectionSelectors.listStart} />}
         ListFooterComponent={<ListFooterComponent empty={collectibles.length < 1} isLoading={isLoading} />}
       />
     </ScrollView>
@@ -113,5 +115,7 @@ const ListFooterComponent: FC<{ empty: boolean; isLoading: boolean }> = ({ empty
     <View style={styles.loader}>
       <ActivityIndicator size="large" />
     </View>
-  ) : null;
+  ) : (
+    <ListEdge testID={CollectionSelectors.listEnd} />
+  );
 };

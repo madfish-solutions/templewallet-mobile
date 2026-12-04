@@ -6,6 +6,7 @@ import Animated, { ScrollHandlerProcessed } from 'react-native-reanimated';
 
 import { ActivityIndicator } from 'src/components/activity-indicator';
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
+import { LIST_EDGE_HEIGHT, ListEdge } from 'src/components/list-edge';
 import {
   SCREEN_HORIZONTAL_PADDING,
   useScreenContainerStyles
@@ -25,7 +26,7 @@ import { useCollectiblesGridStyles } from '../styles';
 import { CollectibleItem } from './collectible-item';
 import { useCollectibleItemStyles } from './collectible-item/styles';
 import { CollectiblesListSelectors } from './collectibles-list.selectors';
-import { CollectiblesListStyles, GRID_GAP, LIST_EDGE_HEIGHT } from './styles';
+import { CollectiblesListStyles, GRID_GAP } from './styles';
 
 interface Props {
   collectibles: DisplayedCollectible[];
@@ -68,22 +69,15 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
   }, [windowWidth]);
 
   const getItemLayout = useMemo(() => {
-    const itemLayout = createGetItemLayout<DisplayedCollectible>(
+    const { description, name, price } = itemStyles;
+
+    return createGetItemLayout<DisplayedCollectible>(
       showInfo
-        ? itemSize +
-            itemStyles.description.paddingTop +
-            itemStyles.description.paddingBottom +
-            itemStyles.name.fontSize +
-            itemStyles.price.fontSize
+        ? itemSize + description.paddingTop + description.paddingBottom + name.fontSize + price.fontSize
         : itemSize,
-      GRID_GAP
+      GRID_GAP,
+      LIST_EDGE_HEIGHT
     );
-
-    return (data: ArrayLike<DisplayedCollectible> | null | undefined, index: number) => {
-      const item = itemLayout(data, index);
-
-      return { ...item, offset: item.offset + LIST_EDGE_HEIGHT };
-    };
   }, [showInfo, itemSize, itemStyles]);
 
   const renderItem: ListRenderItem<DisplayedCollectible> = useCallback(
@@ -113,10 +107,6 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
     />
   );
 });
-
-const ListEdge: FC<{ testID: string }> = ({ testID }) => (
-  <View collapsable={false} style={CollectiblesListStyles.listEdge} {...setTestID(testID)} />
-);
 
 const ListFooterComponent: FC<{ empty: boolean; isSyncing: boolean }> = ({ empty, isSyncing }) => {
   if (empty) {
