@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+name: Collection
+---
+- tapOn:
+    id: "Collectibles/Collection"
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: "Collection/List"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "Collection/List End"
+    direction: DOWN
+    timeout: 900000
+    speed: 80
+- scrollUntilVisible:
+    element:
+      id: "Collection/List Start"
+    direction: UP
+    timeout: 900000
+    speed: 80
+- tapOn:
+    id: "Header/Back Button"
+- tapOn:
+    id: "Tab/Wallet"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Settings Button"
+    timeout: 30000

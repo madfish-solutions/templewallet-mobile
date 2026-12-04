@@ -60,6 +60,13 @@ const APP_IDS = {
   ios: 'com.madfish.temple-wallet'
 };
 
+const NFT_STRESS_ACCOUNTS = [
+  ['nft-1', 'tz1QbXcDvKDY2UHi8j2RsnvYNZVCkH5e1m2K'],
+  ['nft-2', 'tz1edjzLnsZqBamgS2Yf7CrJgyreJZEAPWdG'],
+  ['nft-3', 'tz1ZfrBRYW5ELJxdi5aPxbouzDJpkug2arNw'],
+  ['nft-4', 'tz1VsPdjLTp58SSbKSMBnoNZLuSVNVP6yars']
+];
+
 const FLOW_DEPS = {
   unlock: [],
   tokens: [],
@@ -70,13 +77,14 @@ const FLOW_DEPS = {
   collectible: [],
   buy: [],
   network: ['tokens', 'nfts'],
-  jank: []
+  jank: [],
+  'nfts-stress': []
 };
 const PROBE_ORDER = ['unlock', 'tokens', 'nfts', 'network', 'send', 'activity', 'assets', 'collectible', 'buy', 'jank'];
 
 const usage = () => {
   process.stderr.write(
-    'Usage: node perf/compare.mjs --platform android|ios [--profile tezos|etherlink] [--account address] [--unlocks 5] [--flow unlock|tokens|nfts|send|activity|assets|collectible|buy|network|jank] [--iterations N] [--no-warmup] [--out dir] name=ref ...\n'
+    'Usage: node perf/compare.mjs --platform android|ios [--profile tezos|etherlink] [--account address] [--unlocks 5] [--flow unlock|tokens|nfts|send|activity|assets|collectible|buy|network|jank|nfts-stress] [--iterations N] [--no-warmup] [--out dir] name=ref ...\n'
   );
   process.exit(1);
 };
@@ -127,9 +135,11 @@ const repeatCount = probe => {
   if (probe === flowName && iterations) return iterations;
   return probe === 'unlock' ? unlocks : 1;
 };
-const activeProbes = flowName
-  ? PROBE_ORDER.filter(probe => probe === flowName || FLOW_DEPS[flowName].includes(probe))
-  : PROBE_ORDER;
+const activeProbes = !flowName
+  ? PROBE_ORDER
+  : PROBE_ORDER.includes(flowName)
+    ? PROBE_ORDER.filter(probe => probe === flowName || FLOW_DEPS[flowName].includes(probe))
+    : [flowName];
 
 const profile = whaleAccount ? { name: 'custom', address: whaleAccount } : PROFILES[profileName];
 // The same visible NFT cell is opened on every version. 0–2 stays inside the first grid rows.
@@ -542,17 +552,68 @@ const measureOnce = async version => {
     walletImported = true;
     // Maestro's long press always lasts 3s. Settings opens Debug after 4s, so the
     // hold is injected here and the flow continues in Maestro.
-    const holdSettings = () =>
-      run(process.execPath, [path.join(root, 'perf', 'long-press-settings.mjs')], {
-        env: { ...measureEnv(), MAESTRO_ARTIFACTS: slot('setup-settings') },
-        log: setupLog
-      });
-    let held = await holdSettings();
-    if (driverTimedOut(held)) {
-      const recovered = await recoverDriver(setupLog);
-      if (recovered.status === 0) held = await holdSettings();
-    }
+    const openDebug = async artifactsName => {
+      const hold = () =>
+        run(process.execPath, [path.join(root, 'perf', 'long-press-settings.mjs')], {
+          env: { ...measureEnv(), MAESTRO_ARTIFACTS: slot(artifactsName) },
+          log: setupLog
+        });
+      let held = await hold();
+      if (driverTimedOut(held)) {
+        const recovered = await recoverDriver(setupLog);
+        if (recovered.status === 0) held = await hold();
+      }
+      return held;
+    };
+    const held = await openDebug('setup-settings');
     if (held.status !== 0) return;
+
+    if (flowName === 'nfts-stress') {
+      const stressLog = log('nfts-stress');
+      for (let index = 0; index < NFT_STRESS_ACCOUNTS.length; index += 1) {
+        if (index > 0) {
+          const opened = await openDebug(`nfts-stress-${index + 1}-settings`);
+          if (opened.status !== 0) return;
+        }
+        const [name, address] = NFT_STRESS_ACCOUNTS[index];
+        const accountEnv = { WHALE_NAME: name, WHALE_ADDRESS: address };
+        const imported = await maestroProfiled(
+          version,
+          'maestro/perf-watch-only.yaml',
+          stressLog,
+          slot(`nfts-stress-${index + 1}-import`),
+          accountEnv
+        );
+        if (imported.status !== 0) return;
+        const stressed = await annotate(
+          await maestroProfiled(
+            version,
+            'maestro/perf-nfts-stress.yaml',
+            stressLog,
+            slot(`nfts-stress-${index + 1}`),
+            accountEnv
+          )
+        );
+        resultLine(stressLog, {
+          probe: 'nfts-stress',
+          account: address,
+          ms: stressed.ms,
+          freezes: stressed.freezes,
+          freezeMs: stressed.freezeMs,
+          ok: stressed.status === 0
+        });
+        if (stressed.status !== 0) return;
+      }
+      if (warmup) {
+        const filled = await run('python3', [path.join(root, 'api-cache.py'), '--fill'], {
+          env: { ...process.env, TW_API_CACHE: cacheDir },
+          log: stressLog
+        });
+        if (filled.status !== 0) return;
+      }
+      return;
+    }
+
     const watched = await maestroProfiled(version, 'maestro/perf-watch-only.yaml', setupLog, slot('setup-watch'));
     if (watched.status !== 0) return;
     const accounts = await maestroProfiled(version, 'maestro/perf-create-accounts.yaml', setupLog, slot('setup-accounts'));

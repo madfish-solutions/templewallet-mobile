@@ -59,7 +59,7 @@ An iOS comparison uses the one booted simulator, or `HERMES_DEVICE` when that is
 
 `--profile tezos` (the default) watches `tz2RDjqC2bpUPvy43C7DNFNUuV6Ma5R9fcab`. `--profile etherlink` watches `0xb4a28bec10175315bafce05c5d474cee14e18971`. `--unlocks` defaults to 5. The first sample of a repeated probe is left out of the median once there are at least three. `--no-warmup` skips the fill. `--out` chooses the folder; the default is `perf/out/cmp-<time>/`.
 
-`--flow unlock|tokens|nfts|network|send|activity|assets|collectible|buy|jank` measures that probe after the setup it needs. `--iterations N` repeats the selected probe; it requires `--flow`. A network iteration is one tokens pass and one collectibles pass, because those requests are what the cache counters measure. Unlock still repeats `--unlocks` times when no flow is selected. The other probes then run once. Setup also creates eight extra accounts from My Accounts and selects the watch-only account again, so later probes still measure that account. Send selects Account 1, fills a transfer, opens the confirmation sheet, and leaves it unconfirmed, then selects the watch-only account again. Activity scrolls until the bottom loader appears three times. Manage assets flings the Collectibles tab to the end. The NFT modal opens one visible cell; the same index is used for every version. Buy types a crypto quote and a card quote from Account 1, opens the deposit step and the provider page, cancels both, and selects the watch-only account again.
+`--flow unlock|tokens|nfts|network|send|activity|assets|collectible|buy|jank` measures that probe after the setup it needs. `--flow nfts-stress` is separate and is not part of a default run. It runs once for each of four watch-only accounts (`tz1QbXcDvKDY2UHi8j2RsnvYNZVCkH5e1m2K`, `tz1edjzLnsZqBamgS2Yf7CrJgyreJZEAPWdG`, `tz1ZfrBRYW5ELJxdi5aPxbouzDJpkug2arNw`, `tz1VsPdjLTp58SSbKSMBnoNZLuSVNVP6yars`): it waits until that NFTs page shows at least 100 items, scrolls the list to the end and back, and opens one created collection. `--iterations N` repeats the selected probe; it requires `--flow`. A network iteration is one tokens pass and one collectibles pass, because those requests are what the cache counters measure. Unlock still repeats `--unlocks` times when no flow is selected. The other probes then run once. Setup also creates eight extra accounts from My Accounts and selects the watch-only account again, so later probes still measure that account. Send selects Account 1, fills a transfer, opens the confirmation sheet, and leaves it unconfirmed, then selects the watch-only account again. Activity scrolls until the bottom loader appears three times. Manage assets flings the Collectibles tab to the end. The NFT modal opens one visible cell; the same index is used for every version. Buy types a crypto quote and a card quote from Account 1, opens the deposit step and the provider page, cancels both, and selects the watch-only account again.
 
 ```bash
 yarn perf --platform ios --profile etherlink --flow tokens --iterations 5 base=TW-2411-only-add-tests-selectors mine=.
@@ -127,6 +127,66 @@ WHERE p.name = 'com.templewallet'
 ```
 
 `over_16ms` counts late frames. `over_100ms` counts the long callbacks. The report's freeze count is the gaps between those frames. This emulator often records no `cpu_frequency` track, so an empty frequency row means the counter was not traced.
+
+To see each long frame or long callback separately, use the following request:
+
+```sql
+SELECT
+  s.id, (ts - slice_helpers.start_ts) / 1e9 as ts_offset, s.dur / 1000000.0 as dur_ms
+FROM slice s
+JOIN thread_track tt ON s.track_id = tt.id
+JOIN thread t ON tt.utid = t.utid
+JOIN process p ON t.upid = p.upid
+CROSS JOIN (SELECT start_ts FROM trace_bounds) as slice_helpers
+WHERE p.name = 'com.templewallet'
+  AND s.name = 'Choreographer#doFrame'
+  AND s.dur > 16666666
+```
+
+`ts_offset` is time in seconds since the first slice.
+
+To see freezes mentioned in the report from console, use the following request:
+
+```sql
+WITH slice_helpers AS (
+  SELECT start_ts FROM trace_bounds
+),
+frames AS (
+  SELECT s.id as id, s.ts as ts, s.dur as dur
+  FROM slice s
+  JOIN thread_track tt ON s.track_id = tt.id
+  JOIN thread t ON tt.utid = t.utid
+  JOIN process p ON t.upid = p.upid
+  CROSS JOIN (SELECT ts AS start_ts FROM slice ORDER BY ts ASC LIMIT 1) as slice_helpers
+  WHERE p.name = 'com.templewallet' AND s.name = 'Choreographer#doFrame' AND s.dur > 0
+),
+ordered AS (
+  SELECT id, ts, dur, LEAD(ts) OVER (ORDER BY ts) - ts AS gap
+  FROM frames
+)
+SELECT o.id as id, (o.ts - h.start_ts) / 1e9 as ts_offset, o.dur / 1e6 as dur_ms, o.gap / 1e6 as gap_ms
+FROM ordered o
+CROSS JOIN slice_helpers h
+WHERE o.gap >= 1e8 AND o.gap < 2e9;
+```
+
+TODO: Fix interpreting application restart as a freeze.
+
+### Matching a Perfetto trace with a Hermes profile
+
+The screen recording may not line up with the Perfetto trace, so you will have to look for FPS decrease or long re-renders yourself. The Hermes profile usually starts earlier and ends later: sampling starts on the `hermes-start` link, before Perfetto attaches, and stops on the `hermes-stop` link, after Perfetto is pulled.
+
+Open each file in the Perfetto UI and run this query on each one. The UI stores both clocks in nanoseconds. The numbers in `profile.json` are microseconds, so dividing those raw numbers by `1e9` does not match the trace.
+
+```sql
+SELECT start_ts / 1e9 AS start_s, end_ts / 1e9 AS end_s FROM trace_bounds;
+```
+
+`shift_s` is the Perfetto `start_s` minus the Hermes `start_s`. A time `P` seconds from the left edge of the Perfetto timeline is at `P + shift_s` seconds in the Hermes timeline.
+
+Hermes samples only `mqt_v_js`, about every 11 ms, and only while that thread is inside JavaScript. A sample whose stack is only `[root]` means the thread was not running JavaScript. A freeze is a gap between `Choreographer#doFrame` slices on `om.templewallet`. That gap often contains no JavaScript stack: the main thread missed frames while `mqt_v_js` was idle. The last stack whose name is not `[root]` before the gap is the last JavaScript work before the stall. The frames, input, and the gap itself stay on the main thread in the Perfetto trace.
+
+## Profiling for iOS
 
 On iOS, open the flow's `.trace` in Instruments. Time Profiler shows CPU samples. Freeze counts need the Animation Hitches template on a physical device; a hitch or hang of at least 100 ms is what the report counts. On a simulator those freeze rows stay empty.
 

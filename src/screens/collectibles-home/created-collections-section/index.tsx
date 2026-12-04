@@ -7,7 +7,9 @@ import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
 import { Collection } from 'src/store/collectons/collections-state';
 import { useDidUpdate } from 'src/utils/hooks';
+import { setTestID } from 'src/utils/test-id.utils';
 
+import { CollectiblesListSelectors } from '../collectibles-list/collectibles-list.selectors';
 import { useCollectiblesHomeStyles, useCollectionButtonStyles } from '../styles';
 
 import { CollectionLogo } from './collection-logo';
@@ -74,7 +76,7 @@ const CollectionButton = memo<CollectionButtonProps>(({ item }) => {
     });
 
   return (
-    <TouchableOpacity style={styles.button} onPress={handlePress}>
+    <TouchableOpacity style={styles.button} onPress={handlePress} {...setTestID(CollectiblesListSelectors.collection)}>
       <CollectionLogo logo={item.logo} />
 
       <Text numberOfLines={1} style={styles.title}>
