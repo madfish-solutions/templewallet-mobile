@@ -2,7 +2,9 @@ import { createReducer } from '@reduxjs/toolkit';
 import { createMigrate, MigrationManifest, PersistedState, persistReducer } from 'redux-persist';
 
 import { VisibilityEnum } from 'src/enums/visibility.enum';
+import { deleteAccountActions } from 'src/store/wallet/wallet-actions';
 import { EvmAssetStandardEnum } from 'src/token/interfaces/token-metadata.interface';
+import { getAccountAddressForEvm } from 'src/utils/account.utils';
 import { SlicedAsyncStorage } from 'src/utils/sliced-async-storage';
 
 import {
@@ -76,6 +78,14 @@ const evmAssetsReducers = createReducer<EvmAssetsState>(evmAssetsInitialState, b
     const asset = getChainAssetsRecord(state, payload.account, payload.chainId)[payload.slug];
     if (asset) {
       asset.visibility = payload.visibility;
+    }
+  });
+
+  builder.addCase(deleteAccountActions.success, (state, { payload: account }) => {
+    const evmAddress = getAccountAddressForEvm(account);
+
+    if (evmAddress) {
+      delete state.record[evmAddress];
     }
   });
 });

@@ -1,11 +1,19 @@
+import { AccountTypeEnum } from 'src/enums/account-type.enum';
 import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
-import { mockEvmImportedAccount, mockHdAccount, mockTezosImportedAccount } from 'src/interfaces/account.interface.mock';
+import {
+  mockEvmImportedAccount,
+  mockHdAccount,
+  mockNewHdAccount,
+  mockTezosImportedAccount
+} from 'src/interfaces/account.interface.mock';
 
 import {
   accountMatchesSearch,
   getAccountAddressForEvm,
   getAccountAddressForTezos,
-  getAccountForChain
+  getAccountForChain,
+  getNewAccountName,
+  toDeletableAccount
 } from './account.utils';
 
 describe('account facade helpers', () => {
@@ -38,5 +46,24 @@ describe('account facade helpers', () => {
 
   it('rejects an unrelated account search', () => {
     expect(accountMatchesSearch(mockHdAccount, 'unrelated')).toBe(false);
+  });
+});
+
+describe('toDeletableAccount', () => {
+  it('should return every account except the first HD one and watch-only ones', () => {
+    expect(toDeletableAccount(mockHdAccount)).toBeUndefined();
+    expect(toDeletableAccount(mockNewHdAccount)).toBe(mockNewHdAccount);
+    expect(toDeletableAccount(mockTezosImportedAccount)).toBe(mockTezosImportedAccount);
+    expect(toDeletableAccount(mockEvmImportedAccount)).toBe(mockEvmImportedAccount);
+    expect(toDeletableAccount({ ...mockEvmImportedAccount, type: AccountTypeEnum.WATCH_ONLY_DEBUG })).toBeUndefined();
+  });
+});
+
+describe('getNewAccountName', () => {
+  it('should number by account count and skip names that are already taken', () => {
+    const firstAccount = { ...mockHdAccount, name: 'Account 1' };
+
+    expect(getNewAccountName([firstAccount, { ...mockNewHdAccount, name: 'Account 2' }])).toEqual('Account 3');
+    expect(getNewAccountName([firstAccount, { ...mockNewHdAccount, name: 'Account 3' }])).toEqual('Account 4');
   });
 });

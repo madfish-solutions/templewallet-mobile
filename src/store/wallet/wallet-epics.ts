@@ -2,7 +2,7 @@ import { OpKind } from '@taquito/rpc';
 import { ParamsWithKind } from '@taquito/taquito';
 import { BigNumber } from 'bignumber.js';
 import { combineEpics } from 'redux-observable';
-import { EMPTY, from, of } from 'rxjs';
+import { concat, EMPTY, from, of } from 'rxjs';
 import { catchError, delay, map, switchMap, concatMap } from 'rxjs/operators';
 import { ofType, toPayload } from 'ts-action-operators';
 
@@ -12,11 +12,18 @@ import { OnRampOverlayState } from 'src/enums/on-ramp-overlay-state.enum';
 import { Account } from 'src/interfaces/account.interfaces';
 import { ConfirmationTypeEnum } from 'src/interfaces/confirm-payload/confirmation-type.enum';
 import { ModalsEnum } from 'src/navigator/enums/modals.enum';
+import { Shelter } from 'src/shelter/shelter';
 import { showErrorToast, showSuccessToast } from 'src/toast/toast.utils';
-import { getAccountAddressForTezos } from 'src/utils/account.utils';
+import {
+  getAccountAddressForEvm,
+  getAccountAddressForTezos,
+  isFirstHdAccount,
+  toDeletableAccount
+} from 'src/utils/account.utils';
 import { sendErrorAnalyticsEvent } from 'src/utils/analytics/analytics.util';
 import { MS_IN_SECOND } from 'src/utils/date.utils';
 import { withUserAnalyticsCredentials } from 'src/utils/error-analytics-data.utils';
+import { getSelectedAccountFromWallet } from 'src/utils/get-selected-account-from-wallet.util.ts';
 import { isDefined } from 'src/utils/is-defined';
 import { BURN_ADDRESS } from 'src/utils/known-addresses';
 import { createReadOnlyTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
@@ -25,14 +32,17 @@ import { getTransferParams$ } from 'src/utils/transfer-params.utils';
 import { withAllAccounts, withOnRampOverlayState, withAccount } from 'src/utils/wallet.utils';
 
 import { navigateAction } from '../root-state.actions';
-import { setOnRampOverlayStateAction } from '../settings/settings-actions';
+import { hideLoaderAction, setOnRampOverlayStateAction, showLoaderAction } from '../settings/settings-actions';
 import type { AnyActionEpic } from '../types';
 
 import {
+  deleteAccountActions,
   highPriorityLoadTokenBalanceAction,
   loadTezosBalanceActions,
   loadAssetsBalancesActions,
   sendAssetActions,
+  setAccountVisibility,
+  setSelectedAccountIdAction,
   waitForOperationCompletionAction
 } from './wallet-actions';
 
@@ -255,10 +265,63 @@ const waitForOperationCompletionEpic: AnyActionEpic = (action$, state$) =>
     })
   );
 
+const deleteAccountEpic: AnyActionEpic = (action$, state$) =>
+  action$.pipe(
+    ofType(deleteAccountActions.submit),
+    toPayload(),
+    withUserAnalyticsCredentials(state$),
+    concatMap(([accountId, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
+      const { wallet } = state$.value;
+      const deletableAccount = toDeletableAccount(wallet.accounts.find(({ id }) => id === accountId));
+
+      if (!deletableAccount) {
+        return EMPTY;
+      }
+
+      const firstHdAccount = wallet.accounts.find(isFirstHdAccount);
+      const isSelected = getSelectedAccountFromWallet(wallet)?.id === deletableAccount.id;
+      const switchAccountActions =
+        isSelected && firstHdAccount
+          ? [
+              setAccountVisibility({ accountId: firstHdAccount.id, isVisible: true }),
+              setSelectedAccountIdAction(firstHdAccount.id)
+            ]
+          : [];
+
+      return concat(
+        of(showLoaderAction()),
+        Shelter.removeAccountCredentials$(deletableAccount).pipe(
+          concatMap(() => [
+            ...switchAccountActions,
+            deleteAccountActions.success(deletableAccount),
+            hideLoaderAction()
+          ]),
+          catchError(err => {
+            showErrorToast({ description: 'Failed to delete the account. Please try again.' });
+
+            if (isAnalyticsEnabled) {
+              sendErrorAnalyticsEvent(
+                'DeleteAccountEpicError',
+                err,
+                [getAccountAddressForTezos(deletableAccount), getAccountAddressForEvm(deletableAccount)].filter(
+                  isDefined
+                ),
+                { userId, ABTestingCategory }
+              );
+            }
+
+            return of(deleteAccountActions.fail(), hideLoaderAction());
+          })
+        )
+      );
+    })
+  );
+
 export const walletEpics = combineEpics(
   highPriorityLoadTokenBalanceEpic,
   loadTokensBalancesEpic,
   loadTezosBalanceEpic,
   sendAssetEpic,
-  waitForOperationCompletionEpic
+  waitForOperationCompletionEpic,
+  deleteAccountEpic
 );

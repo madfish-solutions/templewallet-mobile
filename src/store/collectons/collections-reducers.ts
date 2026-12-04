@@ -1,5 +1,9 @@
 import { createReducer } from '@reduxjs/toolkit';
 
+import { getAccountAddressForTezos } from 'src/utils/account.utils';
+
+import { deleteAccountActions } from '../wallet/wallet-actions';
+
 import { loadCollectionsActions } from './collections-actions';
 import { Collection, collectionsInitialState, CollectionState } from './collections-state';
 
@@ -19,5 +23,13 @@ export const collectionsReducer = createReducer<CollectionState>(collectionsInit
       ...state,
       created: { ...state.created, ...result }
     };
+  });
+
+  builder.addCase(deleteAccountActions.success, (state, { payload: account }) => {
+    const publicKeyHash = getAccountAddressForTezos(account);
+
+    if (publicKeyHash) {
+      delete state.created[publicKeyHash];
+    }
   });
 });

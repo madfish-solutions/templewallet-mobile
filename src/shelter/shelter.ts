@@ -19,8 +19,8 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { MAX_SYNCED_HD_ACCOUNTS } from 'src/config/wallet.const.ts';
 import { AccountTypeEnum } from 'src/enums/account-type.enum';
 import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
-import { Account, HDAccount, ImportedMultichainAccount } from 'src/interfaces/account.interfaces';
-import { getAccountAddressForTezos } from 'src/utils/account.utils';
+import { Account, DeletableAccount, HDAccount, ImportedMultichainAccount } from 'src/interfaces/account.interfaces';
+import { getAccountAddressForEvm, getAccountAddressForTezos } from 'src/utils/account.utils';
 import { decryptString$, EncryptedData, encryptString$, hashPassword$ } from 'src/utils/crypto.util';
 import { isDefined } from 'src/utils/is-defined';
 import {
@@ -576,6 +576,21 @@ export class Shelter {
       this.getSaplingSkKey(address),
       passwordHash ?? Shelter._passwordHash$.getValue()
     ).pipe(catchError(() => of(undefined)));
+
+  static removeAccountCredentials$ = (account: DeletableAccount) => {
+    const tezosAddress = getAccountAddressForTezos(account);
+    const keys = [
+      tezosAddress,
+      getAccountAddressForEvm(account),
+      tezosAddress ? Shelter.getSaplingSkKey(tezosAddress) : undefined
+    ].filter(isDefined);
+
+    return Shelter.getShelterVersion$().pipe(
+      switchMap(shelterVersion =>
+        forkJoin(keys.map(key => resetGenericPassword(getKeychainOptions(key, shelterVersion))))
+      )
+    );
+  };
 
   static restoreHdAccountSaplingSpendingKey$ = (hdAccountIndex: number, passwordHash?: string) =>
     Shelter.revealSeedPhrase$(passwordHash).pipe(

@@ -19,6 +19,7 @@ import { useShelter } from 'src/shelter/use-shelter.hook';
 import { useIsShowLoaderSelector } from 'src/store/settings/settings-selectors';
 import { useAllAccounts } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
+import { getNewAccountName } from 'src/utils/account.utils';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
 
 import { useImportAccountFromSeedStyles } from './import-account-from-seed.styles';
@@ -36,7 +37,7 @@ interface Props {
 export const ImportAccountSeed = memo<Props>(({ onBackPress }) => {
   const styles = useImportAccountFromSeedStyles();
   const { createImportedChainAccountFromSeed, createImportedMultichainAccountFromSeed } = useShelter();
-  const accountsIndex = useAllAccounts().length + 1;
+  const accountName = getNewAccountName(useAllAccounts());
 
   const isLoading = useIsShowLoaderSelector();
 
@@ -48,7 +49,7 @@ export const ImportAccountSeed = memo<Props>(({ onBackPress }) => {
     ({ seedPhrase, derivationPath }: ImportAccountSeedValues) => {
       const trimmedDerivationPath = derivationPath?.trim();
       const params = {
-        name: `Account ${accountsIndex}`,
+        name: accountName,
         seedPhrase
       };
 
@@ -63,7 +64,7 @@ export const ImportAccountSeed = memo<Props>(({ onBackPress }) => {
 
       createImportedMultichainAccountFromSeed(params);
     },
-    [accountsIndex, createImportedChainAccountFromSeed, createImportedMultichainAccountFromSeed]
+    [accountName, createImportedChainAccountFromSeed, createImportedMultichainAccountFromSeed]
   );
 
   const formik = useFormik({

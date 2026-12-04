@@ -1,6 +1,9 @@
+import { NetworkType, PermissionInfo } from '@ecadlabs/beacon-sdk';
 import { SessionTypes } from '@walletconnect/types';
 
-import { partitionUniqueWcSessions } from './connection.utils';
+import { mockHdAccount, mockNewHdAccount } from 'src/interfaces/account.interface.mock';
+
+import { getOrphanedWcSessions, partitionUniqueWcSessions, splitOrphanedBeaconPermissions } from './connection.utils';
 
 const ADDRESS = '0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826';
 
@@ -62,5 +65,41 @@ describe('partitionUniqueWcSessions', () => {
 
     expect(kept).toHaveLength(2);
     expect(stale).toHaveLength(0);
+  });
+});
+
+const createPermission = (senderId: string, address: string): PermissionInfo => ({
+  accountIdentifier: `${address}-${senderId}`,
+  senderId,
+  appMetadata: { senderId, name: `dApp ${senderId}` },
+  website: '',
+  address,
+  network: { type: NetworkType.MAINNET },
+  scopes: [],
+  connectedAt: 0
+});
+
+describe('splitOrphanedBeaconPermissions', () => {
+  it('should unpair only dApps left without permissions for an existing account', () => {
+    const deletedForFirstDApp = createPermission('firstDApp', mockNewHdAccount.tezosAddress);
+    const otherForFirstDApp = createPermission('firstDApp', mockHdAccount.tezosAddress);
+    const deletedForSecondDApp = createPermission('secondDApp', mockNewHdAccount.tezosAddress);
+
+    const { orphanedPermissions, orphanedSenderIds } = splitOrphanedBeaconPermissions(
+      [deletedForFirstDApp, otherForFirstDApp, deletedForSecondDApp],
+      [mockHdAccount]
+    );
+
+    expect(orphanedPermissions).toEqual([deletedForFirstDApp, deletedForSecondDApp]);
+    expect(orphanedSenderIds).toEqual(['secondDApp']);
+  });
+});
+
+describe('getOrphanedWcSessions', () => {
+  it('should pick only sessions whose account is no longer in the wallet', () => {
+    const kept = createSession({ topic: 'kept', expiry: 100, account: mockHdAccount.evmAddress });
+    const orphaned = createSession({ topic: 'orphaned', expiry: 100, account: mockNewHdAccount.evmAddress });
+
+    expect(getOrphanedWcSessions([kept, orphaned], [mockHdAccount], [])).toEqual([orphaned]);
   });
 });
