@@ -1,0 +1,11 @@
+# One piece of the scroll back to the start of the collection row.
+appId: ${APP_ID}
+name: Scroll collection left
+---
+- scrollUntilVisible:
+    element:
+      id: "Collection/List Start"
+    direction: LEFT
+    timeout: 240000
+    speed: 80
+    waitToSettleTimeoutMs: 0

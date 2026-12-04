@@ -1,0 +1,36 @@
+# ACCOUNT_QUERY is a name fragment. The first remaining row is the account.
+appId: ${APP_ID}
+name: Select account
+---
+- tapOn:
+    id: "Tab/Wallet"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Account Dropdown Button"
+    timeout: 30000
+- tapOn:
+    id: "Wallet/Account Dropdown Button"
+- tapOn:
+    id: "Dropdown/Search"
+- inputText: "${ACCOUNT_QUERY}"
+- pressKey: Enter
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "android:id/input_method_nav_back"
+          commands:
+            - back
+- extendedWaitUntil:
+    visible:
+      id: "Dropdown/Option"
+    timeout: 15000
+- tapOn:
+    id: "Dropdown/Option"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Token List"
+    timeout: 30000

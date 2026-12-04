@@ -22,6 +22,7 @@ import { copyStringToClipboard } from 'src/utils/clipboard.utils';
 import { truncateLongAddress } from 'src/utils/exolix.util';
 import { isDefined } from 'src/utils/is-defined';
 import { openUrl } from 'src/utils/linking';
+import { setTestID } from 'src/utils/test-id.utils';
 
 import { Countdown } from '../../../components/countdown/countdown';
 import { ErrorComponent } from '../components/error-component';
@@ -184,6 +185,7 @@ export const ApproveStep: FC<ApproveStepProps> = ({ isError, setIsError }) => {
             onPress={() => {
               dispatch(restartExolixTopupAction());
             }}
+            {...setTestID(ExolixSelectors.TopupSecondStepCancel)}
           >
             <Text style={styles.cancelText}>CANCEL</Text>
           </TouchableOpacity>

@@ -1,0 +1,16 @@
+appId: ${APP_ID}
+name: Return to the wallet
+---
+- runFlow:
+    when:
+      visible:
+        id: "Collection/List"
+    commands:
+      - tapOn:
+          id: "Header/Back Button"
+- tapOn:
+    id: "Tab/Wallet"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Settings Button"
+    timeout: 30000

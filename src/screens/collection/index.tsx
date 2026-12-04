@@ -4,6 +4,7 @@ import { FlatList } from 'react-native-gesture-handler';
 
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
 import { DeadEndBoundaryError } from 'src/components/error-boundary';
+import { ListEdge } from 'src/components/list-edge';
 import { LIMIT_NFT_FEATURES } from 'src/config/system';
 import { useInnerScreenProgress } from 'src/hooks/use-inner-screen-progress';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
@@ -12,8 +13,10 @@ import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { CollectionItemInterface } from 'src/token/interfaces/collectible-interfaces.interface';
 import { isDefined } from 'src/utils/is-defined';
+import { setTestID } from 'src/utils/test-id.utils';
 
 import { CollectionCollectibleItem } from './collection-collectible-item';
+import { CollectionSelectors } from './selectors';
 import { useCollectionStyles, useCollectionClosingComponentStyles } from './styles';
 import { useCollectionItemsLoading } from './use-items-loading';
 import { ITEM_WIDTH, GAP_SIZE } from './utils';
@@ -68,6 +71,7 @@ export const Collection = memo(() => {
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scrollViewContainer}>
       <FlatList
+        {...setTestID(CollectionSelectors.list)}
         contentContainerStyle={styles.contentContainerStyle}
         data={collectibles}
         renderItem={renderItem}
@@ -85,6 +89,7 @@ export const Collection = memo(() => {
         initialNumToRender={3}
         onEndReachedThreshold={0.5}
         windowSize={3}
+        ListHeaderComponent={<ListEdge testID={CollectionSelectors.listStart} />}
         ListFooterComponent={<ListFooterComponent empty={collectibles.length < 1} isLoading={isLoading} />}
       />
     </ScrollView>
@@ -110,5 +115,7 @@ const ListFooterComponent: FC<{ empty: boolean; isLoading: boolean }> = ({ empty
     <View style={styles.loader}>
       <ActivityIndicator size="large" />
     </View>
-  ) : null;
+  ) : (
+    <ListEdge testID={CollectionSelectors.listEnd} />
+  );
 };

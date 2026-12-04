@@ -1,0 +1,11 @@
+# The collection row is horizontal. One piece of the scroll toward its end.
+appId: ${APP_ID}
+name: Scroll collection right
+---
+- scrollUntilVisible:
+    element:
+      id: "Collection/List End"
+    direction: RIGHT
+    timeout: 240000
+    speed: 80
+    waitToSettleTimeoutMs: 0

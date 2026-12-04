@@ -3,6 +3,7 @@ import { Animated, StyleProp, ViewStyle } from 'react-native';
 import { useDispatch } from 'react-redux';
 
 import { LIMIT_FIN_FEATURES } from 'src/config/system';
+import { AccountTypeEnum } from 'src/enums/account-type.enum';
 import { OnRampOverlayState } from 'src/enums/on-ramp-overlay-state.enum';
 import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
 import {
@@ -60,6 +61,7 @@ export const HeaderCardActionButtons = memo<Props>(({ token, onSendPress, style 
   const styles = useHeaderCardActionButtonsStyles();
   const defaultStyleConfig = useButtonMediumStyleConfigV2();
   const isLoaderBeingShown = useIsShowLoaderSelector();
+  const isWatchOnly = selectedAccount.type === AccountTypeEnum.WATCH_ONLY_DEBUG;
   const canUseTezos = Boolean(getAccountAddressForTezos(selectedAccount));
 
   const evmGasTokens = useMemo(
@@ -108,9 +110,11 @@ export const HeaderCardActionButtons = memo<Props>(({ token, onSendPress, style 
     isTezosKind && token
       ? (original?.balance ?? tokenAtomicBalance) === emptyToken.balance || tezosAtomicBalance === emptyToken.balance
       : !isPositiveNumber(tokenAtomicBalance);
-  const disabledSendButton = isTezosKind
-    ? !canUseTezos || (emptyBalance && LIMIT_FIN_FEATURES)
-    : evmAddress == null || (emptyBalance && LIMIT_FIN_FEATURES);
+  const disabledSendButton =
+    isWatchOnly ||
+    (isTezosKind
+      ? !canUseTezos || (emptyBalance && LIMIT_FIN_FEATURES)
+      : evmAddress == null || (emptyBalance && LIMIT_FIN_FEATURES));
 
   const actionButtonStylesOverrides = {
     titleStyle: styles.actionButtonTitle
