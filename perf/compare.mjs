@@ -621,11 +621,11 @@ const measureOnce = async version => {
           return false;
         };
         const openedPage = await stressPiece('maestro/perf-nfts-stress.yaml', `nfts-stress-${index + 1}-open`);
-        if (openedPage.status !== 0 || !(await scrollTo('maestro/perf-nfts-stress-down.yaml', 'Collectibles/List End', 'down'))) {
+        if (openedPage.status !== 0 || !(await scrollTo('maestro/perf-nfts-stress-down.yaml', 'Collectibles/Item/Last', 'down'))) {
           report(false);
           return;
         }
-        if (!(await scrollTo('maestro/perf-nfts-stress-up.yaml', 'Collectibles/List Start', 'up'))) {
+        if (!(await scrollTo('maestro/perf-nfts-stress-up.yaml', 'Collectibles/Item/First', 'up'))) {
           report(false);
           return;
         }
@@ -645,8 +645,8 @@ const measureOnce = async version => {
           return;
         }
         if (onCollection.status === 0) {
-          const scrolled = await scrollTo('maestro/perf-collection-down.yaml', 'Collection/List End', 'collection-down');
-          if (!scrolled || !(await scrollTo('maestro/perf-collection-up.yaml', 'Collection/List Start', 'collection-up'))) {
+          const scrolled = await scrollTo('maestro/perf-collection-down.yaml', 'Collection/Item/Last', 'collection-down');
+          if (!scrolled || !(await scrollTo('maestro/perf-collection-up.yaml', 'Collection/Item/First', 'collection-up'))) {
             report(false);
             return;
           }

@@ -4,7 +4,7 @@ name: Scroll collection left
 ---
 - scrollUntilVisible:
     element:
-      id: "Collection/List Start"
+      id: "Collection/Item/First"
     direction: LEFT
     timeout: 240000
     speed: 80

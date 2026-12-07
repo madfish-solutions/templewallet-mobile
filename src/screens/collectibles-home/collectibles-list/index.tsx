@@ -6,7 +6,6 @@ import Animated, { ScrollHandlerProcessed } from 'react-native-reanimated';
 
 import { ActivityIndicator } from 'src/components/activity-indicator';
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
-import { LIST_EDGE_SIZE, ListEdge } from 'src/components/list-edge';
 import {
   SCREEN_HORIZONTAL_PADDING,
   useScreenContainerStyles
@@ -75,8 +74,7 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
       showInfo
         ? itemSize + description.paddingTop + description.paddingBottom + name.fontSize + price.fontSize
         : itemSize,
-      GRID_GAP,
-      LIST_EDGE_SIZE
+      GRID_GAP
     );
   }, [showInfo, itemSize, itemStyles]);
 
@@ -84,9 +82,18 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
     ({ item: collectible, index }) => {
       const style = (index + 1) % ITEMS_PER_ROW !== 0 ? CollectiblesListStyles.marginRight : undefined;
 
-      return <CollectibleItem collectible={collectible} showInfo={showInfo} size={itemSize} style={style} />;
+      return (
+        <CollectibleItem
+          collectible={collectible}
+          showInfo={showInfo}
+          size={itemSize}
+          style={style}
+          isFirst={index === 0}
+          isLast={index === sortedCollectibles.length - 1}
+        />
+      );
     },
-    [itemSize, showInfo]
+    [itemSize, showInfo, sortedCollectibles.length]
   );
 
   return (
@@ -100,7 +107,6 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
       getItemLayout={getItemLayout}
       style={screenStyles.scrollView}
       contentContainerStyle={screenStyles.scrollViewContentContainer}
-      ListHeaderComponent={<ListEdge testID={CollectiblesListSelectors.listStart} />}
       ListFooterComponent={<ListFooterComponent empty={sortedCollectibles.length < 1} isSyncing={isSyncing} />}
       onScroll={onScroll}
       scrollEventThrottle={16}
@@ -117,7 +123,7 @@ const ListFooterComponent: FC<{ empty: boolean; isSyncing: boolean }> = ({ empty
     );
   }
 
-  return isSyncing ? <Spinner /> : <ListEdge testID={CollectiblesListSelectors.listEnd} />;
+  return isSyncing ? <Spinner /> : null;
 };
 
 const Spinner = () => {

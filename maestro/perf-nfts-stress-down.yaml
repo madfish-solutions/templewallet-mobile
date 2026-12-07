@@ -3,10 +3,11 @@
 appId: ${APP_ID}
 name: Scroll collectibles down
 ---
+- runScript: collectibles-scroll-speed.js
 - scrollUntilVisible:
     element:
-      id: "Collectibles/List End"
+      id: "Collectibles/Item/Last"
     direction: DOWN
     timeout: 600000
-    speed: 80
+    speed: ${output.collectiblesScrollSpeed}
     waitToSettleTimeoutMs: 0
