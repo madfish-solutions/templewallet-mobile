@@ -1,5 +1,6 @@
 export enum CollectionSelectors {
   list = 'Collection/List',
-  listStart = 'Collection/List Start',
-  listEnd = 'Collection/List End'
+  firstItem = 'Collection/Item/First',
+  item = 'Collection/Item',
+  lastItem = 'Collection/Item/Last'
 }

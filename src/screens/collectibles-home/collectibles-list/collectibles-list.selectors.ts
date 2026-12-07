@@ -1,8 +1,8 @@
 export enum CollectiblesListSelectors {
   list = 'Collectibles/List',
-  listStart = 'Collectibles/List Start',
-  listEnd = 'Collectibles/List End',
   item = 'Collectibles/Item',
+  firstItem = 'Collectibles/Item/First',
+  lastItem = 'Collectibles/Item/Last',
   itemsCount = 'Collectibles/Items Count',
   collection = 'Collectibles/Collection'
 }

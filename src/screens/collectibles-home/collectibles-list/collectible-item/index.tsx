@@ -27,6 +27,8 @@ interface Props {
   size: number;
   showInfo?: boolean;
   style?: StyleProp<ViewStyle>;
+  isFirst?: boolean;
+  isLast?: boolean;
 }
 
 type TezosCollectible = Extract<DisplayedCollectible, { chainKind: TempleChainKind.Tezos }>;
@@ -41,7 +43,7 @@ export const CollectibleItem: FC<Props> = props =>
   );
 
 const TezosCollectibleItem = memo<CommonAdapterProps & { collectible: TezosCollectible }>(
-  ({ collectible, size, showInfo = false, style }) => {
+  ({ collectible, size, showInfo = false, style, isFirst, isLast }) => {
     const navigateToModal = useNavigateToModal();
     const { asset, slug } = collectible;
     const details = useCollectibleDetailsSelector(slug);
@@ -86,13 +88,15 @@ const TezosCollectibleItem = memo<CommonAdapterProps & { collectible: TezosColle
         size={size}
         style={style}
         subtitle={listing ? `Floor: ${listing.floorPriceDisplayed} ${listing.symbol}` : 'Not listed'}
+        isFirst={isFirst}
+        isLast={isLast}
       />
     );
   }
 );
 
 const EvmCollectibleItem = memo<CommonAdapterProps & { collectible: EvmCollectible }>(
-  ({ collectible, size, showInfo = false, style }) => {
+  ({ collectible, size, showInfo = false, style, isFirst, isLast }) => {
     const navigateToModal = useNavigateToModal();
     const { metadata, tokenId, balance, slug, chainId } = collectible;
 
@@ -120,6 +124,8 @@ const EvmCollectibleItem = memo<CommonAdapterProps & { collectible: EvmCollectib
         size={size}
         style={style}
         subtitle="No value"
+        isFirst={isFirst}
+        isLast={isLast}
       />
     );
   }
@@ -136,7 +142,7 @@ interface CollectibleItemViewProps extends Omit<CommonAdapterProps, 'showInfo'> 
 }
 
 const CollectibleItemView = memo<CollectibleItemViewProps>(
-  ({ balance, displayName, image, networkIcon, onPress, showInfo, size, style, subtitle }) => {
+  ({ balance, displayName, image, networkIcon, onPress, showInfo, size, style, subtitle, isFirst, isLast }) => {
     const styles = useCollectibleItemStyles();
 
     return (
@@ -144,7 +150,13 @@ const CollectibleItemView = memo<CollectibleItemViewProps>(
         activeOpacity={0.7}
         onPress={onPress}
         style={[styles.root, style, { width: size }]}
-        {...setTestID(CollectiblesListSelectors.item)}
+        {...setTestID(
+          isFirst
+            ? CollectiblesListSelectors.firstItem
+            : isLast
+            ? CollectiblesListSelectors.lastItem
+            : CollectiblesListSelectors.item
+        )}
       >
         <View style={[styles.image, { width: size, height: size }]}>
           {image}
