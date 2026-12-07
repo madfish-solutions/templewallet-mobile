@@ -143,7 +143,7 @@ export const DetailsCard = memo<DetailsCardProps>(
               farmContractAddress: contractAddress
             }
           : {
-              page: ModalsEnum.ManageSavingsPool,
+              page: 'ManageSavingsPool',
               savingsItemId: id,
               savingsItemAddress: contractAddress
             };

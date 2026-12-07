@@ -15,9 +15,7 @@ export const loadSingleFarmStakeActions = createActions<
   { farmAddress: string; accountPkh: string; error: string }
 >('farms/LOAD_SINGLE_FARM_STAKE');
 
-export const loadFarmsAndStakesAction = createAction<{ accountPkh: string; provider: FarmsProviderEnum }>(
-  'farms/LOAD_FARMS_AND_STAKES'
-);
+export const loadLiquidityBakingAndStakeAction = createAction<string>('farms/LOAD_LIQUIDITY_BAKING_AND_STAKE');
 
 export const loadFarmsByProviderActions = createActions<
   FarmsProviderEnum,

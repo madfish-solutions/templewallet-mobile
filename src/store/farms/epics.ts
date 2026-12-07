@@ -1,9 +1,8 @@
 import { combineEpics } from 'redux-observable';
-import { catchError, from, groupBy, map, mergeMap, of, switchMap } from 'rxjs';
+import { catchError, from, map, mergeMap, of, switchMap } from 'rxjs';
 import { ofType } from 'ts-action-operators';
 
 import { getLiquidityBakingFarm } from 'src/apis/liquidity-baking';
-import { getV3FarmsList } from 'src/apis/quipuswap-staking';
 import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
 import { showErrorToast } from 'src/toast/error-toast.utils';
 import { showFailedStakeLoadWarning } from 'src/toast/toast.utils';
@@ -18,7 +17,7 @@ import { createReadOnlyTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
 
 import type { AnyActionEpic } from '../types';
 
-import { loadFarmsAndStakesAction, loadFarmsByProviderActions, loadSingleFarmStakeActions } from './actions';
+import { loadLiquidityBakingAndStakeAction, loadFarmsByProviderActions, loadSingleFarmStakeActions } from './actions';
 import { getFarmStake, toUserStakeValueInterface } from './utils';
 
 const makeFarmsListErrorHandlerBase =
@@ -81,59 +80,28 @@ const loadSingleFarmLastStake: AnyActionEpic = (action$, state$) =>
     })
   );
 
-const getFarmsByProvider = (provider: FarmsProviderEnum) =>
-  provider === FarmsProviderEnum.LiquidityBaking ? getLiquidityBakingFarm().then(farm => [farm]) : getV3FarmsList();
-
-const loadFarmsByProviderErrorHandlerBase = makeFarmsListErrorHandlerBase('LoadFarmsByProviderEpicError');
-const loadFarmsByProvider: AnyActionEpic = (action$, state$) =>
+const loadLiquidityBakingErrorHandler = makeFarmsListErrorHandlerBase('LoadLiquidityBakingEpicError');
+const loadLiquidityBakingAndStake: AnyActionEpic = (action$, state$) =>
   action$.pipe(
-    ofType(loadFarmsByProviderActions.submit),
+    ofType(loadLiquidityBakingAndStakeAction),
     withUserAnalyticsCredentials(state$),
-    mergeMap(([{ payload: farmsProvider }, userAnalyticsCredentials]) => {
-      return from(getFarmsByProvider(farmsProvider)).pipe(
-        map(data => loadFarmsByProviderActions.success({ data, provider: farmsProvider })),
-        catchError(err => {
-          loadFarmsByProviderErrorHandlerBase(err, userAnalyticsCredentials, farmsProvider);
+    switchMap(([{ payload: accountPkh }, userAnalyticsCredentials]) => {
+      const provider = FarmsProviderEnum.LiquidityBaking;
 
-          return of(
-            loadFarmsByProviderActions.fail({ provider: farmsProvider, error: getAxiosQueryErrorMessage(err) })
-          );
+      return from(getLiquidityBakingFarm()).pipe(
+        switchMap(farm =>
+          of(
+            loadFarmsByProviderActions.success({ data: [farm], provider }),
+            loadSingleFarmStakeActions.submit({ farm: farm.item, accountPkh })
+          )
+        ),
+        catchError(error => {
+          loadLiquidityBakingErrorHandler(error, userAnalyticsCredentials, provider);
+
+          return of(loadFarmsByProviderActions.fail({ provider, error: getAxiosQueryErrorMessage(error) }));
         })
       );
     })
   );
 
-const loadFarmsAndStakesErrorHandler = makeFarmsListErrorHandlerBase('LoadFarmsAndStakesEpicError');
-const loadFarmsAndStakes: AnyActionEpic = (action$, state$) =>
-  action$.pipe(
-    ofType(loadFarmsAndStakesAction),
-    withUserAnalyticsCredentials(state$),
-    groupBy(([{ payload }]) => payload.provider),
-    mergeMap(providerActions =>
-      providerActions.pipe(
-        switchMap(
-          ([
-            {
-              payload: { accountPkh, provider }
-            },
-            userAnalyticsCredentials
-          ]) =>
-            from(getFarmsByProvider(provider)).pipe(
-              switchMap(farms =>
-                of(
-                  loadFarmsByProviderActions.success({ data: farms, provider }),
-                  ...farms.map(({ item: farm }) => loadSingleFarmStakeActions.submit({ farm, accountPkh }))
-                )
-              ),
-              catchError(error => {
-                loadFarmsAndStakesErrorHandler(error, userAnalyticsCredentials, provider);
-
-                return of(loadFarmsByProviderActions.fail({ provider, error: getAxiosQueryErrorMessage(error) }));
-              })
-            )
-        )
-      )
-    )
-  );
-
-export const farmsEpics = combineEpics(loadSingleFarmLastStake, loadFarmsByProvider, loadFarmsAndStakes);
+export const farmsEpics = combineEpics(loadSingleFarmLastStake, loadLiquidityBakingAndStake);

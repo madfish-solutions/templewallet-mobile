@@ -35,9 +35,23 @@ export const savingsReducer = createReducer<SavingsState>(savingsInitialState, b
     setStakeState(state, accountPkh, contractAddress, createEntity(prevStakeState?.data, false, error));
   });
 
-  builder.addCase(loadAllSavingsAndStakesAction, state => {
+  builder.addCase(loadAllSavingsAndStakesAction, (state, { payload: accountPkh }) => {
+    const previousStakes = state.stakes[accountPkh] ?? {};
+    state.stakes[accountPkh] = {};
+
     Object.values(SavingsProviderEnum).forEach(provider => {
-      state.allSavingsItems[provider] = createEntity(state.allSavingsItems[provider].data, true);
+      const previousSavingsItems = state.allSavingsItems[provider];
+      state.allSavingsItems[provider] = createEntity(previousSavingsItems.data, true);
+      Object.assign(
+        state.stakes[accountPkh],
+        Object.fromEntries(
+          previousSavingsItems.data.map(({ contractAddress }) => {
+            const stakeState = previousStakes[contractAddress];
+
+            return [contractAddress, createEntity(stakeState?.data, true)];
+          })
+        )
+      );
     });
   });
 

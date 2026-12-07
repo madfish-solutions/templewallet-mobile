@@ -24,7 +24,6 @@ export enum ModalsEnum {
   ManageFarmingPool = 'ManageFarmingPool',
   Newsletter = 'Newsletter',
   InAppBrowser = 'InAppBrowser',
-  ManageSavingsPool = 'ManageSavingsPool',
   ChooseWalletImportType = 'ChooseWalletImportType',
   ImportWalletFromSeedPhrase = 'ImportWalletFromSeedPhrase',
   SyncInstructions = 'SyncInstructions',
@@ -57,7 +56,6 @@ export type ModalsParamList = {
   [ModalsEnum.AddContact]: Contact | undefined;
   [ModalsEnum.EditContact]: { contact: Contact; index: number };
   [ModalsEnum.ManageFarmingPool]: Pick<EarnOpportunity, 'id' | 'contractAddress'>;
-  [ModalsEnum.ManageSavingsPool]: Pick<EarnOpportunity, 'id' | 'contractAddress'>;
   [ModalsEnum.Newsletter]: undefined;
   [ModalsEnum.InAppBrowser]: { uri: string };
   [ModalsEnum.ChooseWalletImportType]: undefined;
@@ -96,7 +94,6 @@ export type ModalParams =
   | ModalParamsPart<ModalsEnum.AddContact>
   | ModalParamsPart<ModalsEnum.EditContact>
   | ModalParamsPart<ModalsEnum.ManageFarmingPool>
-  | ModalParamsPart<ModalsEnum.ManageSavingsPool>
   | ModalParamsPart<ModalsEnum.Newsletter>
   | ModalParamsPart<ModalsEnum.InAppBrowser>
   | ModalParamsPart<ModalsEnum.ChooseWalletImportType>

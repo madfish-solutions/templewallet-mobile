@@ -43,7 +43,6 @@ export enum ScreensEnum {
   /** Earn stack **/
   Earn = 'Earn',
   Farming = 'Farming',
-  PreviousEarnDeposits = 'PreviousEarnDeposits',
 
   /** Market stack **/
   Market = 'Market',
@@ -96,7 +95,6 @@ export type ScreensParamList = {
 
   [ScreensEnum.Earn]: undefined;
   [ScreensEnum.Farming]: undefined;
-  [ScreensEnum.PreviousEarnDeposits]: undefined;
 
   /** DApps stack **/
   [ScreensEnum.DApps]: undefined;
@@ -145,7 +143,6 @@ export const walletStackScreens = [
   ScreensEnum.BuyWithCreditCard,
   ScreensEnum.Earn,
   ScreensEnum.Farming,
-  ScreensEnum.PreviousEarnDeposits,
   ScreensEnum.Exolix,
   ScreensEnum.Notifications,
   ScreensEnum.NotificationsItem,

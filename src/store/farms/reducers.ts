@@ -1,12 +1,13 @@
 import { createReducer } from '@reduxjs/toolkit';
 
+import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
 import { getStakeState, setStakeState } from 'src/utils/earn-opportunities/store.utils';
 
 import { createEntity } from '../create-entity';
 
 import {
   loadFarmsByProviderActions,
-  loadFarmsAndStakesAction,
+  loadLiquidityBakingAndStakeAction,
   loadAllStakesActions,
   loadSingleFarmStakeActions,
   selectFarmsSortValueAction
@@ -34,11 +35,8 @@ export const farmsReducer = createReducer<FarmsState>(farmsInitialState, builder
     setStakeState(state, accountPkh, farmAddress, createEntity(prevStakeState?.data, false, error));
   });
 
-  builder.addCase(loadFarmsAndStakesAction, (state, { payload: { provider } }) => {
-    state.allFarms[provider] = createEntity(state.allFarms[provider].data, true);
-  });
-
-  builder.addCase(loadFarmsByProviderActions.submit, (state, { payload: provider }) => {
+  builder.addCase(loadLiquidityBakingAndStakeAction, state => {
+    const provider = FarmsProviderEnum.LiquidityBaking;
     state.allFarms[provider] = createEntity(state.allFarms[provider].data, true);
   });
   builder.addCase(loadFarmsByProviderActions.success, (state, { payload }) => {

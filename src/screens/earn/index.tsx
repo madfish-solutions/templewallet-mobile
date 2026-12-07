@@ -1,14 +1,12 @@
 import React, { FC } from 'react';
 import { ScrollView } from 'react-native';
 
-import { ButtonSmallSecondary } from 'src/components/button/button-small/button-small-secondary/button-small-secondary';
 import { Divider } from 'src/components/divider/divider';
 import { DeadEndBoundaryError } from 'src/components/error-boundary';
 import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { useDelegationAndStakeStats } from 'src/hooks/use-delegation-and-stake-stats';
 import { useLiquidityBaking } from 'src/hooks/use-liquidity-baking';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
-import { useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
 import { useUsdToTokenRates } from 'src/store/currency/currency-selectors';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
@@ -21,7 +19,6 @@ import { EarnPageSelectors } from './selectors';
 
 export const Earn: FC = () => {
   const accountPkh = useAccountAddressForTezos();
-  const navigateToScreen = useNavigateToScreen();
   const { depositInTez, rate: delegationRate } = useDelegationAndStakeStats();
   const { [TEZ_TOKEN_SLUG]: tezUsdRate } = useUsdToTokenRates();
   const hasNoDelegationDeposit = depositInTez?.isZero() === true;
@@ -57,12 +54,6 @@ export const Earn: FC = () => {
         rate={netApr}
         rateLabel="Net APR"
         testID={EarnPageSelectors.FarmingCard}
-      />
-      <ButtonSmallSecondary
-        title="Withdraw previous deposits"
-        marginTop={formatSize(8)}
-        marginLeft={formatSize(16)}
-        onPress={() => navigateToScreen({ screen: ScreensEnum.PreviousEarnDeposits })}
       />
       <Divider size={formatSize(16)} />
     </ScrollView>

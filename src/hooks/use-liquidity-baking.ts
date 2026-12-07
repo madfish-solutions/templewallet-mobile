@@ -4,7 +4,7 @@ import { BigNumber } from 'bignumber.js';
 import { APR_REFRESH_INTERVAL } from 'src/config/fixed-times';
 import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
 import { dispatch } from 'src/store';
-import { loadFarmsAndStakesAction } from 'src/store/farms/actions';
+import { loadLiquidityBakingAndStakeAction } from 'src/store/farms/actions';
 import { useFarmStakeStateSelector, useFarmsByProviderSelector } from 'src/store/farms/selectors';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { atomicTokenAmountToFiat } from 'src/utils/fiat.utils';
@@ -22,7 +22,7 @@ export const useLiquidityBaking = () => {
   useInterval(
     () => {
       if (accountPkh && isFocused) {
-        dispatch(loadFarmsAndStakesAction({ accountPkh, provider }));
+        dispatch(loadLiquidityBakingAndStakeAction(accountPkh));
       }
     },
     APR_REFRESH_INTERVAL,

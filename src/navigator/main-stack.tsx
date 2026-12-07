@@ -43,7 +43,6 @@ import { Networks } from 'src/screens/networks';
 import { Notifications } from 'src/screens/notifications/notifications';
 import { NotificationsItem } from 'src/screens/notifications-item/notifications-item';
 import { AdvancedFeaturesSettings } from 'src/screens/notifications-settings/advanced-features-settings';
-import { PreviousEarnDeposits } from 'src/screens/previous-earn-deposits';
 import { ScanQrCode } from 'src/screens/scan-qr-code/scan-qr-code';
 import { SyncQrCode } from 'src/screens/scan-qr-code/sync-qr-code';
 import { SecureSettings } from 'src/screens/secure-settings/secure-settings';
@@ -191,11 +190,6 @@ export const MainStackScreen = memo(() => {
                 name={ScreensEnum.Farming}
                 component={Farming}
                 options={generateScreenOptions(<HeaderTitle title="Farming" />)}
-              />
-              <MainStack.Screen
-                name={ScreensEnum.PreviousEarnDeposits}
-                component={PreviousEarnDeposits}
-                options={generateScreenOptions(<HeaderTitle title="Previous deposits" />)}
               />
 
               <MainStack.Screen name={ScreensEnum.Exolix} component={Exolix} options={exolixScreenOptions()} />

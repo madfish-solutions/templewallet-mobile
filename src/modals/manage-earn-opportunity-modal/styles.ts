@@ -22,9 +22,6 @@ export const useEarnOpportunityModalStyles = createUseStylesMemoized(({ colors, 
   content: {
     flex: 1
   },
-  notSupportedText: {
-    color: colors.black
-  },
   disclaimerDescriptionText: {
     ...typography.caption13Regular,
     letterSpacing: formatSize(-0.08),
