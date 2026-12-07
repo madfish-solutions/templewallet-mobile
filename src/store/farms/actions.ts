@@ -15,11 +15,9 @@ export const loadSingleFarmStakeActions = createActions<
   { farmAddress: string; accountPkh: string; error: string }
 >('farms/LOAD_SINGLE_FARM_STAKE');
 
-/** Use it for loading both farms and stakes gradually */
-export const loadAllFarmsAndStakesAction = createAction<string>('farms/LOAD_ALL_FARMS_AND_STAKES');
-
-/** Use it to load farms only by "all or nothing" strategy */
-export const loadAllFarmsAction = createAction<void>('farms/LOAD_ALL_FARMS');
+export const loadFarmsAndStakesAction = createAction<{ accountPkh: string; provider: FarmsProviderEnum }>(
+  'farms/LOAD_FARMS_AND_STAKES'
+);
 
 export const loadFarmsByProviderActions = createActions<
   FarmsProviderEnum,

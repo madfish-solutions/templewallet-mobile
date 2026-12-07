@@ -1,77 +1,70 @@
 import React, { FC } from 'react';
+import { ScrollView } from 'react-native';
 
+import { ButtonSmallSecondary } from 'src/components/button/button-small/button-small-secondary/button-small-secondary';
 import { Divider } from 'src/components/divider/divider';
 import { DeadEndBoundaryError } from 'src/components/error-boundary';
 import { IconNameEnum } from 'src/components/icon/icon-name.enum';
-import { APR_REFRESH_INTERVAL } from 'src/config/fixed-times';
-import { useUserFarmingStats } from 'src/hooks/use-user-farming-stats';
-import { useUserSavingsStats } from 'src/hooks/use-user-savings-stats';
+import { useDelegationAndStakeStats } from 'src/hooks/use-delegation-and-stake-stats';
+import { useLiquidityBaking } from 'src/hooks/use-liquidity-baking';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
-import { dispatch } from 'src/store';
-import { loadAllFarmsAndStakesAction } from 'src/store/farms/actions';
-import { loadAllSavingsAndStakesAction } from 'src/store/savings/actions';
+import { useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
+import { useUsdToTokenRates } from 'src/store/currency/currency-selectors';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
+import { TEZ_TOKEN_SLUG } from 'src/token/data/tokens-metadata';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
-import { useInterval } from 'src/utils/hooks/use-interval';
 
 import { OpportunityCategoryCard } from './opportunity-category-card';
 import { PromoRewardsCard } from './promo-rewards-card';
 import { EarnPageSelectors } from './selectors';
 
 export const Earn: FC = () => {
-  const tezosAddress = useAccountAddressForTezos();
-
-  if (!tezosAddress) {
-    throw new DeadEndBoundaryError();
-  }
-
-  const {
-    netApr: farmsNetApr,
-    totalStakedAmountInFiat: farmsTotalStakedAmountInFiat,
-    maxApr: farmsMaxApr
-  } = useUserFarmingStats();
-  const {
-    netApr: savingsNetApr,
-    totalStakedAmountInFiat: savingsTotalStakedAmountInFiat,
-    maxApr: savingsMaxApr
-  } = useUserSavingsStats();
+  const accountPkh = useAccountAddressForTezos();
+  const navigateToScreen = useNavigateToScreen();
+  const { depositInTez, rate: delegationRate } = useDelegationAndStakeStats();
+  const { [TEZ_TOKEN_SLUG]: tezUsdRate } = useUsdToTokenRates();
+  const hasNoDelegationDeposit = depositInTez?.isZero() === true;
+  const delegationDepositInUsd = tezUsdRate > 0 ? depositInTez?.times(tezUsdRate) : undefined;
+  const { depositInUsd, netApr } = useLiquidityBaking();
 
   usePageAnalytic(ScreensEnum.Earn);
 
-  useInterval(
-    () => {
-      dispatch(loadAllFarmsAndStakesAction(tezosAddress));
-      dispatch(loadAllSavingsAndStakesAction(tezosAddress));
-    },
-    APR_REFRESH_INTERVAL,
-    [tezosAddress]
-  );
+  if (!accountPkh) {
+    throw new DeadEndBoundaryError();
+  }
 
   return (
-    <>
+    <ScrollView>
       <Divider size={formatSize(8)} />
       <PromoRewardsCard />
       <OpportunityCategoryCard
-        title="Savings"
-        description="Earn passive income and diversify your assets on Tezos."
-        screen={ScreensEnum.Savings}
-        depositAmountInFiat={savingsTotalStakedAmountInFiat}
+        title="Delegation & Stake"
+        screen={ScreensEnum.Delegation}
+        description={hasNoDelegationDeposit ? 'Earn rewards for contributing to network security.' : undefined}
+        depositAmount={delegationDepositInUsd}
         iconName={IconNameEnum.Database}
-        netApr={savingsNetApr}
-        maxApr={savingsMaxApr}
-        testID={EarnPageSelectors.SavingsCard}
+        rate={delegationRate}
+        rateLabel={hasNoDelegationDeposit ? 'Max APR' : 'Net APY'}
+        testID={EarnPageSelectors.DelegationCard}
       />
       <OpportunityCategoryCard
         title="Farming"
-        description="Earn extra rewards by participating in farm."
+        subtitle="Liquidity Baking"
         screen={ScreensEnum.Farming}
-        depositAmountInFiat={farmsTotalStakedAmountInFiat}
+        depositAmount={depositInUsd}
         iconName={IconNameEnum.Data}
-        netApr={farmsNetApr}
-        maxApr={farmsMaxApr}
+        rate={netApr}
+        rateLabel="Net APR"
         testID={EarnPageSelectors.FarmingCard}
       />
-    </>
+      <ButtonSmallSecondary
+        title="Withdraw previous deposits"
+        marginTop={formatSize(8)}
+        marginLeft={formatSize(16)}
+        onPress={() => navigateToScreen({ screen: ScreensEnum.PreviousEarnDeposits })}
+      />
+      <Divider size={formatSize(16)} />
+    </ScrollView>
   );
 };

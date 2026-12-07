@@ -1,22 +1,22 @@
 import { useMemo } from 'react';
 
-import { earnOpportunitiesTypesToDisplay } from 'src/config/earn-opportunities';
-import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
+import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
 import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
 import { getAccountAddressForTezos } from 'src/utils/account.utils';
 import { nullableEntityWasLoading } from 'src/utils/earn-opportunities/store.utils';
 import { getSelectedAccountFromWallet } from 'src/utils/get-selected-account-from-wallet.util.ts';
-import { isDefined } from 'src/utils/is-defined';
 
 import { useSelector } from '../selector';
 
-export const useAllFarmsWereLoadingSelector = () =>
-  useSelector(({ farms }) =>
-    Object.values(farms.allFarms).every(({ data, error }) => data.length > 0 || isDefined(error))
-  );
+export const useFarmsByProviderSelector = (provider: FarmsProviderEnum) =>
+  useSelector(({ farms }) => farms.allFarms[provider]);
 
-export const useFarmsLoadingSelector = () =>
-  useSelector(({ farms }) => Object.values(farms.allFarms).some(({ isLoading }) => isLoading));
+export const useFarmStakeStateSelector = (farmAddress: string | undefined) =>
+  useSelector(({ farms, wallet }) => {
+    const address = getAccountAddressForTezos(getSelectedAccountFromWallet(wallet));
+
+    return address && farmAddress ? farms.stakes[address]?.[farmAddress] : undefined;
+  });
 
 export const useFarm = (id: string, contractAddress: string) => {
   const allFarms = useSelector(({ farms }) => farms.allFarms);
@@ -37,28 +37,7 @@ export const useFarm = (id: string, contractAddress: string) => {
 };
 
 export const useFarmStakeSelector = (farmAddress: string): UserStakeValueInterface | undefined =>
-  useSelector(({ farms, wallet }) => {
-    const selectedTezosAddress = getAccountAddressForTezos(getSelectedAccountFromWallet(wallet));
-
-    return selectedTezosAddress ? farms.stakes[selectedTezosAddress]?.[farmAddress]?.data ?? undefined : undefined;
-  });
-
-export const useAllFarms = () => {
-  const allFarmsStates = useSelector(({ farms }) => farms.allFarms);
-
-  return useMemo(
-    () =>
-      Object.values(allFarmsStates)
-        .map(({ data }) => data.map(({ item }) => item))
-        .flat()
-        .filter(
-          farm =>
-            earnOpportunitiesTypesToDisplay.includes(farm.type ?? EarnOpportunityTypeEnum.DEX_TWO) &&
-            farm.dailyDistribution !== '0'
-        ),
-    [allFarmsStates]
-  );
-};
+  useFarmStakeStateSelector(farmAddress)?.data ?? undefined;
 
 export const useLastFarmsStakes = () => {
   const rawStakes = useSelector(({ farms, wallet }) => {
@@ -89,14 +68,6 @@ export const useFarmStakeLoadingSelector = (farmAddress: string) =>
     return accountStakes[farmAddress]?.isLoading ?? false;
   });
 
-export const useSomeFarmsStakesWereLoadingSelector = () =>
-  useSelector(({ farms, wallet }) => {
-    const selectedTezosAddress = getAccountAddressForTezos(getSelectedAccountFromWallet(wallet));
-    const accountStakes = selectedTezosAddress ? farms.stakes[selectedTezosAddress] ?? {} : {};
-
-    return Object.values(accountStakes).some(nullableEntityWasLoading);
-  });
-
 export const useFarmStakeWasLoadingSelector = (farmAddress: string) =>
   useSelector(({ farms, wallet }) => {
     const selectedTezosAddress = getAccountAddressForTezos(getSelectedAccountFromWallet(wallet));
@@ -105,5 +76,3 @@ export const useFarmStakeWasLoadingSelector = (farmAddress: string) =>
       selectedTezosAddress ? farms.stakes[selectedTezosAddress]?.[farmAddress] : undefined
     );
   });
-
-export const useFarmSortFieldSelector = () => useSelector(({ farms }) => farms.sortField);

@@ -1,5 +1,4 @@
 import { FlashList, ListRenderItem } from '@shopify/flash-list';
-import { BigNumber } from 'bignumber.js';
 import { chunk } from 'lodash-es';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
@@ -14,9 +13,9 @@ import { InsetSubstitute } from 'src/components/inset-substitute/inset-substitut
 import { SearchInput } from 'src/components/search-input/search-input';
 import { SIDEBAR_WIDTH } from 'src/config/styles';
 import { LIMIT_DAPPS_FEATURES } from 'src/config/system';
+import { useDelegationAndStakeStats } from 'src/hooks/use-delegation-and-stake-stats';
+import { useLiquidityBaking } from 'src/hooks/use-liquidity-baking';
 import { useTotalBalance } from 'src/hooks/use-total-balance';
-import { useUserFarmingStats } from 'src/hooks/use-user-farming-stats';
-import { useUserSavingsStats } from 'src/hooks/use-user-savings-stats';
 import { CustomDAppInfo } from 'src/interfaces/custom-dapps-info.interface';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
@@ -46,19 +45,15 @@ export const DApps = () => {
 
   const { width: windowWidth } = useWindowDimensions();
 
-  const { maxApr: farmsMaxApr } = useUserFarmingStats();
-  const { maxApr: savingsMaxApr } = useUserSavingsStats();
-
+  const { depositInTez, rate: delegationRate } = useDelegationAndStakeStats();
+  const { netApr } = useLiquidityBaking();
   const totalBalance = useTotalBalance();
-
-  const maxRoundedApr = useMemo(
-    () => formatOptionalPercentage(farmsMaxApr && savingsMaxApr && BigNumber.max(farmsMaxApr, savingsMaxApr)),
-    [farmsMaxApr, savingsMaxApr]
-  );
+  const cumulativeApr = netApr && delegationRate && netApr.plus(delegationRate);
+  const earnTitle = depositInTez?.isZero() ? 'Earn up to' : 'Earn';
 
   useEffect(() => {
     dispatch(loadDAppsListActions.submit());
-  }, []);
+  }, [dispatch]);
 
   const styles = useDAppsStyles();
 
@@ -95,7 +90,7 @@ export const DApps = () => {
         ))}
       </View>
     ),
-    [itemWidth]
+    [itemWidth, styles.rowContainer]
   );
 
   const otherDappsHeader = useMemo(() => {
@@ -141,7 +136,7 @@ export const DApps = () => {
 
             <IntegratedDApp
               iconName={IconNameEnum.EarnDapp}
-              title={`Earn up to ${maxRoundedApr} APR`}
+              title={cumulativeApr ? `${earnTitle} ${formatOptionalPercentage(cumulativeApr)} APR` : 'Earn'}
               description="Unlock on-chain earning potential"
               onPress={() => navigateToScreen({ screen: ScreensEnum.Earn })}
               testID={DAppsSelectors.earnButton}

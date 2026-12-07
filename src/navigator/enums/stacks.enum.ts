@@ -33,7 +33,7 @@ export type MainStackParams =
   | MainStackParamsPart<ScreensEnum.Exolix>
   | MainStackParamsPart<ScreensEnum.Earn>
   | MainStackParamsPart<ScreensEnum.Farming>
-  | MainStackParamsPart<ScreensEnum.Savings>
+  | MainStackParamsPart<ScreensEnum.PreviousEarnDeposits>
   | MainStackParamsPart<ScreensEnum.Market>
   | MainStackParamsPart<ScreensEnum.Settings>
   | MainStackParamsPart<ScreensEnum.ManageAccounts>

@@ -1,70 +1,102 @@
-import BigNumber from 'bignumber.js';
-import React, { memo, useCallback, useMemo } from 'react';
+import type { default as BigNumber } from 'bignumber.js';
+import React, { memo } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 import { Divider } from 'src/components/divider/divider';
 import { HorizontalBorder } from 'src/components/horizontal-border';
 import { Icon } from 'src/components/icon/icon';
 import { IconNameEnum } from 'src/components/icon/icon-name.enum';
+import { IconV2 } from 'src/components/icon-v2';
+import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
 import { OptionalFormattedAmount } from 'src/components/optional-formatted-amount';
+import { PERCENTAGE_DECIMALS } from 'src/config/earn-opportunities';
+import { layoutScale } from 'src/config/styles';
 import { TestIdProps } from 'src/interfaces/test-id.props';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
 import { formatSize } from 'src/styles/format-size';
 import { formatOptionalPercentage } from 'src/utils/earn-opportunities/format.utils';
+import { formatAssetAmount } from 'src/utils/number.util';
+import { setTestID } from 'src/utils/test-id.utils';
 
 import { useOpportunityCategoryCardStyles } from './styles';
 
 interface OpportunityCategoryCardProps extends TestIdProps {
   title: string;
-  description: string;
-  screen: ScreensEnum.Farming | ScreensEnum.Savings;
-  depositAmountInFiat?: BigNumber;
+  subtitle?: string;
+  screen: ScreensEnum.Farming | ScreensEnum.Delegation;
+  description?: string;
+  depositAmount?: BigNumber;
   iconName: IconNameEnum;
-  netApr?: BigNumber;
-  maxApr?: BigNumber;
+  rate?: BigNumber;
+  rateLabel: 'Max APR' | 'Net APR' | 'Net APY';
 }
 
 export const OpportunityCategoryCard = memo<OpportunityCategoryCardProps>(
-  ({ title, description, screen, depositAmountInFiat, iconName, netApr, maxApr }) => {
+  ({ title, subtitle, screen, description, depositAmount, iconName, rate, rateLabel, testID }) => {
     const navigateToScreen = useNavigateToScreen();
     const styles = useOpportunityCategoryCardStyles();
-
-    const handlePress = useCallback(() => navigateToScreen({ screen }), [navigateToScreen, screen]);
-    const netAprFormatted = useMemo(() => formatOptionalPercentage(netApr), [netApr]);
-    const maxAprFormatted = useMemo(() => formatOptionalPercentage(maxApr), [maxApr]);
+    const isDelegation = screen === ScreensEnum.Delegation;
+    const labelStyle = [styles.statsItemLabel, isDelegation && styles.delegationStatsLabel];
+    const valueStyle = [styles.statsItemValue, isDelegation && styles.delegationStatsValue];
+    const formattedRate =
+      isDelegation && rate ? `${rate.decimalPlaces(PERCENTAGE_DECIMALS).toFixed()}%` : formatOptionalPercentage(rate);
 
     return (
-      <TouchableOpacity style={styles.root} onPress={handlePress}>
-        <View style={styles.title}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={[styles.root, isDelegation ? styles.delegationCard : styles.farmingCard]}
+        onPress={() => navigateToScreen({ screen })}
+        {...setTestID(testID)}
+      >
+        <View style={[styles.title, isDelegation && styles.delegationTitle]}>
           <Icon size={formatSize(16)} name={iconName} />
           <Divider size={formatSize(8)} />
-          <Text style={styles.titleText}>{title}</Text>
-          <Icon name={IconNameEnum.ChevronRight} size={formatSize(24)} />
+          <View style={styles.titleContent}>
+            <Text style={[styles.titleText, isDelegation && styles.delegationTitleText]}>{title}</Text>
+            {subtitle !== undefined && <Text style={styles.statsItemLabel}>{subtitle}</Text>}
+          </View>
+          {isDelegation ? (
+            <IconV2 name={IconNameV2Enum.ChevronRight} size={16} />
+          ) : (
+            <Icon name={IconNameEnum.ChevronRight} size={formatSize(24)} />
+          )}
         </View>
         <Divider size={formatSize(8)} />
-        <HorizontalBorder />
+        {isDelegation ? (
+          <View style={styles.delegationSeparator}>
+            <HorizontalBorder width={0.5 * layoutScale} />
+          </View>
+        ) : (
+          <HorizontalBorder />
+        )}
         <Divider size={formatSize(8)} />
-        <View style={styles.footer}>
-          {depositAmountInFiat?.isZero() ?? false ? (
+        <View style={[styles.footer, isDelegation && styles.delegationFooter]}>
+          {description !== undefined ? (
             <Text style={styles.description}>{description}</Text>
           ) : (
             <View style={styles.leftStatsItem}>
-              <Text style={styles.statsItemLabel}>Current deposit amount:</Text>
+              <Text style={labelStyle}>Current deposit amount:</Text>
               <Divider size={formatSize(2)} />
-              <OptionalFormattedAmount
-                hideApproximateSign
-                isDollarValue
-                amount={depositAmountInFiat}
-                style={styles.statsItemValue}
-              />
+              {isDelegation ? (
+                <Text style={valueStyle}>
+                  {depositAmount?.isFinite() ? `${formatAssetAmount(depositAmount, 2, true)}$` : '---'}
+                </Text>
+              ) : (
+                <OptionalFormattedAmount
+                  amount={depositAmount}
+                  isDollarValue
+                  fiatSymbol="USD"
+                  hideApproximateSign
+                  style={valueStyle}
+                />
+              )}
             </View>
           )}
           <View style={styles.rightStatsItem}>
-            <Text style={styles.statsItemLabel}>{depositAmountInFiat?.eq(0) ?? false ? 'Max APR:' : 'Net APR:'}</Text>
-            <Text style={styles.statsItemValue}>
-              {depositAmountInFiat?.eq(0) ?? false ? maxAprFormatted : netAprFormatted}
-            </Text>
+            <Text style={labelStyle}>{rateLabel}:</Text>
+            <Divider size={formatSize(2)} />
+            <Text style={valueStyle}>{formattedRate}</Text>
           </View>
         </View>
       </TouchableOpacity>

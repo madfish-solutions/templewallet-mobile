@@ -56,15 +56,6 @@ export const calculateYouvesFarmingRewards = (
   return { claimableReward, fullReward };
 };
 
-export const sortByNewest = (itemA: EarnOpportunity, itemB: EarnOpportunity) =>
-  new Date(itemB?.firstActivityTime ?? Date.now()).getTime() -
-  new Date(itemA?.firstActivityTime ?? Date.now()).getTime();
-
-export const sortByOldest = (itemA: EarnOpportunity, itemB: EarnOpportunity) => sortByNewest(itemB, itemA);
-
-export const sortByApr = (itemA: EarnOpportunity, itemB: EarnOpportunity) =>
-  new BigNumber(itemB?.apr ?? 0).minus(itemA?.apr ?? 0).toNumber();
-
 export const convertEarnOpportunityToken = (rawToken: EarnOpportunityToken): TokenInterface => {
   const { fa2TokenId, contractAddress, metadata, type } = rawToken;
   const { name, symbol, decimals, thumbnailUri } = metadata;

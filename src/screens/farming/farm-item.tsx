@@ -1,4 +1,5 @@
 import { ParamsWithKind } from '@taquito/taquito';
+import type { default as BigNumber } from 'bignumber.js';
 import React, { FC, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 
@@ -23,9 +24,10 @@ import { HARVEST_CONFIRMATION_TEXT } from './constants';
 interface Props {
   farm: Farm;
   lastStakeRecord?: UserStakeValueInterface;
+  depositInUsd?: BigNumber;
 }
 
-export const FarmItem: FC<Props> = ({ farm, lastStakeRecord }) => {
+export const FarmItem: FC<Props> = ({ farm, lastStakeRecord, depositInUsd }) => {
   const { id, contractAddress } = farm;
   const dispatch = useDispatch();
   const navigateToModal = useNavigateToModal();
@@ -105,6 +107,7 @@ export const FarmItem: FC<Props> = ({ farm, lastStakeRecord }) => {
   return (
     <EarnOpportunityItem
       item={farm}
+      depositInUsd={depositInUsd}
       lastStakeRecord={lastStakeRecord}
       navigateToOpportunity={navigateToFarm}
       harvestRewards={harvestAssetsApi}

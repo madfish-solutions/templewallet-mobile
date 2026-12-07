@@ -1,3 +1,4 @@
+import type { default as BigNumber } from 'bignumber.js';
 import { noop } from 'lodash-es';
 import React, { memo, useMemo } from 'react';
 import { Text, View } from 'react-native';
@@ -34,10 +35,11 @@ interface Props {
   navigateToOpportunity: EmptyFn;
   harvestRewards?: EmptyFn;
   stakeWasLoading: boolean;
+  depositInUsd?: BigNumber;
 }
 
 export const EarnOpportunityItem = memo<Props>(
-  ({ item, lastStakeRecord, navigateToOpportunity, harvestRewards = noop, stakeWasLoading }) => {
+  ({ item, lastStakeRecord, navigateToOpportunity, harvestRewards = noop, stakeWasLoading, depositInUsd }) => {
     const {
       apr,
       stakedToken,
@@ -124,7 +126,9 @@ export const EarnOpportunityItem = memo<Props>(
           <View style={[styles.tokensContainer, styles.row]}>
             <EarnOpportunityTokens stakeTokens={stakeTokens} rewardToken={rewardToken} />
             <View>
-              <Text style={styles.aprText}>APR: {formatOptionalPercentage(apr ?? undefined)}</Text>
+              <Text style={styles.aprText}>
+                {isLiquidityBaking ? 'Net APR' : 'APR'}: {formatOptionalPercentage(apr ?? undefined)}
+              </Text>
               <View style={styles.earnSource}>
                 {isLiquidityBaking ? (
                   <View style={[styles.earnSourceIcon, styles.liquidityBakingIconWrapper]}>
@@ -149,6 +153,8 @@ export const EarnOpportunityItem = memo<Props>(
               wasLoading={stakeWasLoading}
               fiatEquivalentIsMain={itemIsFarm}
               tokenSymbol={stakedToken.metadata.symbol}
+              showInUsd={isLiquidityBaking}
+              usdValue={depositInUsd}
             />
             {!depositIsZero && !isLiquidityBaking && (
               <StatsItem

@@ -1,13 +1,12 @@
 import { createReducer } from '@reduxjs/toolkit';
 
-import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
 import { getStakeState, setStakeState } from 'src/utils/earn-opportunities/store.utils';
 
 import { createEntity } from '../create-entity';
 
 import {
   loadFarmsByProviderActions,
-  loadAllFarmsAndStakesAction,
+  loadFarmsAndStakesAction,
   loadAllStakesActions,
   loadSingleFarmStakeActions,
   selectFarmsSortValueAction
@@ -35,25 +34,8 @@ export const farmsReducer = createReducer<FarmsState>(farmsInitialState, builder
     setStakeState(state, accountPkh, farmAddress, createEntity(prevStakeState?.data, false, error));
   });
 
-  builder.addCase(loadAllFarmsAndStakesAction, (state, { payload: accountPkh }) => {
-    const previousStakes = state.stakes[accountPkh] ?? {};
-    state.stakes[accountPkh] = {};
-
-    Object.values(FarmsProviderEnum).forEach(provider => {
-      const previousFarms = state.allFarms[provider];
-      state.allFarms[provider] = createEntity(previousFarms.data, true);
-      Object.assign(
-        state.stakes[accountPkh],
-        Object.fromEntries(
-          previousFarms.data.map(({ item }) => {
-            const { contractAddress } = item;
-            const stakeState = previousStakes[contractAddress];
-
-            return [contractAddress, createEntity(stakeState?.data, true)];
-          })
-        )
-      );
-    });
+  builder.addCase(loadFarmsAndStakesAction, (state, { payload: { provider } }) => {
+    state.allFarms[provider] = createEntity(state.allFarms[provider].data, true);
   });
 
   builder.addCase(loadFarmsByProviderActions.submit, (state, { payload: provider }) => {

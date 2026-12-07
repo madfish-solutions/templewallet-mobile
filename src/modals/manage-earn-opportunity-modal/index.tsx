@@ -5,6 +5,7 @@ import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 're
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 
+import { liquidityBakingStakingId } from 'src/apis/liquidity-baking/consts';
 import { ButtonLargePrimary } from 'src/components/button/button-large/button-large-primary/button-large-primary';
 import { Divider } from 'src/components/divider/divider';
 import { DeadEndBoundaryError } from 'src/components/error-boundary';
@@ -13,13 +14,14 @@ import { ScreenContainer } from 'src/components/screen-container/screen-containe
 import { TextSegmentControl } from 'src/components/segmented-control/text-segment-control/text-segment-control';
 import { earnOpportunitiesTypesToDisplay } from 'src/config/earn-opportunities';
 import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
+import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
 import { useBlockLevel } from 'src/hooks/use-block-level.hook';
 import { useOnRampContinueOverlay } from 'src/hooks/use-on-ramp-continue-overlay.hook';
 import { ModalButtonsFloatingContainer } from 'src/layouts/modal-buttons-floating-container';
 import { ModalsEnum, ModalsParamList } from 'src/navigator/enums/modals.enum';
 import { OnRampOverlay } from 'src/screens/wallet/on-ramp-overlay/on-ramp-overlay';
-import { loadAllFarmsAction, loadSingleFarmStakeActions } from 'src/store/farms/actions';
-import { useFarm, useFarmsLoadingSelector, useFarmStakeSelector } from 'src/store/farms/selectors';
+import { loadFarmsByProviderActions, loadSingleFarmStakeActions } from 'src/store/farms/actions';
+import { useFarm, useFarmsByProviderSelector, useFarmStakeSelector } from 'src/store/farms/selectors';
 import { loadAllSavingsAction, loadSingleSavingStakeActions } from 'src/store/savings/actions';
 import {
   useSavingsItem,
@@ -65,7 +67,9 @@ export const ManageEarnOpportunityModal: FC = () => {
   const farm = useFarm(id, contractAddress);
   const savingsItem = useSavingsItem(id, contractAddress);
   const earnOpportunityItem = isFarmingPool ? farm?.item : savingsItem;
-  const farmIsLoading = useFarmsLoadingSelector();
+  const isLiquidityBaking = isFarmingPool && id === liquidityBakingStakingId;
+  const farmProvider = isLiquidityBaking ? FarmsProviderEnum.LiquidityBaking : FarmsProviderEnum.Quipuswap;
+  const { isLoading: farmIsLoading } = useFarmsByProviderSelector(farmProvider);
   const savingsItemIsLoading = useSavingsItemsLoadingSelector();
   const earnOpportunityLoading = isFarmingPool ? farmIsLoading : savingsItemIsLoading;
   const { isLoading: isSwapMetadataLoading, data: swapMetadataData } = useSwapTokensMetadataSelector();
@@ -90,6 +94,7 @@ export const ManageEarnOpportunityModal: FC = () => {
   const startedLoadingTokensRef = useRef(false);
   const dispatch = useDispatch();
   const [tabIndex, setTabIndex] = useState(0);
+  const showDeposit = isLiquidityBaking && tabIndex === 0;
   const scrollViewRef = useRef<ScrollView>(null);
   const acceptRisksRef = useRef<View>(null);
 
@@ -113,9 +118,9 @@ export const ManageEarnOpportunityModal: FC = () => {
   useEffect(() => {
     if (!isDefined(earnOpportunityItem) || prevBlockLevelRef.current !== blockLevel) {
       prevBlockLevelRef.current = blockLevel;
-      dispatch(isFarmingPool ? loadAllFarmsAction() : loadAllSavingsAction());
+      dispatch(isFarmingPool ? loadFarmsByProviderActions.submit(farmProvider) : loadAllSavingsAction());
     }
-  }, [blockLevel, earnOpportunityItem, dispatch, isFarmingPool]);
+  }, [blockLevel, earnOpportunityItem, dispatch, farmProvider, isFarmingPool]);
 
   useEffect(() => {
     if (!isDefined(earnOpportunityItem)) {
@@ -187,14 +192,16 @@ export const ManageEarnOpportunityModal: FC = () => {
     <>
       <ModalStatusBar />
       <ScreenContainer isFullScreenMode scrollViewRef={scrollViewRef}>
-        <TextSegmentControl
-          disabledIndexes={disabledTabSwitcherIndices}
-          selectedIndex={tabIndex}
-          values={tabs}
-          onChange={setTabIndex}
-          optionAnalyticsPropertiesFn={tabAnalyticsPropertiesFn}
-          testID={ManageEarnOpportunityModalSelectors.tabSwitch}
-        />
+        {isLiquidityBaking && (
+          <TextSegmentControl
+            disabledIndexes={disabledTabSwitcherIndices}
+            selectedIndex={tabIndex}
+            values={tabs}
+            onChange={setTabIndex}
+            optionAnalyticsPropertiesFn={tabAnalyticsPropertiesFn}
+            testID={ManageEarnOpportunityModalSelectors.tabSwitch}
+          />
+        )}
         {pageIsLoading && (
           <View style={styles.loaderContainer}>
             <ActivityIndicator size={formatSize(32)} />
@@ -203,7 +210,7 @@ export const ManageEarnOpportunityModal: FC = () => {
         {!pageIsLoading && <Divider size={formatSize(16)} />}
         {!pageIsLoading && isDefined(earnOpportunityItem) && earnOpportunityIsSupported && (
           <View style={styles.content}>
-            {tabIndex === 0 ? (
+            {showDeposit ? (
               <StakeForm
                 acceptRisksRef={acceptRisksRef}
                 earnOpportunityItem={earnOpportunityItem}
@@ -224,7 +231,7 @@ export const ManageEarnOpportunityModal: FC = () => {
         )}
       </ScreenContainer>
       <ModalButtonsFloatingContainer variant="bordered">
-        {tabIndex === 0 ? (
+        {showDeposit ? (
           <ButtonLargePrimary
             title="Deposit"
             disabled={pageIsLoading || !earnOpportunityIsSupported || stakeFormErrorsVisible || stakeFormSubmitting}
@@ -236,7 +243,11 @@ export const ManageEarnOpportunityModal: FC = () => {
           <ButtonLargePrimary
             title="Withdraw & Claim rewards"
             disabled={
-              pageIsLoading || !earnOpportunityIsSupported || withdrawFormErrorsPresent || withdrawFormSubmitting
+              pageIsLoading ||
+              !earnOpportunityIsSupported ||
+              !isDefined(stake?.lastStakeId) ||
+              withdrawFormErrorsPresent ||
+              withdrawFormSubmitting
             }
             onPress={submitWithdrawForm}
             testID={withdrawButtonTestIds[earnOpportunityType] ?? ManageEarnOpportunityModalSelectors.withdrawButton}

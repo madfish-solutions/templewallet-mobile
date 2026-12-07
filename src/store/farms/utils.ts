@@ -18,12 +18,6 @@ interface RawStakeValue {
   ageTimestamp: string;
 }
 
-export class GetFarmStakeError extends Error {
-  constructor(public readonly farmAddress: string, public readonly accountPkh: string, message: string) {
-    super(message);
-  }
-}
-
 export const toUserStakeValueInterface = (
   stake: RawStakeValue,
   vestingPeriodSeconds: string

@@ -4,14 +4,8 @@ import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interfa
 import { getAccountAddressForTezos } from 'src/utils/account.utils';
 import { nullableEntityWasLoading } from 'src/utils/earn-opportunities/store.utils';
 import { getSelectedAccountFromWallet } from 'src/utils/get-selected-account-from-wallet.util.ts';
-import { isDefined } from 'src/utils/is-defined';
 
 import { useSelector } from '../selector';
-
-export const useAllSavingsItemsWereLoadingSelector = () =>
-  useSelector(({ savings }) =>
-    Object.values(savings.allSavingsItems).every(({ data, error }) => data.length > 0 || isDefined(error))
-  );
 
 export const useSavingsItem = (id: string, contractAddress: string) => {
   const allSavings = useSelector(({ savings }) => savings.allSavingsItems);
@@ -25,6 +19,9 @@ export const useSavingsItem = (id: string, contractAddress: string) => {
     [allSavings, id, contractAddress]
   );
 };
+
+export const useSavingsItemsErrorSelector = () =>
+  useSelector(({ savings }) => Object.values(savings.allSavingsItems).find(({ error }) => error !== undefined)?.error);
 
 export const useSavingsItemsLoadingSelector = () =>
   useSelector(({ savings }) => Object.values(savings.allSavingsItems).some(({ isLoading }) => isLoading));
@@ -61,22 +58,12 @@ export const useSavingsStakes = () => {
   );
 };
 
-export const useSavingsSortFieldSelector = () => useSelector(({ savings }) => savings.sortField);
-
 export const useSavingsStakesLoadingSelector = () =>
   useSelector(({ savings, wallet }) => {
     const selectedTezosAddress = getAccountAddressForTezos(getSelectedAccountFromWallet(wallet));
     const accountStakes = selectedTezosAddress ? savings.stakes[selectedTezosAddress] ?? {} : {};
 
     return Object.values(accountStakes).some(({ isLoading }) => isLoading);
-  });
-
-export const useSomeSavingsStakesWereLoadingSelector = () =>
-  useSelector(({ savings, wallet }) => {
-    const selectedTezosAddress = getAccountAddressForTezos(getSelectedAccountFromWallet(wallet));
-    const accountStakes = selectedTezosAddress ? savings.stakes[selectedTezosAddress] ?? {} : {};
-
-    return Object.values(accountStakes).some(nullableEntityWasLoading);
   });
 
 export const useSavingsItemStakeWasLoadingSelector = (itemAddress: string) =>
