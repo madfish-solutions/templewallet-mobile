@@ -8,9 +8,6 @@ export const useStakeFormStyles = createUseStylesMemoized(({ colors, typography 
     color: colors.gray1,
     paddingHorizontal: formatSize(4)
   },
-  balanceText: {
-    color: colors.black
-  },
   listItem: {
     flexDirection: 'row'
   },

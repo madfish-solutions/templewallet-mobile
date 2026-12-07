@@ -55,7 +55,7 @@ const loadLiquidityBaking: AnyActionEpic = (action$, state$) =>
     withUserAnalyticsCredentials(state$),
     switchMap(([{ payload: accountPkh }, { isAnalyticsEnabled, userId, ABTestingCategory }]) =>
       from(getLiquidityBakingFarm()).pipe(
-        switchMap(({ item: farm }) =>
+        switchMap(farm =>
           of(loadLiquidityBakingActions.success(farm), loadLiquidityBakingStakeActions.submit({ farm, accountPkh }))
         ),
         catchError(error => {

@@ -19,8 +19,6 @@ export const getLiquidityBakingStake = async (
     : {
         lastStakeId: '0',
         depositAmountAtomic: depositAmountAtomic.toFixed(),
-        claimableRewards: '0',
-        fullReward: '0',
         rewardsDueDate: Date.now() + Number(farm.vestingPeriodSeconds) * 1000
       };
 };

@@ -29,7 +29,12 @@ export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, t
     ...typography.caption11Regular,
     color: colors.gray1
   },
-  attributeValue: {
+  depositLabel: {
+    ...typography.caption11Regular,
+    letterSpacing: formatSize(0.07),
+    color: colors.gray1
+  },
+  depositValue: {
     ...typography.numbersRegular17,
     color: colors.black
   },
@@ -51,9 +56,6 @@ export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, t
   bageText: {
     lineHeight: formatTextSize(13)
   },
-  lastBage: {
-    zIndex: 1
-  },
   mb16: {
     marginBottom: formatSize(16)
   },
@@ -62,13 +64,8 @@ export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, t
     alignItems: 'center',
     justifyContent: 'flex-end'
   },
-  flex: {
-    flex: 1
-  },
-  earnSourceIcon: {
-    marginRight: formatSize(2)
-  },
   liquidityBakingIconWrapper: {
+    marginRight: formatSize(2),
     width: formatSize(12),
     height: formatSize(12),
     backgroundColor: colors.blue,
@@ -77,9 +74,6 @@ export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, t
     borderRadius: formatSize(4),
     justifyContent: 'center',
     alignItems: 'center'
-  },
-  alignEnd: {
-    alignItems: 'flex-end'
   }
 }));
 

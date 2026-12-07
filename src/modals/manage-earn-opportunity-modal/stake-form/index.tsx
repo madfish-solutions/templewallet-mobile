@@ -1,73 +1,48 @@
 import { FormikProps, FormikProvider } from 'formik';
-import { uniqBy } from 'lodash-es';
-import React, { FC, Ref, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { FC, Ref, useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { Divider } from 'src/components/divider/divider';
 import { QuestionAccordion } from 'src/components/question-accordion';
-import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
 import { FormAssetAmountInput } from 'src/form/form-asset-amount-input/form-asset-amount-input';
 import { FormCheckbox } from 'src/form/form-checkbox';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
 import { useFilteredAssetsList } from 'src/hooks/use-filtered-assets-list.hook';
-import { TokensInputsEnum, useFilteredSwapTokensList } from 'src/hooks/use-filtered-swap-tokens.hook';
 import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
 import { useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
 import { formatSize } from 'src/styles/format-size';
-import { KNOWN_TOKENS_SLUGS } from 'src/token/data/token-slugs';
-import { getTokenSlug, toTokenSlug } from 'src/token/utils/token.utils';
-import { EarnOpportunity } from 'src/types/earn-opportunity.types';
-import { isFarm } from 'src/utils/earn.utils';
+import { toTokenSlug } from 'src/token/utils/token.utils';
 import { isDefined } from 'src/utils/is-defined';
 
-import { EXPECTED_STABLESWAP_STAKING_GAS_EXPENSE } from '../constants';
 import { DetailsSection } from '../details-section';
 import { ManageEarnOpportunityModalSelectors } from '../selectors';
 import { VestingPeriodDisclaimers } from '../vesting-period-disclaimers';
 
-import { earnOpportunitiesRisksPoints } from './constants';
+import { liquidityBakingRisksPoints } from './constants';
 import { useAssetAmountInputStylesConfig, useStakeFormStyles } from './styles';
 import { StakeFormValues } from './use-stake-formik';
 
 interface StakeFormProps {
-  earnOpportunityItem: EarnOpportunity;
+  earnOpportunityItem: LiquidityBakingFarm;
   stake?: UserStakeValueInterface;
   formik: FormikProps<StakeFormValues>;
   acceptRisksRef?: Ref<View>;
 }
 
 export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, stake, acceptRisksRef }) => {
-  const itemIsFarm = isFarm(earnOpportunityItem);
   const { setFieldTouched, setFieldValue, values } = formik;
   const { asset } = values.assetAmount;
-  const itemType = earnOpportunityItem.type;
 
   const styles = useStakeFormStyles();
-  const { stakeTokens, stakedToken } = useEarnOpportunityTokens(earnOpportunityItem);
-  const { filteredTokensList: savingsAssetsList } = useFilteredSwapTokensList(TokensInputsEnum.From);
-  /**
-   * SIRS token is excluded because a batch of swapping it into the token to be staked, paying fee, and staking the
-   * output is likely to fail because of a high gas limit or issues with a swap
-   */
-  const savingsAssetsListWithFallback = useMemo(
-    () =>
-      uniqBy(
-        [stakedToken].concat(savingsAssetsList.filter(token => getTokenSlug(token) !== KNOWN_TOKENS_SLUGS.SIRS)),
-        getTokenSlug
-      ),
-    [savingsAssetsList, stakedToken]
-  );
-  const assetsList = itemIsFarm ? stakeTokens : savingsAssetsListWithFallback;
+  const { stakeTokens: assetsList } = useEarnOpportunityTokens(earnOpportunityItem);
   const assetAmountInputStylesConfig = useAssetAmountInputStylesConfig();
-  const prevAssetsListRef = useRef(assetsList);
-  const leadingTokens = useMemo(() => (itemIsFarm ? undefined : [stakedToken]), [itemIsFarm, stakedToken]);
+  const prevAssetsListRef = useRef<typeof assetsList | undefined>(undefined);
   const { filteredAssetsList, setSearchValue: setSearchValueFromTokens } = useFilteredAssetsList(
     assetsList,
     false,
-    true,
-    leadingTokens
+    true
   );
-  const risksPoints = earnOpportunitiesRisksPoints[itemType ?? EarnOpportunityTypeEnum.DEX_TWO];
 
   const stakeLoading = useLiquidityBakingStakeSelector()?.isLoading ?? false;
   const prevStakeLoadingRef = useRef(stakeLoading);
@@ -83,26 +58,22 @@ export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, sta
 
   const handleAssetAmountChange = useCallback(() => {
     setFieldTouched('assetAmount', true);
-  }, []);
+  }, [setFieldTouched]);
 
   useEffect(() => {
-    if (assetsList.length > 0) {
-      setFieldValue('assetAmount.asset', assetsList[0]);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (prevAssetsListRef.current === assetsList) {
+    const previousAssets = prevAssetsListRef.current;
+    if (previousAssets === assetsList) {
       return;
     }
+    prevAssetsListRef.current = assetsList;
 
-    const newAsset = assetsList.find(
-      ({ address, id }) => toTokenSlug(address, id) === toTokenSlug(asset.address, asset.id)
-    );
+    const newAsset = previousAssets
+      ? assetsList.find(({ address, id }) => toTokenSlug(address, id) === toTokenSlug(asset.address, asset.id))
+      : assetsList[0];
+
     if (isDefined(newAsset)) {
       setFieldValue('assetAmount.asset', newAsset);
     }
-    prevAssetsListRef.current = assetsList;
   }, [assetsList, asset, setFieldValue]);
 
   return (
@@ -116,9 +87,6 @@ export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, sta
         <FormAssetAmountInput
           name="assetAmount"
           label="Amount"
-          expectedGasExpense={
-            itemType === EarnOpportunityTypeEnum.STABLESWAP ? EXPECTED_STABLESWAP_STAKING_GAS_EXPENSE : undefined
-          }
           isSearchable
           variant="v1"
           isSingleAsset={assetsList.length === 1}
@@ -133,7 +101,6 @@ export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, sta
         <DetailsSection
           earnOpportunityItem={earnOpportunityItem}
           stake={stake}
-          shouldShowClaimRewardsButton={itemType !== EarnOpportunityTypeEnum.LIQUIDITY_BAKING && itemIsFarm}
           loading={stakeLoading && !stakeWasLoading && !isDefined(stake)}
         />
         <Divider size={formatSize(16)} />
@@ -142,13 +109,13 @@ export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, sta
           question="What are the main risks?"
           testID={ManageEarnOpportunityModalSelectors.mainRisksQuestion}
         >
-          {risksPoints.map((point, index) => (
+          {liquidityBakingRisksPoints.map((point, index) => (
             <React.Fragment key={index}>
               <View style={styles.listItem}>
                 <Text style={styles.listItemBullet}>•</Text>
                 <Text style={styles.listItemText}>{point}</Text>
               </View>
-              {index !== risksPoints.length - 1 && <Divider size={formatSize(5)} />}
+              {index !== liquidityBakingRisksPoints.length - 1 && <Divider size={formatSize(5)} />}
             </React.Fragment>
           ))}
         </QuestionAccordion>

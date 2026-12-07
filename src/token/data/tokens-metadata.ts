@@ -65,7 +65,7 @@ export const TZBTC_TOKEN_METADATA: TezosTokenMetadata = {
   standard: TezosTokenStandardsEnum.Fa12
 };
 
-export const WTEZ_TOKEN_METADATA: TezosTokenMetadata = {
+const WTEZ_TOKEN_METADATA: TezosTokenMetadata = {
   id: 0,
   address: 'KT1UpeXdK6AJbX58GJ92pLZVCucn2DR8Nu4b',
   name: 'Wrapped Tezos FA2 token',

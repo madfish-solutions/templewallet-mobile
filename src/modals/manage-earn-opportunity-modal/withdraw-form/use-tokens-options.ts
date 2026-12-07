@@ -1,26 +1,22 @@
-import BigNumber from 'bignumber.js';
+import type { default as BigNumber } from 'bignumber.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { catchError, from, of } from 'rxjs';
 
-import { calculateUnstakeParams as calculateLbUnstakeParams } from 'src/apis/liquidity-baking';
-import { estimateDivestOneCoinOutputs as estimateStableswapDivestOutputs } from 'src/apis/quipuswap-staking';
-import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
+import { calculateUnstakeParams } from 'src/apis/liquidity-baking';
+import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
-import { useReadOnlyTezosToolkit } from 'src/hooks/use-read-only-tezos-toolkit.hook';
 import { useSlippageSelector } from 'src/store/settings/settings-selectors';
 import { showErrorToastByError } from 'src/toast/error-toast.utils';
-import { EarnOpportunity } from 'src/types/earn-opportunity.types';
 import { useAnalytics } from 'src/utils/analytics/use-analytics.hook';
 import { AnalyticsError } from 'src/utils/error-analytics-data.utils';
 import { isDefined } from 'src/utils/is-defined';
 
 import { WithdrawTokenOption } from './use-withdraw-formik';
 
-export const useTokensOptions = (earnOpportunityItem: EarnOpportunity, lpAmount?: BigNumber) => {
+export const useTokensOptions = (earnOpportunityItem: LiquidityBakingFarm, lpAmount?: BigNumber) => {
   const { stakeTokens } = useEarnOpportunityTokens(earnOpportunityItem);
   const { trackErrorEvent } = useAnalytics();
-  const tezos = useReadOnlyTezosToolkit();
-  const [atomicAmounts, setAtomicAmounts] = useState<(BigNumber | null | undefined)[]>();
+  const [atomicAmounts, setAtomicAmounts] = useState<(BigNumber | undefined)[]>();
   const prevLpAmountRef = useRef(lpAmount);
   const slippageTolerance = useSlippageSelector();
 
@@ -39,28 +35,12 @@ export const useTokensOptions = (earnOpportunityItem: EarnOpportunity, lpAmount?
       setAtomicAmounts(emptyAmounts);
     }
 
-    let outputPromise: Promise<Array<BigNumber | nullish>>;
     const tokensIndexes = earnOpportunityItem.tokens.map((_, index) => index);
-
-    switch (earnOpportunityItem.type) {
-      case EarnOpportunityTypeEnum.STABLESWAP:
-        outputPromise = estimateStableswapDivestOutputs(
-          tezos,
-          earnOpportunityItem.stakedToken.contractAddress,
-          tokensIndexes,
-          lpAmount,
-          earnOpportunityItem.stakedToken.fa2TokenId ?? 0
-        );
-        break;
-      case EarnOpportunityTypeEnum.LIQUIDITY_BAKING:
-        outputPromise = calculateLbUnstakeParams(tokensIndexes, lpAmount, slippageTolerance).then(params =>
-          params.map(({ outputAfterFeeAtomic }) => outputAfterFeeAtomic)
-        );
-        break;
-      default:
-        outputPromise = Promise.resolve([lpAmount]);
-    }
-    const subscription = from(outputPromise)
+    const subscription = from(
+      calculateUnstakeParams(tokensIndexes, lpAmount, slippageTolerance).then(params =>
+        params.map(({ outputAfterFeeAtomic }) => outputAfterFeeAtomic)
+      )
+    )
       .pipe(
         catchError(error => {
           showErrorToastByError(error);
@@ -83,14 +63,12 @@ export const useTokensOptions = (earnOpportunityItem: EarnOpportunity, lpAmount?
       .subscribe(value => setAtomicAmounts(value));
 
     return () => subscription.unsubscribe();
-  }, [earnOpportunityItem, lpAmount, tezos, slippageTolerance, trackErrorEvent]);
+  }, [earnOpportunityItem, lpAmount, slippageTolerance, trackErrorEvent]);
 
   const options = useMemo(() => {
-    const shouldFilterOutFailingOptions = isDefined(atomicAmounts) && atomicAmounts.some(amount => amount !== null);
-
     return stakeTokens.reduce<WithdrawTokenOption[]>((acc, token, index) => {
       const amount = atomicAmounts?.[index];
-      if ((!shouldFilterOutFailingOptions || amount !== null) && (!isDefined(amount) || amount.gt(0))) {
+      if (!isDefined(amount) || amount.gt(0)) {
         acc.push({ token, amount: amount ?? undefined });
       }
 

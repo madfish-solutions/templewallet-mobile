@@ -1,17 +1,17 @@
 import React, { memo, useMemo } from 'react';
 import { Text } from 'react-native';
 
+import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { Disclaimer } from 'src/components/disclaimer/disclaimer';
 import { Divider } from 'src/components/divider/divider';
 import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { formatSize } from 'src/styles/format-size';
-import { EarnOpportunity } from 'src/types/earn-opportunity.types';
 import { formatTimespan, SECONDS_IN_DAY, SECONDS_IN_HOUR, SECONDS_IN_MINUTE } from 'src/utils/date.utils';
 
 import { useVestingPeriodDisclaimersStyles } from './styles';
 
 interface Props {
-  earnOpportunityItem: EarnOpportunity;
+  earnOpportunityItem: LiquidityBakingFarm;
 }
 
 const NEGLIGIBLE_VESTING_PERIOD_SECONDS = 15;

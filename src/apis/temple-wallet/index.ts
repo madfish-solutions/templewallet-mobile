@@ -2,7 +2,6 @@ import { BigNumber } from 'bignumber.js';
 import { from, map } from 'rxjs';
 
 import { templeAdsApi, templeWalletApi } from 'src/api.service';
-import { BlockInfo } from 'src/interfaces/block-info.interface';
 import { isDefined } from 'src/utils/is-defined';
 
 import { LiquidityBakingFarm } from '../liquidity-baking/types';
@@ -27,20 +26,7 @@ export const fetchInternalBlacklistedHypelabCampaignsSlugs = () =>
   templeAdsApi.get<string[]>('/ads-rules/2.0.25/hypelab-campaigns-blacklist-internal').then(response => response.data);
 
 interface LiquidityBakingStatsResponse {
-  stats: Pick<
-    LiquidityBakingFarm,
-    | 'contractAddress'
-    | 'apr'
-    | 'depositExchangeRate'
-    | 'dailyDistribution'
-    | 'dailyDistributionDollarEquivalent'
-    | 'earnExchangeRate'
-    | 'vestingPeriodSeconds'
-    | 'staked'
-    | 'tvlInUsd'
-    | 'tvlInStakedToken'
-  >;
-  blockInfo: BlockInfo;
+  stats: Pick<LiquidityBakingFarm, 'contractAddress' | 'apr' | 'depositExchangeRate' | 'vestingPeriodSeconds'>;
 }
 
 export const getLiquidityBakingStats = () =>

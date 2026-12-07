@@ -62,7 +62,7 @@ export const ManageEarnOpportunityModal: FC = () => {
   const scrollViewRef = useRef<ScrollView>(null);
   const acceptRisksRef = useRef<View>(null);
 
-  const stakeFormik = useStakeFormik(earnOpportunityItem, stake);
+  const stakeFormik = useStakeFormik(earnOpportunityItem);
   const {
     errors: stakeFormErrors,
     submitForm: submitStakeForm,
