@@ -3,7 +3,6 @@ import React, { memo } from 'react';
 import { Text, View } from 'react-native';
 
 import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
-import { Bage } from 'src/components/bage/bage';
 import { Button } from 'src/components/button/button';
 import { Divider } from 'src/components/divider/divider';
 import { EarnOpportunityTokens } from 'src/components/earn-opportunity-tokens';
@@ -13,7 +12,6 @@ import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { OptionalFormattedAmount } from 'src/components/optional-formatted-amount';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
 import { formatSize } from 'src/styles/format-size';
-import { SECONDS_IN_DAY } from 'src/utils/date.utils';
 import { formatOptionalPercentage } from 'src/utils/earn-opportunities/format.utils';
 
 import { EarnOpportunityItemSelectors } from './selectors';
@@ -27,7 +25,7 @@ interface Props {
 }
 
 export const EarnOpportunityItem = memo<Props>(({ item, hasDeposit, navigateToOpportunity, depositInUsd }) => {
-  const { apr, vestingPeriodSeconds, id, contractAddress } = item;
+  const { apr, id, contractAddress } = item;
   const styles = useEarnOpportunityItemStyles();
   const buttonPrimaryStylesConfig = useButtonPrimaryStyleConfig();
   const buttonSecondaryStylesConfig = useButtonSecondaryStyleConfig();
@@ -35,11 +33,7 @@ export const EarnOpportunityItem = memo<Props>(({ item, hasDeposit, navigateToOp
 
   return (
     <View style={[styles.root, styles.mb16]}>
-      <View style={styles.bageContainer}>
-        {Number(vestingPeriodSeconds) > SECONDS_IN_DAY && (
-          <Bage text="Long-Term Farm" style={styles.bage} textStyle={styles.bageText} />
-        )}
-      </View>
+      <Divider size={formatSize(8)} />
       <View style={styles.mainContent}>
         <View style={[styles.tokensContainer, styles.row]}>
           <EarnOpportunityTokens stakeTokens={stakeTokens} rewardToken={rewardToken} />

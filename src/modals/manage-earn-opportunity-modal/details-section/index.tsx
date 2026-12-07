@@ -5,7 +5,6 @@ import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { Divider } from 'src/components/divider/divider';
 import { Icon } from 'src/components/icon/icon';
 import { IconNameEnum } from 'src/components/icon/icon-name.enum';
-import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
 import { formatSize } from 'src/styles/format-size';
 
 import { DetailsCard } from '../details-card';
@@ -14,7 +13,7 @@ import { useDetailsSectionStyles } from './styles';
 
 interface Props {
   earnOpportunityItem: LiquidityBakingFarm;
-  stake?: UserStakeValueInterface;
+  stake?: string;
   loading: boolean;
 }
 

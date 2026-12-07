@@ -15,7 +15,6 @@ import { TokenDropdownItem } from 'src/components/token-dropdown/token-dropdown-
 import { VisibilityEnum } from 'src/enums/visibility.enum';
 import { FormDropdown } from 'src/form/form-dropdown';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
-import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
 import { useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
 import { useFiatToUsdRateSelector } from 'src/store/settings/settings-selectors';
 import { formatSize } from 'src/styles/format-size';
@@ -29,7 +28,6 @@ import { isAssetSearched } from 'src/utils/token-metadata.utils';
 import { MINIMAL_DIVISIBLE_ATOMIC_AMOUNT, PERCENTAGE_OPTIONS } from '../constants';
 import { DetailsSection } from '../details-section';
 import { ManageEarnOpportunityModalSelectors } from '../selectors';
-import { VestingPeriodDisclaimers } from '../vesting-period-disclaimers';
 
 import { PERCENTAGE_OPTIONS_TEXTS } from './percentage-options';
 import { useAssetAmountInputStylesConfig, useWithdrawFormStyles } from './styles';
@@ -38,7 +36,7 @@ import { WithdrawFormValues, WithdrawTokenOption } from './use-withdraw-formik';
 
 interface WithdrawFormProps {
   earnOpportunityItem: LiquidityBakingFarm;
-  stake?: UserStakeValueInterface;
+  stake?: string;
   formik: FormikProps<WithdrawFormValues>;
 }
 
@@ -71,10 +69,7 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
   const { stakedToken } = useEarnOpportunityTokens(earnOpportunityItem);
   const { setFieldTouched, setFieldValue, values } = formik;
   const { amountOptionIndex, tokenOption } = values;
-  const depositAmountAtomic = useMemo(
-    () => new BigNumber(stake?.depositAmountAtomic ?? 0),
-    [stake?.depositAmountAtomic]
-  );
+  const depositAmountAtomic = useMemo(() => new BigNumber(stake ?? 0), [stake]);
   const lpAmountAtomic = useMemo(
     () =>
       depositAmountAtomic
@@ -221,9 +216,6 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
         loading={stakesLoading && !isDefined(stake)}
       />
       <Divider size={formatSize(16)} />
-      {(stake?.rewardsDueDate ?? Infinity) >= Date.now() && (
-        <VestingPeriodDisclaimers earnOpportunityItem={earnOpportunityItem} />
-      )}
     </FormikProvider>
   );
 };

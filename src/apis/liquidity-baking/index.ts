@@ -37,7 +37,7 @@ const toFarmToken = (token: TezosTokenMetadata) => ({
 
 export const getLiquidityBakingFarm = async (): Promise<LiquidityBakingFarm> => {
   const {
-    stats: { contractAddress, apr, depositExchangeRate, vestingPeriodSeconds }
+    stats: { contractAddress, apr, depositExchangeRate }
   } = await getLiquidityBakingStats();
 
   return {
@@ -46,7 +46,6 @@ export const getLiquidityBakingFarm = async (): Promise<LiquidityBakingFarm> => 
     contractAddress,
     apr,
     depositExchangeRate,
-    vestingPeriodSeconds,
     stakedToken: {
       contractAddress: SIRS_TOKEN.address,
       type: EarnOpportunityTokenStandardEnum.Fa12,
@@ -69,9 +68,11 @@ export const calculateUnstakeParams = async (
     outputTokenIndexes.map(async outputTokenIndex => {
       const threeRouteOutputToken = THREE_ROUTE_LB_TOKENS[outputTokenIndex];
       const {
-        input,
         output: rawOutput,
-        ...hops
+        tzbtcHops,
+        xtzHops,
+        tzbtcTree,
+        xtzTree
       } = await fetchRoute3LiquidityBakingParams({
         fromSymbol: SIRS_TOKEN_METADATA.symbol,
         toSymbol: threeRouteOutputToken.symbol,
@@ -101,10 +102,9 @@ export const calculateUnstakeParams = async (
         routingFeeFromInputAtomic,
         threeRouteOutputToken,
         expectedOutputAtomic,
-        minOutputAtomic,
         routingFeeFromOutputAtomic,
         outputAfterFeeAtomic,
-        ...hops
+        hops: { tzbtcHops, xtzHops, tzbtcTree, xtzTree }
       };
     })
   );

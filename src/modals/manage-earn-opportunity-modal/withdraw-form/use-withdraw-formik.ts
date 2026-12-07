@@ -1,7 +1,6 @@
 import { BigNumber } from 'bignumber.js';
-import { secondsInHour } from 'date-fns';
 import { useFormik } from 'formik';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { number as numberSchema, object as objectSchema, SchemaOf } from 'yup';
 
@@ -11,7 +10,6 @@ import { makeRequiredErrorMessage } from 'src/form/validation/messages';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
 import { useReadOnlyTezosToolkit } from 'src/hooks/use-read-only-tezos-toolkit.hook';
 import { ConfirmationTypeEnum } from 'src/interfaces/confirm-payload/confirmation-type.enum';
-import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
 import { ModalsEnum } from 'src/navigator/enums/modals.enum';
 import { navigateAction } from 'src/store/root-state.actions';
 import { useSlippageSelector } from 'src/store/settings/settings-selectors';
@@ -21,9 +19,7 @@ import { emptyTezosLikeToken, TokenInterface } from 'src/token/interfaces/token.
 import { getTokenSlug } from 'src/token/utils/token.utils';
 import { AnalyticsEventCategory } from 'src/utils/analytics/analytics-event.enum';
 import { useAnalytics } from 'src/utils/analytics/use-analytics.hook';
-import { formatTimespan, MS_IN_SECOND, SECONDS_IN_DAY } from 'src/utils/date.utils';
 import { AnalyticsError } from 'src/utils/error-analytics-data.utils';
-import { doAfterConfirmation } from 'src/utils/farm.utils';
 import { isDefined } from 'src/utils/is-defined';
 import { parseTransferParamsToParamsWithKind } from 'src/utils/transfer-params.utils';
 
@@ -49,7 +45,7 @@ const validationSchema: SchemaOf<WithdrawFormValues> = objectSchema().shape({
 const FIRST_PERCENTAGE_OPTION_INDEX = 0;
 const LAST_PERCENTAGE_OPTION_INDEX = PERCENTAGE_OPTIONS.length - 1;
 
-export const useWithdrawFormik = (earnOpportunity?: LiquidityBakingFarm, stake?: UserStakeValueInterface) => {
+export const useWithdrawFormik = (earnOpportunity?: LiquidityBakingFarm, stake?: string) => {
   const { stakeTokens } = useEarnOpportunityTokens(earnOpportunity);
   const tezosAddress = useAccountAddressForTezos();
 
@@ -61,12 +57,8 @@ export const useWithdrawFormik = (earnOpportunity?: LiquidityBakingFarm, stake?:
   const dispatch = useDispatch();
   const { trackEvent, trackErrorEvent } = useAnalytics();
   const slippageTolerance = useSlippageSelector();
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const depositAmountAtomic = useMemo(
-    () => new BigNumber(stake?.depositAmountAtomic ?? 0),
-    [stake?.depositAmountAtomic]
-  );
+  const depositAmountAtomic = useMemo(() => new BigNumber(stake ?? 0), [stake]);
   const initialValues = useMemo(
     () => ({
       amountOptionIndex:
@@ -81,7 +73,7 @@ export const useWithdrawFormik = (earnOpportunity?: LiquidityBakingFarm, stake?:
   );
 
   const handleSubmit = useCallback(
-    (values: WithdrawFormValues) => {
+    async (values: WithdrawFormValues) => {
       if (!isDefined(earnOpportunity) || !isDefined(stake)) {
         return;
       }
@@ -93,85 +85,51 @@ export const useWithdrawFormik = (earnOpportunity?: LiquidityBakingFarm, stake?:
         token: token.symbol
       });
 
-      const doWithdraw = async () => {
-        setIsSubmitting(true);
-        const { tokenOption } = values;
-        const { token } = tokenOption;
-        const tokenIndex = stakeTokens.findIndex(farmToken => getTokenSlug(farmToken) === getTokenSlug(token));
+      const tokenIndex = stakeTokens.findIndex(farmToken => getTokenSlug(farmToken) === getTokenSlug(token));
 
-        try {
-          const transfers = await createLiquidityBakingWithdrawTransfersParams(
-            tokenIndex,
-            tezos,
-            tezosAddress,
-            stake,
-            slippageTolerance,
-            PERCENTAGE_OPTIONS[amountOptionIndex]
-          );
-          dispatch(
-            navigateAction({
-              screen: ModalsEnum.Confirmation,
-              params: {
-                type: ConfirmationTypeEnum.InternalOperations,
-                opParams: transfers.flatMap(parseTransferParamsToParamsWithKind),
-                testID: 'WITHDRAW_TRANSACTION_SENT'
-              }
-            })
-          );
-          trackEvent('WITHDRAW_FORM_SUBMIT_SUCCESS', AnalyticsEventCategory.FormSubmitSuccess);
-        } catch (error) {
-          showErrorToastByError(error, undefined, true);
-          trackEvent('WITHDRAW_FORM_SUBMIT_FAIL', AnalyticsEventCategory.FormSubmitFail);
-          const internalError = error instanceof AnalyticsError ? error.error : error;
-          const additionalProperties = error instanceof AnalyticsError ? error.additionalProperties : {};
-          trackErrorEvent('EarnOpportunityDoWithdrawError', internalError, [tezosAddress], {
-            doWithdrawInput: {
-              earnOpportunity,
-              tokenIndex,
-              stake,
-              percentage: PERCENTAGE_OPTIONS[amountOptionIndex],
-              slippageTolerance
-            },
-            ...additionalProperties
-          });
-        } finally {
-          setIsSubmitting(false);
-        }
-      };
-
-      if ((stake.rewardsDueDate ?? 0) < Date.now()) {
-        void doWithdraw();
-      } else {
-        const vestingPeriodSeconds = Number(earnOpportunity.vestingPeriodSeconds);
-        const { id, contractAddress } = earnOpportunity;
-        const modalAnswerAnalyticsProperties = { farmId: id, farmContractAddress: contractAddress };
-        doAfterConfirmation(
-          vestingPeriodSeconds > SECONDS_IN_DAY
-            ? 'It is a long-term farm. Your claimable rewards will be claimed along with your withdrawal. All further rewards will be lost.'
-            : `It is a farm with a locked period of ${formatTimespan(vestingPeriodSeconds * MS_IN_SECOND, {
-                unit: vestingPeriodSeconds < secondsInHour ? 'minute' : 'hour',
-                roundingMethod: 'ceil'
-              })}. Your claimable rewards will be claimed along with your withdrawal. All further rewards will be lost.`,
-          'Withdraw & Claim rewards',
-          () => {
-            trackEvent('WITHDRAW_MODAL_CONFIRM', AnalyticsEventCategory.ButtonPress, modalAnswerAnalyticsProperties);
-            void doWithdraw();
-          },
-          () => trackEvent('WITHDRAW_MODAL_CANCEL', AnalyticsEventCategory.ButtonPress, modalAnswerAnalyticsProperties)
+      try {
+        const transfers = await createLiquidityBakingWithdrawTransfersParams(
+          tokenIndex,
+          tezos,
+          tezosAddress,
+          stake,
+          slippageTolerance,
+          PERCENTAGE_OPTIONS[amountOptionIndex]
         );
+        dispatch(
+          navigateAction({
+            screen: ModalsEnum.Confirmation,
+            params: {
+              type: ConfirmationTypeEnum.InternalOperations,
+              opParams: transfers.flatMap(parseTransferParamsToParamsWithKind),
+              testID: 'WITHDRAW_TRANSACTION_SENT'
+            }
+          })
+        );
+        trackEvent('WITHDRAW_FORM_SUBMIT_SUCCESS', AnalyticsEventCategory.FormSubmitSuccess);
+      } catch (error) {
+        showErrorToastByError(error, undefined, true);
+        trackEvent('WITHDRAW_FORM_SUBMIT_FAIL', AnalyticsEventCategory.FormSubmitFail);
+        const internalError = error instanceof AnalyticsError ? error.error : error;
+        const additionalProperties = error instanceof AnalyticsError ? error.additionalProperties : {};
+        trackErrorEvent('EarnOpportunityDoWithdrawError', internalError, [tezosAddress], {
+          doWithdrawInput: {
+            earnOpportunity,
+            tokenIndex,
+            stake,
+            percentage: PERCENTAGE_OPTIONS[amountOptionIndex],
+            slippageTolerance
+          },
+          ...additionalProperties
+        });
       }
     },
     [stakeTokens, earnOpportunity, tezos, tezosAddress, stake, dispatch, trackEvent, slippageTolerance, trackErrorEvent]
   );
 
-  const formik = useFormik<WithdrawFormValues>({
+  return useFormik<WithdrawFormValues>({
     initialValues,
     validationSchema,
     onSubmit: handleSubmit
   });
-
-  return {
-    formik,
-    isSubmitting
-  };
 };

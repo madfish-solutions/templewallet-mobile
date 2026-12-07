@@ -26,7 +26,7 @@ export const fetchInternalBlacklistedHypelabCampaignsSlugs = () =>
   templeAdsApi.get<string[]>('/ads-rules/2.0.25/hypelab-campaigns-blacklist-internal').then(response => response.data);
 
 interface LiquidityBakingStatsResponse {
-  stats: Pick<LiquidityBakingFarm, 'contractAddress' | 'apr' | 'depositExchangeRate' | 'vestingPeriodSeconds'>;
+  stats: Pick<LiquidityBakingFarm, 'contractAddress' | 'apr' | 'depositExchangeRate'>;
 }
 
 export const getLiquidityBakingStats = () =>

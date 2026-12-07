@@ -6,7 +6,6 @@ export interface LiquidityBakingFarm {
   contractAddress: string;
   apr: string | null;
   depositExchangeRate: string | null;
-  vestingPeriodSeconds: string;
   stakedToken: EarnOpportunityToken;
   tokens: EarnOpportunityToken[];
   rewardToken: EarnOpportunityToken;

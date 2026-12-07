@@ -2,7 +2,7 @@ import { useButtonLargePrimaryStyleConfig } from 'src/components/button/button-l
 import { useButtonLargeSecondaryStyleConfig } from 'src/components/button/button-large/button-large-secondary/button-large-secondary.styles';
 import { black, DEFAULT_BORDER_WIDTH } from 'src/config/styles';
 import { createUseStylesMemoized, createUseStylesConfig } from 'src/styles/create-use-styles';
-import { formatSize, formatTextSize } from 'src/styles/format-size';
+import { formatSize } from 'src/styles/format-size';
 import { generateShadow } from 'src/styles/generate-shadow';
 
 export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, typography }) => ({
@@ -15,11 +15,6 @@ export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, t
   mainContent: {
     paddingHorizontal: formatSize(12),
     paddingBottom: formatSize(12)
-  },
-  bageContainer: {
-    position: 'relative',
-    flexDirection: 'row',
-    marginBottom: formatSize(8)
   },
   row: {
     flexDirection: 'row',
@@ -46,15 +41,6 @@ export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, t
   },
   tokensContainer: {
     paddingBottom: formatSize(10)
-  },
-  bage: {
-    position: 'relative',
-    zIndex: 2,
-    marginRight: formatSize(-6),
-    paddingVertical: formatSize(4)
-  },
-  bageText: {
-    lineHeight: formatTextSize(13)
   },
   mb16: {
     marginBottom: formatSize(16)

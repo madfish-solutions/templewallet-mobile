@@ -19,7 +19,7 @@ export const Farming: FC = () => {
     <ScrollView>
       <Divider size={formatSize(8)} />
       {farm ? (
-        <FarmItem farm={farm} lastStakeRecord={stake} depositInUsd={depositInUsd} />
+        <FarmItem farm={farm} hasDeposit={stake !== undefined} depositInUsd={depositInUsd} />
       ) : error ? (
         <DataPlaceholder text="Could not load Liquidity Baking." />
       ) : (

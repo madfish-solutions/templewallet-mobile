@@ -72,11 +72,13 @@ export const ManageEarnOpportunityModal: FC = () => {
   } = stakeFormik;
   const stakeFormErrorsPresent = Object.keys(stakeFormErrors).length > 0;
   const stakeFormErrorsVisible = stakeFormFields.some(fieldName => hasError(getStakeFieldMeta(fieldName)));
-  const { formik: withdrawFormik, isSubmitting: withdrawFormSubmitting } = useWithdrawFormik(
-    earnOpportunityItem,
-    stake
-  );
-  const { errors: withdrawFormErrors, submitForm: submitWithdrawForm, values: withdrawFormValues } = withdrawFormik;
+  const withdrawFormik = useWithdrawFormik(earnOpportunityItem, stake);
+  const {
+    errors: withdrawFormErrors,
+    submitForm: submitWithdrawForm,
+    values: withdrawFormValues,
+    isSubmitting: withdrawFormSubmitting
+  } = withdrawFormik;
   const withdrawFormErrorsPresent = Object.keys(withdrawFormErrors).length > 0;
 
   useEffect(() => {
@@ -103,7 +105,7 @@ export const ManageEarnOpportunityModal: FC = () => {
 
   usePageAnalytic(route.name, undefined, route.params);
 
-  const disabledTabSwitcherIndices = useMemo(() => (isDefined(stake?.lastStakeId) ? [] : [1]), [stake]);
+  const disabledTabSwitcherIndices = useMemo(() => (isDefined(stake) ? [] : [1]), [stake]);
 
   const stakeButtonTestIdProperties = useMemo(() => {
     if (stakeFormErrorsPresent) {
@@ -122,7 +124,7 @@ export const ManageEarnOpportunityModal: FC = () => {
 
     const { tokenOption, amountOptionIndex } = withdrawFormValues;
     const percentage = PERCENTAGE_OPTIONS[amountOptionIndex];
-    const atomicAmount = new BigNumber(stake?.depositAmountAtomic ?? 0)
+    const atomicAmount = new BigNumber(stake ?? 0)
       .times(percentageToFraction(percentage))
       .integerValue(BigNumber.ROUND_DOWN);
 
@@ -130,7 +132,7 @@ export const ManageEarnOpportunityModal: FC = () => {
       name: tokenOption.token.symbol,
       value: mutezToTz(atomicAmount, tokenOption.token.decimals ?? 0).toNumber()
     };
-  }, [withdrawFormValues, stake?.depositAmountAtomic, withdrawFormErrorsPresent]);
+  }, [withdrawFormValues, stake, withdrawFormErrorsPresent]);
 
   return (
     <>
@@ -176,11 +178,11 @@ export const ManageEarnOpportunityModal: FC = () => {
           />
         ) : (
           <ButtonLargePrimary
-            title="Withdraw & Claim rewards"
+            title="Withdraw"
             disabled={
               pageIsLoading ||
               !earnOpportunityItem ||
-              !isDefined(stake?.lastStakeId) ||
+              !isDefined(stake) ||
               withdrawFormErrorsPresent ||
               withdrawFormSubmitting
             }

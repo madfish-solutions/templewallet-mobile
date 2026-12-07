@@ -32,11 +32,7 @@ export const useLiquidityBaking = () => {
         ? ZERO
         : farm.depositExchangeRate == null
         ? undefined
-        : atomicTokenAmountToFiat(
-            new BigNumber(stake.depositAmountAtomic ?? ZERO),
-            farm.stakedToken.metadata.decimals,
-            farm.depositExchangeRate
-          )
+        : atomicTokenAmountToFiat(new BigNumber(stake), farm.stakedToken.metadata.decimals, farm.depositExchangeRate)
       : undefined;
 
   const apr = new BigNumber(farm?.apr ?? '');

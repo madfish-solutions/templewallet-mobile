@@ -7,7 +7,6 @@ import { FormattedAmount } from 'src/components/formatted-amount';
 import { HorizontalBorder } from 'src/components/horizontal-border';
 import { useAssetAmount } from 'src/hooks/use-asset-amount.hook';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
-import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
 import { formatOptionalPercentage } from 'src/utils/earn-opportunities/format.utils';
 
 import { StatsItem } from './stats-item';
@@ -16,7 +15,7 @@ import { useDetailsCardStyles } from './styles';
 interface DetailsCardProps {
   earnOpportunityItem: LiquidityBakingFarm;
   loading: boolean;
-  stake?: UserStakeValueInterface;
+  stake?: string;
 }
 
 export const DetailsCard = memo<DetailsCardProps>(({ earnOpportunityItem, loading, stake }) => {
@@ -24,7 +23,7 @@ export const DetailsCard = memo<DetailsCardProps>(({ earnOpportunityItem, loadin
   const styles = useDetailsCardStyles();
   const tokens = useEarnOpportunityTokens(earnOpportunityItem);
   const { assetAmount: depositAmount, usdEquivalent: depositUsdEquivalent } = useAssetAmount(
-    stake?.depositAmountAtomic ?? '0',
+    stake ?? '0',
     stakedToken.metadata.decimals,
     depositExchangeRate
   );

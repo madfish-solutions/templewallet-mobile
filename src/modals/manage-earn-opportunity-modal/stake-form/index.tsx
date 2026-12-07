@@ -9,7 +9,6 @@ import { FormAssetAmountInput } from 'src/form/form-asset-amount-input/form-asse
 import { FormCheckbox } from 'src/form/form-checkbox';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
 import { useFilteredAssetsList } from 'src/hooks/use-filtered-assets-list.hook';
-import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
 import { useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
 import { formatSize } from 'src/styles/format-size';
 import { toTokenSlug } from 'src/token/utils/token.utils';
@@ -17,7 +16,6 @@ import { isDefined } from 'src/utils/is-defined';
 
 import { DetailsSection } from '../details-section';
 import { ManageEarnOpportunityModalSelectors } from '../selectors';
-import { VestingPeriodDisclaimers } from '../vesting-period-disclaimers';
 
 import { liquidityBakingRisksPoints } from './constants';
 import { useAssetAmountInputStylesConfig, useStakeFormStyles } from './styles';
@@ -25,7 +23,7 @@ import { StakeFormValues } from './use-stake-formik';
 
 interface StakeFormProps {
   earnOpportunityItem: LiquidityBakingFarm;
-  stake?: UserStakeValueInterface;
+  stake?: string;
   formik: FormikProps<StakeFormValues>;
   acceptRisksRef?: Ref<View>;
 }
@@ -104,7 +102,6 @@ export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, sta
           loading={stakeLoading && !stakeWasLoading && !isDefined(stake)}
         />
         <Divider size={formatSize(16)} />
-        <VestingPeriodDisclaimers earnOpportunityItem={earnOpportunityItem} />
         <QuestionAccordion
           question="What are the main risks?"
           testID={ManageEarnOpportunityModalSelectors.mainRisksQuestion}
