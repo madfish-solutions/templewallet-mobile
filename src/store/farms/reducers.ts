@@ -16,7 +16,7 @@ export const farmsReducer = createReducer<FarmsState>(farmsInitialState, builder
     state.liquidityBaking = createEntity(state.liquidityBaking.data, false, payload);
   });
 
-  builder.addCase(loadLiquidityBakingStakeActions.submit, (state, { payload: { accountPkh } }) => {
+  builder.addCase(loadLiquidityBakingStakeActions.submit, (state, { payload: accountPkh }) => {
     state.stakes[accountPkh] = createEntity(state.stakes[accountPkh]?.data, true);
   });
   builder.addCase(loadLiquidityBakingStakeActions.success, (state, { payload: { accountPkh, stake } }) => {

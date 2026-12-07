@@ -14,7 +14,7 @@ import { SearchInput } from 'src/components/search-input/search-input';
 import { SIDEBAR_WIDTH } from 'src/config/styles';
 import { LIMIT_DAPPS_FEATURES } from 'src/config/system';
 import { useDelegationAndStakeStats } from 'src/hooks/use-delegation-and-stake-stats';
-import { useLiquidityBaking } from 'src/hooks/use-liquidity-baking';
+import { useLiquidityBakingFarm } from 'src/hooks/use-liquidity-baking';
 import { useTotalBalance } from 'src/hooks/use-total-balance';
 import { CustomDAppInfo } from 'src/interfaces/custom-dapps-info.interface';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
@@ -46,7 +46,7 @@ export const DApps = () => {
   const { width: windowWidth } = useWindowDimensions();
 
   const { depositInTez, rate: delegationRate } = useDelegationAndStakeStats();
-  const { netApr } = useLiquidityBaking();
+  const { netApr } = useLiquidityBakingFarm();
   const totalBalance = useTotalBalance();
   const cumulativeApr = netApr && delegationRate && netApr.plus(delegationRate);
   const earnTitle = depositInTez?.isZero() ? 'Earn up to' : 'Earn';

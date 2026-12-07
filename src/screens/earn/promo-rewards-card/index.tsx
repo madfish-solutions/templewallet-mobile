@@ -11,6 +11,8 @@ import { useIsPartnersPromoEnabledSelector } from 'src/store/partners-promotion/
 import { formatSize } from 'src/styles/format-size';
 import { formatAssetAmount, ZERO } from 'src/utils/number.util';
 
+import { EarnPageSelectors } from '../selectors';
+
 import { usePromoRewardsCardStyles } from './styles';
 
 export const PromoRewardsCard = memo(() => {
@@ -24,7 +26,7 @@ export const PromoRewardsCard = memo(() => {
   if (!isPromoEnabled) {
     return (
       <PromoRewardsCardFrame key="promo-rewards-card-clickable">
-        <TouchableOpacity style={styles.card} onPress={openEnableModal} testID="Earn page/Promo rewards card">
+        <TouchableOpacity style={styles.card} onPress={openEnableModal} testID={EarnPageSelectors.PromoRewardsCard}>
           <View style={styles.content}>
             <View style={styles.titleRow}>
               <Icon name={IconNameEnum.Reward} />

@@ -6,7 +6,7 @@ import { useAssetExchangeRateGetter } from 'src/store/settings/settings-selector
 import { TEZ_TOKEN_SLUG } from 'src/token/data/tokens-metadata';
 import { emptyTezosLikeToken } from 'src/token/interfaces/token.interface';
 import { toTokenSlug } from 'src/token/utils/token.utils';
-import { useCurrentAccountCollectibles, useCurrentAccountTokens } from 'src/utils/assets/hooks';
+import { useCurrentAccountTokens } from 'src/utils/assets/hooks';
 import { convertEarnOpportunityToken } from 'src/utils/earn.utils';
 import { isDefined } from 'src/utils/is-defined';
 import { useTezosTokenOfCurrentAccount } from 'src/utils/wallet.utils';
@@ -14,15 +14,13 @@ import { useTezosTokenOfCurrentAccount } from 'src/utils/wallet.utils';
 export const useEarnOpportunityTokens = (earnOpportunity?: LiquidityBakingFarm) => {
   const getExchangeRate = useAssetExchangeRateGetter();
   const tokens = useCurrentAccountTokens();
-  const collectibles = useCurrentAccountCollectibles();
-  const assets = useMemo(() => tokens.concat(collectibles), [tokens, collectibles]);
   const tezToken = useTezosTokenOfCurrentAccount();
 
   const convertToken = useCallback(
     (token: EarnOpportunityToken) => {
       const tokenAddress = token.contractAddress === 'tez' ? undefined : token.contractAddress;
       const tokenSlug = toTokenSlug(tokenAddress, token.fa2TokenId);
-      const accountAsset = tokenSlug === TEZ_TOKEN_SLUG ? tezToken : assets.find(({ slug }) => slug === tokenSlug);
+      const accountAsset = tokenSlug === TEZ_TOKEN_SLUG ? tezToken : tokens.find(({ slug }) => slug === tokenSlug);
 
       return (
         accountAsset ?? {
@@ -32,7 +30,7 @@ export const useEarnOpportunityTokens = (earnOpportunity?: LiquidityBakingFarm) 
         }
       );
     },
-    [getExchangeRate, assets, tezToken]
+    [getExchangeRate, tokens, tezToken]
   );
 
   return useMemo(

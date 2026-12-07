@@ -1,4 +1,4 @@
-import { RouteProp, useRoute } from '@react-navigation/native';
+import { RouteProp, useIsFocused, useRoute } from '@react-navigation/native';
 import { BigNumber } from 'bignumber.js';
 import { noop } from 'lodash-es';
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -11,17 +11,19 @@ import { DeadEndBoundaryError } from 'src/components/error-boundary';
 import { ModalStatusBar } from 'src/components/modal-status-bar/modal-status-bar';
 import { ScreenContainer } from 'src/components/screen-container/screen-container';
 import { TextSegmentControl } from 'src/components/segmented-control/text-segment-control/text-segment-control';
+import { APR_REFRESH_INTERVAL } from 'src/config/fixed-times';
 import { useBlockLevel } from 'src/hooks/use-block-level.hook';
 import { useOnRampContinueOverlay } from 'src/hooks/use-on-ramp-continue-overlay.hook';
 import { ModalButtonsFloatingContainer } from 'src/layouts/modal-buttons-floating-container';
 import { ModalsEnum, ModalsParamList } from 'src/navigator/enums/modals.enum';
 import { OnRampOverlay } from 'src/screens/wallet/on-ramp-overlay/on-ramp-overlay';
-import { loadLiquidityBakingActions } from 'src/store/farms/actions';
+import { loadLiquidityBakingActions, loadLiquidityBakingStakeActions } from 'src/store/farms/actions';
 import { useLiquidityBakingSelector, useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
 import { hasError } from 'src/utils/has-error';
+import { useInterval } from 'src/utils/hooks/use-interval';
 import { isDefined } from 'src/utils/is-defined';
 import { ZERO } from 'src/utils/number.util';
 import { percentageToFraction } from 'src/utils/percentage.utils';
@@ -56,6 +58,7 @@ export const ManageEarnOpportunityModal: FC = () => {
   const { isOpened: onRampOverlayIsOpened, onClose: onOnRampOverlayClose } = useOnRampContinueOverlay();
   const styles = useEarnOpportunityModalStyles();
   const blockLevel = useBlockLevel();
+  const isFocused = useIsFocused();
   const dispatch = useDispatch();
   const [tabIndex, setTabIndex] = useState(0);
   const showDeposit = tabIndex === 0;
@@ -81,9 +84,22 @@ export const ManageEarnOpportunityModal: FC = () => {
   } = withdrawFormik;
   const withdrawFormErrorsPresent = Object.keys(withdrawFormErrors).length > 0;
 
+  useInterval(
+    () => {
+      if (isFocused) {
+        dispatch(loadLiquidityBakingActions.submit());
+      }
+    },
+    APR_REFRESH_INTERVAL,
+    [dispatch, isFocused],
+    !farm
+  );
+
   useEffect(() => {
-    dispatch(loadLiquidityBakingActions.submit(tezosAddress));
-  }, [blockLevel, dispatch, tezosAddress]);
+    if (isFocused) {
+      dispatch(loadLiquidityBakingStakeActions.submit(tezosAddress));
+    }
+  }, [blockLevel, dispatch, isFocused, tezosAddress]);
 
   const handleDepositClick = useCallback(() => {
     const nativeScrollRef = scrollViewRef.current?.getNativeScrollRef?.();

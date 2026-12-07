@@ -19,14 +19,13 @@ const loadLiquidityBakingStake: AnyActionEpic = (action$, state$) =>
   action$.pipe(
     ofType(loadLiquidityBakingStakeActions.submit),
     withUserAnalyticsCredentials(state$),
-    groupBy(([{ payload }]) => payload.accountPkh),
+    groupBy(([{ payload }]) => payload),
     mergeMap(accountRequests =>
       accountRequests.pipe(
-        switchMap(([{ payload }, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
-          const { farm, accountPkh } = payload;
+        switchMap(([{ payload: accountPkh }, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
           const tezos = createReadOnlyTezosToolkit();
 
-          return from(getLiquidityBakingStake(farm, tezos, accountPkh)).pipe(
+          return from(getLiquidityBakingStake(tezos, accountPkh)).pipe(
             map(stake => loadLiquidityBakingStakeActions.success({ stake, accountPkh })),
             catchError(error => {
               if (isAnalyticsEnabled) {
@@ -35,7 +34,7 @@ const loadLiquidityBakingStake: AnyActionEpic = (action$, state$) =>
                   error,
                   [accountPkh],
                   { userId, ABTestingCategory },
-                  { farm }
+                  { provider: 'LiquidityBaking' }
                 );
               }
 
@@ -53,11 +52,9 @@ const loadLiquidityBaking: AnyActionEpic = (action$, state$) =>
   action$.pipe(
     ofType(loadLiquidityBakingActions.submit),
     withUserAnalyticsCredentials(state$),
-    switchMap(([{ payload: accountPkh }, { isAnalyticsEnabled, userId, ABTestingCategory }]) =>
+    switchMap(([, { isAnalyticsEnabled, userId, ABTestingCategory }]) =>
       from(getLiquidityBakingFarm()).pipe(
-        switchMap(farm =>
-          of(loadLiquidityBakingActions.success(farm), loadLiquidityBakingStakeActions.submit({ farm, accountPkh }))
-        ),
+        map(loadLiquidityBakingActions.success),
         catchError(error => {
           const message = getAxiosQueryErrorMessage(error);
           showErrorToast({ description: message });
