@@ -1,107 +1,81 @@
 import { combineEpics } from 'redux-observable';
-import { catchError, from, map, mergeMap, of, switchMap } from 'rxjs';
+import { catchError, from, groupBy, map, mergeMap, of, switchMap } from 'rxjs';
 import { ofType } from 'ts-action-operators';
 
 import { getLiquidityBakingFarm } from 'src/apis/liquidity-baking';
-import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
 import { showErrorToast } from 'src/toast/error-toast.utils';
 import { showFailedStakeLoadWarning } from 'src/toast/toast.utils';
 import { sendErrorAnalyticsEvent } from 'src/utils/analytics/analytics.util';
-import {
-  AnalyticsError,
-  UserAnalyticsCredentials,
-  withUserAnalyticsCredentials
-} from 'src/utils/error-analytics-data.utils';
+import { withUserAnalyticsCredentials } from 'src/utils/error-analytics-data.utils';
 import { getAxiosQueryErrorMessage } from 'src/utils/get-axios-query-error-message';
 import { createReadOnlyTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
 
 import type { AnyActionEpic } from '../types';
 
-import { loadLiquidityBakingAndStakeAction, loadFarmsByProviderActions, loadSingleFarmStakeActions } from './actions';
-import { getFarmStake, toUserStakeValueInterface } from './utils';
+import { loadLiquidityBakingActions, loadLiquidityBakingStakeActions } from './actions';
+import { getLiquidityBakingStake } from './utils';
 
-const makeFarmsListErrorHandlerBase =
-  (event: string) =>
-  (err: unknown, userAnalyticsCredentials: UserAnalyticsCredentials, farmsProvider?: FarmsProviderEnum) => {
-    const { userId, ABTestingCategory, isAnalyticsEnabled } = userAnalyticsCredentials;
-    const internalError = err instanceof AnalyticsError ? err.error : err;
-    const additionalProperties = err instanceof AnalyticsError ? err.additionalProperties : {};
-    showErrorToast({ description: getAxiosQueryErrorMessage(internalError) });
-
-    if (isAnalyticsEnabled) {
-      sendErrorAnalyticsEvent(
-        event,
-        internalError,
-        [],
-        { userId, ABTestingCategory },
-        { provider: farmsProvider, ...additionalProperties }
-      );
-    }
-  };
-
-const loadSingleFarmLastStake: AnyActionEpic = (action$, state$) =>
+const loadLiquidityBakingStake: AnyActionEpic = (action$, state$) =>
   action$.pipe(
-    ofType(loadSingleFarmStakeActions.submit),
+    ofType(loadLiquidityBakingStakeActions.submit),
     withUserAnalyticsCredentials(state$),
-    mergeMap(([{ payload }, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
-      const { farm, accountPkh } = payload;
-      const tezos = createReadOnlyTezosToolkit();
+    groupBy(([{ payload }]) => payload.accountPkh),
+    mergeMap(accountRequests =>
+      accountRequests.pipe(
+        switchMap(([{ payload }, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
+          const { farm, accountPkh } = payload;
+          const tezos = createReadOnlyTezosToolkit();
 
-      return from(getFarmStake(farm, tezos, accountPkh)).pipe(
-        map(stake =>
-          loadSingleFarmStakeActions.success({
-            stake: stake && toUserStakeValueInterface(stake, farm.vestingPeriodSeconds),
-            farmAddress: farm.contractAddress,
-            accountPkh
-          })
-        ),
-        catchError(err => {
-          if (isAnalyticsEnabled) {
-            sendErrorAnalyticsEvent(
-              'LoadSingleFarmLastStakeEpicError',
-              err,
-              [accountPkh],
-              { userId, ABTestingCategory },
-              { farm }
-            );
-          }
+          return from(getLiquidityBakingStake(farm, tezos, accountPkh)).pipe(
+            map(stake => loadLiquidityBakingStakeActions.success({ stake, accountPkh })),
+            catchError(error => {
+              if (isAnalyticsEnabled) {
+                sendErrorAnalyticsEvent(
+                  'LoadSingleFarmLastStakeEpicError',
+                  error,
+                  [accountPkh],
+                  { userId, ABTestingCategory },
+                  { farm }
+                );
+              }
 
-          showFailedStakeLoadWarning();
+              showFailedStakeLoadWarning();
 
-          return of(
-            loadSingleFarmStakeActions.fail({
-              farmAddress: farm.contractAddress,
-              accountPkh,
-              error: getAxiosQueryErrorMessage(err)
+              return of(loadLiquidityBakingStakeActions.fail({ accountPkh, error: getAxiosQueryErrorMessage(error) }));
             })
           );
         })
-      );
-    })
+      )
+    )
   );
 
-const loadLiquidityBakingErrorHandler = makeFarmsListErrorHandlerBase('LoadLiquidityBakingEpicError');
-const loadLiquidityBakingAndStake: AnyActionEpic = (action$, state$) =>
+const loadLiquidityBaking: AnyActionEpic = (action$, state$) =>
   action$.pipe(
-    ofType(loadLiquidityBakingAndStakeAction),
+    ofType(loadLiquidityBakingActions.submit),
     withUserAnalyticsCredentials(state$),
-    switchMap(([{ payload: accountPkh }, userAnalyticsCredentials]) => {
-      const provider = FarmsProviderEnum.LiquidityBaking;
-
-      return from(getLiquidityBakingFarm()).pipe(
-        switchMap(farm =>
-          of(
-            loadFarmsByProviderActions.success({ data: [farm], provider }),
-            loadSingleFarmStakeActions.submit({ farm: farm.item, accountPkh })
-          )
+    switchMap(([{ payload: accountPkh }, { isAnalyticsEnabled, userId, ABTestingCategory }]) =>
+      from(getLiquidityBakingFarm()).pipe(
+        switchMap(({ item: farm }) =>
+          of(loadLiquidityBakingActions.success(farm), loadLiquidityBakingStakeActions.submit({ farm, accountPkh }))
         ),
         catchError(error => {
-          loadLiquidityBakingErrorHandler(error, userAnalyticsCredentials, provider);
+          const message = getAxiosQueryErrorMessage(error);
+          showErrorToast({ description: message });
 
-          return of(loadFarmsByProviderActions.fail({ provider, error: getAxiosQueryErrorMessage(error) }));
+          if (isAnalyticsEnabled) {
+            sendErrorAnalyticsEvent(
+              'LoadLiquidityBakingEpicError',
+              error,
+              [],
+              { userId, ABTestingCategory },
+              { provider: 'LiquidityBaking' }
+            );
+          }
+
+          return of(loadLiquidityBakingActions.fail(message));
         })
-      );
-    })
+      )
+    )
   );
 
-export const farmsEpics = combineEpics(loadSingleFarmLastStake, loadLiquidityBakingAndStake);
+export const farmsEpics = combineEpics(loadLiquidityBakingStake, loadLiquidityBaking);

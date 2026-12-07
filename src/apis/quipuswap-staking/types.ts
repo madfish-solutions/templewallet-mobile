@@ -3,7 +3,6 @@ import BigNumber from 'bignumber.js';
 
 import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
 import { BigMap } from 'src/interfaces/big-map.interface';
-import { BlockInfo } from 'src/interfaces/block-info.interface';
 import { FarmBase } from 'src/interfaces/earn-opportunity/farm-base.interface';
 
 enum FarmVersionEnum {
@@ -34,15 +33,6 @@ interface DexTwoFarm extends QuipuswapFarmBase {
 }
 
 export type QuipuswapFarm = StableswapFarm | DexTwoFarm;
-
-export interface SingleQuipuswapFarmResponse {
-  item: QuipuswapFarm;
-  blockInfo: BlockInfo;
-}
-
-export interface FarmsListResponse {
-  list: SingleQuipuswapFarmResponse[];
-}
 
 export interface StableswapTokenInfo {
   rateF: BigNumber;

@@ -1,45 +1,15 @@
 import { MichelsonMap, TezosToolkit } from '@taquito/taquito';
-import axios from 'axios';
 import { BigNumber } from 'bignumber.js';
 
 import { toIntegerSeconds } from 'src/utils/date.utils';
-import { getFirstAccountActivityTime } from 'src/utils/earn.utils';
-import { READ_ONLY_SIGNER_PUBLIC_KEY_HASH, TEMPLE_WALLET_STAKING_API_URL } from 'src/utils/env.utils';
+import { READ_ONLY_SIGNER_PUBLIC_KEY_HASH } from 'src/utils/env.utils';
 import { AnalyticsError } from 'src/utils/error-analytics-data.utils';
 import { isDefined } from 'src/utils/is-defined';
 import { getReadOnlyContract, getContractStorage } from 'src/utils/rpc/contract.utils';
 import { parseTransferParamsToParamsWithKind } from 'src/utils/transfer-params.utils';
 
 import { calculateStableswapLpTokenOutput, calculateStableswapWithdrawTokenOutput } from './stableswap-calculations';
-import { FarmsListResponse, StableswapPoolStorage, TooLowPoolReservesError } from './types';
-
-const stakingApi = axios.create({ baseURL: TEMPLE_WALLET_STAKING_API_URL });
-
-export const getV3FarmsList = async () => {
-  const fetchedData: Record<string, unknown> = {};
-  try {
-    const response = await stakingApi.get<FarmsListResponse>('/v3/multi-v2');
-    fetchedData.farmsListResponse = response.data;
-    const firstActivityTimestamps = await Promise.all(
-      response.data.list.map(({ item }) => getFirstAccountActivityTime(item.contractAddress))
-    );
-    fetchedData.firstActivityTimestamps = firstActivityTimestamps;
-
-    return response.data.list.map(({ item, ...rest }, index) => ({
-      ...rest,
-      item: {
-        ...item,
-        tokens: item.tokens.map(({ contractAddress, ...rest }) => ({
-          ...rest,
-          contractAddress: contractAddress === 'tez' ? '' : contractAddress
-        })),
-        firstActivityTime: firstActivityTimestamps[index]
-      }
-    }));
-  } catch (error) {
-    throw new AnalyticsError(error, [], { fetchedData });
-  }
-};
+import { StableswapPoolStorage, TooLowPoolReservesError } from './types';
 
 export const getHarvestAssetsTransferParams = async (
   tezos: TezosToolkit,

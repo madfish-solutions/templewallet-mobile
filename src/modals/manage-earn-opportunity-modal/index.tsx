@@ -11,15 +11,13 @@ import { DeadEndBoundaryError } from 'src/components/error-boundary';
 import { ModalStatusBar } from 'src/components/modal-status-bar/modal-status-bar';
 import { ScreenContainer } from 'src/components/screen-container/screen-container';
 import { TextSegmentControl } from 'src/components/segmented-control/text-segment-control/text-segment-control';
-import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
-import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
 import { useBlockLevel } from 'src/hooks/use-block-level.hook';
 import { useOnRampContinueOverlay } from 'src/hooks/use-on-ramp-continue-overlay.hook';
 import { ModalButtonsFloatingContainer } from 'src/layouts/modal-buttons-floating-container';
 import { ModalsEnum, ModalsParamList } from 'src/navigator/enums/modals.enum';
 import { OnRampOverlay } from 'src/screens/wallet/on-ramp-overlay/on-ramp-overlay';
-import { loadLiquidityBakingAndStakeAction } from 'src/store/farms/actions';
-import { useFarm, useFarmsByProviderSelector, useFarmStakeSelector } from 'src/store/farms/selectors';
+import { loadLiquidityBakingActions } from 'src/store/farms/actions';
+import { useLiquidityBakingSelector, useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
@@ -44,9 +42,9 @@ const tabAnalyticsPropertiesFn = (tabName: string) => ({ tabName });
 export const ManageEarnOpportunityModal: FC = () => {
   const route = useRoute<RouteProp<ModalsParamList, ModalsEnum.ManageFarmingPool>>();
   const { id, contractAddress } = route.params;
-  const farm = useFarm(id, contractAddress);
-  const earnOpportunityItem = farm?.item;
-  const { isLoading } = useFarmsByProviderSelector(FarmsProviderEnum.LiquidityBaking);
+  const { data: farm, isLoading } = useLiquidityBakingSelector();
+  const earnOpportunityItem = farm?.id === id && farm.contractAddress === contractAddress ? farm : undefined;
+  const stake = useLiquidityBakingStakeSelector()?.data ?? undefined;
   const tezosAddress = useAccountAddressForTezos();
 
   if (!tezosAddress) {
@@ -54,8 +52,6 @@ export const ManageEarnOpportunityModal: FC = () => {
   }
 
   const pageIsLoading = isLoading && !isDefined(earnOpportunityItem);
-  const stake = useFarmStakeSelector(contractAddress);
-  const earnOpportunityIsSupported = earnOpportunityItem?.type === EarnOpportunityTypeEnum.LIQUIDITY_BAKING;
 
   const { isOpened: onRampOverlayIsOpened, onClose: onOnRampOverlayClose } = useOnRampContinueOverlay();
   const styles = useEarnOpportunityModalStyles();
@@ -84,7 +80,7 @@ export const ManageEarnOpportunityModal: FC = () => {
   const withdrawFormErrorsPresent = Object.keys(withdrawFormErrors).length > 0;
 
   useEffect(() => {
-    dispatch(loadLiquidityBakingAndStakeAction(tezosAddress));
+    dispatch(loadLiquidityBakingActions.submit(tezosAddress));
   }, [blockLevel, dispatch, tezosAddress]);
 
   const handleDepositClick = useCallback(() => {
@@ -154,7 +150,7 @@ export const ManageEarnOpportunityModal: FC = () => {
           </View>
         )}
         {!pageIsLoading && <Divider size={formatSize(16)} />}
-        {!pageIsLoading && isDefined(earnOpportunityItem) && earnOpportunityIsSupported && (
+        {!pageIsLoading && isDefined(earnOpportunityItem) && (
           <View style={styles.content}>
             {showDeposit ? (
               <StakeForm
@@ -173,7 +169,7 @@ export const ManageEarnOpportunityModal: FC = () => {
         {showDeposit ? (
           <ButtonLargePrimary
             title="Deposit"
-            disabled={pageIsLoading || !earnOpportunityIsSupported || stakeFormErrorsVisible || stakeFormSubmitting}
+            disabled={pageIsLoading || !earnOpportunityItem || stakeFormErrorsVisible || stakeFormSubmitting}
             onPress={handleDepositClick}
             testID={ManageEarnOpportunityModalSelectors.depositButton}
             testIDProperties={stakeButtonTestIdProperties}
@@ -183,7 +179,7 @@ export const ManageEarnOpportunityModal: FC = () => {
             title="Withdraw & Claim rewards"
             disabled={
               pageIsLoading ||
-              !earnOpportunityIsSupported ||
+              !earnOpportunityItem ||
               !isDefined(stake?.lastStakeId) ||
               withdrawFormErrorsPresent ||
               withdrawFormSubmitting

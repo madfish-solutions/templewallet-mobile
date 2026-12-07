@@ -1,71 +1,28 @@
 import { createReducer } from '@reduxjs/toolkit';
 
-import { FarmsProviderEnum } from 'src/enums/farms-provider.enum';
-import { getStakeState, setStakeState } from 'src/utils/earn-opportunities/store.utils';
-
 import { createEntity } from '../create-entity';
 
-import {
-  loadFarmsByProviderActions,
-  loadLiquidityBakingAndStakeAction,
-  loadAllStakesActions,
-  loadSingleFarmStakeActions,
-  selectFarmsSortValueAction
-} from './actions';
+import { loadLiquidityBakingActions, loadLiquidityBakingStakeActions } from './actions';
 import { farmsInitialState, FarmsState } from './state';
 
 export const farmsReducer = createReducer<FarmsState>(farmsInitialState, builder => {
-  builder.addCase(loadSingleFarmStakeActions.submit, (state, { payload }) => {
-    const { farm, accountPkh } = payload;
-
-    const prevStakeState = getStakeState(state, accountPkh, farm.contractAddress);
-    setStakeState(state, accountPkh, farm.contractAddress, createEntity(prevStakeState?.data, true));
+  builder.addCase(loadLiquidityBakingActions.submit, state => {
+    state.liquidityBaking = createEntity(state.liquidityBaking.data, true);
+  });
+  builder.addCase(loadLiquidityBakingActions.success, (state, { payload }) => {
+    state.liquidityBaking = createEntity(payload);
+  });
+  builder.addCase(loadLiquidityBakingActions.fail, (state, { payload }) => {
+    state.liquidityBaking = createEntity(state.liquidityBaking.data, false, payload);
   });
 
-  builder.addCase(loadSingleFarmStakeActions.success, (state, { payload }) => {
-    const { stake, farmAddress, accountPkh } = payload;
-
-    setStakeState(state, accountPkh, farmAddress, createEntity(stake, false));
+  builder.addCase(loadLiquidityBakingStakeActions.submit, (state, { payload: { accountPkh } }) => {
+    state.stakes[accountPkh] = createEntity(state.stakes[accountPkh]?.data, true);
   });
-
-  builder.addCase(loadSingleFarmStakeActions.fail, (state, { payload }) => {
-    const { accountPkh, farmAddress, error } = payload;
-
-    const prevStakeState = getStakeState(state, accountPkh, farmAddress);
-    setStakeState(state, accountPkh, farmAddress, createEntity(prevStakeState?.data, false, error));
+  builder.addCase(loadLiquidityBakingStakeActions.success, (state, { payload: { accountPkh, stake } }) => {
+    state.stakes[accountPkh] = createEntity(stake);
   });
-
-  builder.addCase(loadLiquidityBakingAndStakeAction, state => {
-    const provider = FarmsProviderEnum.LiquidityBaking;
-    state.allFarms[provider] = createEntity(state.allFarms[provider].data, true);
+  builder.addCase(loadLiquidityBakingStakeActions.fail, (state, { payload: { accountPkh, error } }) => {
+    state.stakes[accountPkh] = createEntity(state.stakes[accountPkh]?.data, false, error);
   });
-  builder.addCase(loadFarmsByProviderActions.success, (state, { payload }) => {
-    state.allFarms[payload.provider] = createEntity(payload.data, false);
-  });
-  builder.addCase(loadFarmsByProviderActions.fail, (state, { payload }) => {
-    state.allFarms[payload.provider] = createEntity(state.allFarms[payload.provider].data, false, payload.error);
-  });
-
-  builder.addCase(loadAllStakesActions.success, (state, { payload }) => {
-    const { accountPkh, stakes } = payload;
-    const prevStakes = state.stakes[accountPkh] ?? {};
-
-    const newStakes = Object.fromEntries(
-      Object.entries(stakes).map(([farmAddress, newStakeState]) => [
-        farmAddress,
-        createEntity(
-          newStakeState.data === undefined ? prevStakes[farmAddress]?.data : newStakeState.data,
-          false,
-          newStakeState.error
-        )
-      ])
-    );
-
-    state.stakes[accountPkh] = newStakes;
-  });
-
-  builder.addCase(selectFarmsSortValueAction, (state, { payload }) => ({
-    ...state,
-    sortField: payload
-  }));
 });

@@ -16,7 +16,7 @@ import { VisibilityEnum } from 'src/enums/visibility.enum';
 import { FormDropdown } from 'src/form/form-dropdown';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
 import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
-import { useFarmsStakesLoadingSelector } from 'src/store/farms/selectors';
+import { useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
 import { useFiatToUsdRateSelector } from 'src/store/settings/settings-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { TokenInterface } from 'src/token/interfaces/token.interface';
@@ -93,7 +93,7 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
     [tokensOptions, tokenSearchValue]
   );
   const styles = useWithdrawFormStyles();
-  const stakesLoading = useFarmsStakesLoadingSelector();
+  const stakesLoading = useLiquidityBakingStakeSelector()?.isLoading ?? false;
 
   const renderTokenOptionValue = useCallback<DropdownValueComponent<WithdrawTokenOption>>(
     ({ value }) => (
