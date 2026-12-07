@@ -13,26 +13,25 @@ import { isDefined } from 'src/utils/is-defined';
 
 import { WithdrawTokenOption } from './use-withdraw-formik';
 
-export const useTokensOptions = (earnOpportunityItem: LiquidityBakingFarm, lpAmount?: BigNumber) => {
+export const useTokensOptions = (earnOpportunityItem: LiquidityBakingFarm, lpAmount: BigNumber) => {
   const { stakeTokens } = useEarnOpportunityTokens(earnOpportunityItem);
   const { trackErrorEvent } = useAnalytics();
-  const [atomicAmounts, setAtomicAmounts] = useState<(BigNumber | undefined)[]>();
+  const [atomicAmounts, setAtomicAmounts] = useState<BigNumber[]>();
   const prevLpAmountRef = useRef(lpAmount);
   const slippageTolerance = useSlippageSelector();
 
   useEffect(() => {
     const prevLpAmount = prevLpAmountRef.current;
     prevLpAmountRef.current = lpAmount;
-    const emptyAmounts = earnOpportunityItem.tokens.map(() => undefined);
 
-    if (!isDefined(lpAmount) || lpAmount.isZero()) {
-      setAtomicAmounts(emptyAmounts);
+    if (lpAmount.isZero()) {
+      setAtomicAmounts(undefined);
 
       return;
     }
 
-    if (!lpAmount.isEqualTo(prevLpAmount ?? 0)) {
-      setAtomicAmounts(emptyAmounts);
+    if (!lpAmount.isEqualTo(prevLpAmount)) {
+      setAtomicAmounts(undefined);
     }
 
     const tokensIndexes = earnOpportunityItem.tokens.map((_, index) => index);
@@ -49,7 +48,7 @@ export const useTokensOptions = (earnOpportunityItem: LiquidityBakingFarm, lpAmo
           const additionalProperties = error instanceof AnalyticsError ? error.additionalProperties : {};
           trackErrorEvent('UseTokensOptionsError', internalError, [], {
             topLevelInput: {
-              lpAmount: lpAmount?.toFixed(),
+              lpAmount: lpAmount.toFixed(),
               tokensIndexes,
               slippageTolerance,
               earnOpportunityItem

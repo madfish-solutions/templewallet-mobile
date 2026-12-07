@@ -1,18 +1,3 @@
-/* eslint-disable import/no-duplicates */
-import { formatDistanceToNowStrict } from 'date-fns';
-import { enGB } from 'date-fns/locale';
-
-type FormatOptions = typeof formatDistanceToNowStrict extends (...args: infer T) => unknown ? T[1] : never;
-
-export const formatTimespan = (timespanMs: number, formatOptionsOverrides?: FormatOptions) => {
-  const now = Date.now();
-
-  return formatDistanceToNowStrict(now + timespanMs, {
-    locale: enGB,
-    ...formatOptionsOverrides
-  });
-};
-
 export const MS_IN_SECOND = 1000;
 export const SECONDS_IN_MINUTE = 60;
 
@@ -50,23 +35,3 @@ export const formatDateOutput = (date: number | string) =>
     hour: 'numeric',
     minute: 'numeric'
   });
-
-export function toIntegerSeconds(ms: number): number;
-export function toIntegerSeconds(date: Date): number;
-export function toIntegerSeconds(data: number | Date) {
-  const ms = data instanceof Date ? data.getTime() : data;
-
-  return Math.floor(ms / MS_IN_SECOND);
-}
-
-/**
- * Returns a difference of two dates in seconds
- * @param from a start date as Date object or seconds count
- * @param to an end date as Date object or seconds count
- */
-export function calculateTimeDiffInSeconds(from: number | Date, to: number | Date) {
-  const fromSeconds = from instanceof Date ? toIntegerSeconds(from.getTime()) : from;
-  const toSeconds = to instanceof Date ? toIntegerSeconds(to.getTime()) : to;
-
-  return toSeconds - fromSeconds;
-}
