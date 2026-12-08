@@ -1,10 +1,11 @@
 import { FormikProps, FormikProvider } from 'formik';
-import React, { FC, Ref, useCallback, useEffect, useRef, useState } from 'react';
+import React, { FC, Ref, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { Divider } from 'src/components/divider/divider';
 import { QuestionAccordion } from 'src/components/question-accordion';
+import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
 import { FormAssetAmountInput } from 'src/form/form-asset-amount-input/form-asset-amount-input';
 import { FormCheckbox } from 'src/form/form-checkbox';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
@@ -18,7 +19,7 @@ import { DetailsSection } from '../details-section';
 import { ManageEarnOpportunityModalSelectors } from '../selectors';
 
 import { liquidityBakingRisksPoints } from './constants';
-import { useAssetAmountInputStylesConfig, useStakeFormStyles } from './styles';
+import { useStakeFormStyles } from './styles';
 import { StakeFormValues } from './use-stake-formik';
 
 interface StakeFormProps {
@@ -33,8 +34,11 @@ export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, sta
   const { asset } = values.assetAmount;
 
   const styles = useStakeFormStyles();
-  const { stakeTokens: assetsList } = useEarnOpportunityTokens(earnOpportunityItem);
-  const assetAmountInputStylesConfig = useAssetAmountInputStylesConfig();
+  const { stakeTokens } = useEarnOpportunityTokens(earnOpportunityItem);
+  const assetsList = useMemo(
+    () => stakeTokens.map(token => ({ ...token, chainKind: TempleChainKind.Tezos })),
+    [stakeTokens]
+  );
   const prevAssetsListRef = useRef<typeof assetsList | undefined>(undefined);
   const { filteredAssetsList, setSearchValue: setSearchValueFromTokens } = useFilteredAssetsList(
     assetsList,
@@ -86,11 +90,13 @@ export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, sta
           name="assetAmount"
           label="Amount"
           isSearchable
-          variant="v1"
+          dropdownDescription="Select Token"
+          searchPlaceholder="Search by name or address"
+          scrollToSelectedOnOpen={false}
           isSingleAsset={assetsList.length === 1}
           maxButton
+          showErrorInFooter
           assetsList={filteredAssetsList}
-          stylesConfig={assetAmountInputStylesConfig}
           onValueChange={handleAssetAmountChange}
           setSearchValue={setSearchValueFromTokens}
           testID={ManageEarnOpportunityModalSelectors.amountInput}
