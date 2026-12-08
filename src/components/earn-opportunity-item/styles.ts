@@ -1,20 +1,14 @@
 import { useButtonLargePrimaryStyleConfig } from 'src/components/button/button-large/button-large-primary/button-large-primary.styles';
 import { useButtonLargeSecondaryStyleConfig } from 'src/components/button/button-large/button-large-secondary/button-large-secondary.styles';
-import { black, DEFAULT_BORDER_WIDTH } from 'src/config/styles';
+import { DEFAULT_BORDER_WIDTH } from 'src/config/styles';
 import { createUseStylesMemoized, createUseStylesConfig } from 'src/styles/create-use-styles';
+import { getEarnCardStyle } from 'src/styles/earn-card';
 import { formatSize } from 'src/styles/format-size';
-import { generateShadow } from 'src/styles/generate-shadow';
 
 export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, typography }) => ({
   root: {
-    ...generateShadow(1, black),
-    borderRadius: formatSize(10),
-    backgroundColor: colors.cardBG,
+    ...getEarnCardStyle(colors.cardBG),
     marginHorizontal: formatSize(16)
-  },
-  mainContent: {
-    paddingHorizontal: formatSize(12),
-    paddingBottom: formatSize(12)
   },
   row: {
     flexDirection: 'row',
@@ -38,9 +32,6 @@ export const useEarnOpportunityItemStyles = createUseStylesMemoized(({ colors, t
     color: colors.black,
     textAlign: 'right',
     alignSelf: 'flex-end'
-  },
-  tokensContainer: {
-    paddingBottom: formatSize(10)
   },
   mb16: {
     marginBottom: formatSize(16)

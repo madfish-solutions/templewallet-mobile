@@ -194,7 +194,7 @@ export const ManageEarnOpportunityModal: FC = () => {
           />
         ) : (
           <ButtonLargePrimary
-            title="Withdraw"
+            title="Withdraw & Claim rewards"
             disabled={
               pageIsLoading ||
               !earnOpportunityItem ||

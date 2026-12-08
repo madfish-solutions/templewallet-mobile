@@ -2,9 +2,9 @@ import React, { memo } from 'react';
 import { Text, View } from 'react-native';
 
 import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
+import { EarnCardSeparator } from 'src/components/earn-card-separator';
 import { EarnOpportunityTokens } from 'src/components/earn-opportunity-tokens';
 import { FormattedAmount } from 'src/components/formatted-amount';
-import { HorizontalBorder } from 'src/components/horizontal-border';
 import { useAssetAmount } from 'src/hooks/use-asset-amount.hook';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
 import { formatOptionalPercentage } from 'src/utils/earn-opportunities/format.utils';
@@ -35,7 +35,7 @@ export const DetailsCard = memo<DetailsCardProps>(({ earnOpportunityItem, loadin
         <EarnOpportunityTokens {...tokens} />
         <Text style={styles.aprLabel}>APR: {formatOptionalPercentage(apr ?? undefined, '-')}</Text>
       </View>
-      <HorizontalBorder style={styles.titleBorder} />
+      <EarnCardSeparator />
       <View style={styles.statsRow}>
         <StatsItem
           loading={loading}

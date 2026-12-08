@@ -17,7 +17,7 @@ export const Farming: FC = () => {
 
   return (
     <ScrollView>
-      <Divider size={formatSize(8)} />
+      <Divider size={formatSize(16)} />
       {farm ? (
         <FarmItem farm={farm} hasDeposit={stake !== undefined} depositInUsd={depositInUsd} />
       ) : error ? (

@@ -1,20 +1,13 @@
 import { createUseStylesMemoized } from 'src/styles/create-use-styles';
+import { getEarnCardStyle } from 'src/styles/earn-card';
 import { formatSize } from 'src/styles/format-size';
 
 export const useDetailsCardStyles = createUseStylesMemoized(({ colors, typography }) => ({
-  root: {
-    backgroundColor: colors.cardBG,
-    padding: formatSize(12),
-    borderRadius: formatSize(10)
-  },
+  root: getEarnCardStyle(colors.cardBG),
   title: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingBottom: formatSize(10)
-  },
-  titleBorder: {
-    marginBottom: formatSize(8)
+    justifyContent: 'space-between'
   },
   statsRow: {
     flexDirection: 'row'

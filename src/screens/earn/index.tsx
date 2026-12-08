@@ -47,7 +47,6 @@ export const Earn: FC = () => {
       />
       <OpportunityCategoryCard
         title="Farming"
-        subtitle="Liquidity Baking"
         screen={ScreensEnum.Farming}
         depositAmount={depositInUsd}
         iconName={IconNameEnum.Data}

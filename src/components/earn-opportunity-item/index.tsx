@@ -4,9 +4,8 @@ import { Text, View } from 'react-native';
 
 import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { Button } from 'src/components/button/button';
-import { Divider } from 'src/components/divider/divider';
+import { EarnCardSeparator } from 'src/components/earn-card-separator';
 import { EarnOpportunityTokens } from 'src/components/earn-opportunity-tokens';
-import { HorizontalBorder } from 'src/components/horizontal-border';
 import { Icon } from 'src/components/icon/icon';
 import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { OptionalFormattedAmount } from 'src/components/optional-formatted-amount';
@@ -33,40 +32,36 @@ export const EarnOpportunityItem = memo<Props>(({ item, hasDeposit, navigateToOp
 
   return (
     <View style={[styles.root, styles.mb16]}>
-      <Divider size={formatSize(8)} />
-      <View style={styles.mainContent}>
-        <View style={[styles.tokensContainer, styles.row]}>
-          <EarnOpportunityTokens stakeTokens={stakeTokens} rewardToken={rewardToken} />
-          <View>
-            <Text style={styles.aprText}>Net APR: {formatOptionalPercentage(apr ?? undefined)}</Text>
-            <View style={styles.earnSource}>
-              <View style={styles.liquidityBakingIconWrapper}>
-                <Icon size={formatSize(6)} name={IconNameEnum.LiquidityBakingLogo} />
-              </View>
-              <Text style={styles.attributeTitle}>Liquidity Baking</Text>
+      <View style={styles.row}>
+        <EarnOpportunityTokens stakeTokens={stakeTokens} rewardToken={rewardToken} />
+        <View>
+          <Text style={styles.aprText}>APR: {formatOptionalPercentage(apr ?? undefined)}</Text>
+          <View style={styles.earnSource}>
+            <View style={styles.liquidityBakingIconWrapper}>
+              <Icon size={formatSize(6)} name={IconNameEnum.LiquidityBakingLogo} />
             </View>
+            <Text style={styles.attributeTitle}>Liquidity Baking</Text>
           </View>
         </View>
-
-        <HorizontalBorder />
-        <Divider size={formatSize(8)} />
-
-        <View style={styles.mb16}>
-          <Text style={styles.depositLabel}>Your deposit:</Text>
-          <OptionalFormattedAmount isDollarValue fiatSymbol="USD" amount={depositInUsd} style={styles.depositValue} />
-        </View>
-
-        <Button
-          title={hasDeposit ? 'MANAGE' : 'START FARMING'}
-          isFullWidth
-          onPress={navigateToOpportunity}
-          styleConfig={hasDeposit ? buttonSecondaryStylesConfig : buttonPrimaryStylesConfig}
-          testID={
-            hasDeposit ? EarnOpportunityItemSelectors.ManageButton : EarnOpportunityItemSelectors.StartFarmingButton
-          }
-          testIDProperties={{ id, contractAddress }}
-        />
       </View>
+
+      <EarnCardSeparator />
+
+      <View style={styles.mb16}>
+        <Text style={styles.depositLabel}>Your deposit:</Text>
+        <OptionalFormattedAmount isDollarValue fiatSymbol="$" amount={depositInUsd} style={styles.depositValue} />
+      </View>
+
+      <Button
+        title={hasDeposit ? 'MANAGE' : 'START FARMING'}
+        isFullWidth
+        onPress={navigateToOpportunity}
+        styleConfig={hasDeposit ? buttonSecondaryStylesConfig : buttonPrimaryStylesConfig}
+        testID={
+          hasDeposit ? EarnOpportunityItemSelectors.ManageButton : EarnOpportunityItemSelectors.StartFarmingButton
+        }
+        testIDProperties={{ id, contractAddress }}
+      />
     </View>
   );
 });
