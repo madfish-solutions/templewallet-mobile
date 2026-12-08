@@ -9,9 +9,10 @@ import { AssetAmountInput } from 'src/components/asset-amount-input/asset-amount
 import { Divider } from 'src/components/divider/divider';
 import { DropdownListItemComponent, DropdownValueComponent } from 'src/components/dropdown/dropdown';
 import { DropdownItemContainer } from 'src/components/dropdown/dropdown-item-container/dropdown-item-container';
-import { IconNameEnum } from 'src/components/icon/icon-name.enum';
+import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
 import { TextSegmentControl } from 'src/components/segmented-control/text-segment-control/text-segment-control';
-import { TokenDropdownItem } from 'src/components/token-dropdown/token-dropdown-item/token-dropdown-item';
+import { TokenDropdownItemV2 } from 'src/components/token-dropdown/token-dropdown-item/token-dropdown-item';
+import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
 import { VisibilityEnum } from 'src/enums/visibility.enum';
 import { FormDropdown } from 'src/form/form-dropdown';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
@@ -46,15 +47,12 @@ const tokenOptionEqualityFn = (a: WithdrawTokenOption, b?: WithdrawTokenOption) 
 const getTokenDropdownItemToken = (value?: WithdrawTokenOption) =>
   value && {
     ...value.token,
+    chainKind: TempleChainKind.Tezos,
     balance: value.amount?.toFixed() ?? ''
   };
 
-const renderTokenOptionListItem: DropdownListItemComponent<WithdrawTokenOption> = ({ item, isSelected }) => (
-  <TokenDropdownItem
-    isShowBalanceLoading={!isDefined(item.amount)}
-    token={getTokenDropdownItemToken(item)}
-    {...(isSelected && { actionIconName: IconNameEnum.Check })}
-  />
+const renderTokenOptionListItem: DropdownListItemComponent<WithdrawTokenOption> = ({ item }) => (
+  <TokenDropdownItemV2 isShowBalanceLoading={!isDefined(item.amount)} token={getTokenDropdownItemToken(item)} />
 );
 
 const tokenOptionTestIDPropertiesFn = (option: WithdrawTokenOption) => ({
@@ -81,20 +79,21 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
   const assetAmountInputStylesConfig = useAssetAmountInputStylesConfig();
   const prevTokensOptionsRef = useRef<WithdrawTokenOption[]>(undefined);
   const [tokenSearchValue, setTokenSearchValue] = useState('');
-  const filteredTokensOptions = useMemo(
-    () => tokensOptions.filter(({ token }) => isAssetSearched(token, tokenSearchValue.toLowerCase())),
-    [tokensOptions, tokenSearchValue]
-  );
+  const filteredTokensOptions = useMemo(() => {
+    const search = tokenSearchValue.trim().toLowerCase();
+
+    return tokensOptions.filter(({ token }) => isAssetSearched(token, search));
+  }, [tokensOptions, tokenSearchValue]);
   const styles = useWithdrawFormStyles();
   const stakesLoading = useLiquidityBakingStakeSelector()?.isLoading ?? false;
 
   const renderTokenOptionValue = useCallback<DropdownValueComponent<WithdrawTokenOption>>(
     ({ value }) => (
       <DropdownItemContainer style={styles.tokenSelector}>
-        <TokenDropdownItem
+        <TokenDropdownItemV2
           isShowBalanceLoading={isDefined(value) && !isDefined(value.amount)}
           token={getTokenDropdownItemToken(value)}
-          actionIconName={IconNameEnum.TriangleDown}
+          actionIconName={IconNameV2Enum.DropdownDown}
         />
       </DropdownItemContainer>
     ),
@@ -195,14 +194,20 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
         <View style={styles.tokenSelectorWrapper}>
           <FormDropdown
             name="tokenOption"
-            description="Choose token"
-            listItemHeight={formatSize(56)}
+            description="Select Token"
+            listItemHeight={formatSize(44)}
+            listItemSeparatorSize={formatSize(8)}
+            listItemDividerSize={0}
+            isCompactListItem
             equalityFn={tokenOptionEqualityFn}
             renderValue={renderTokenOptionValue}
             renderListItem={renderTokenOptionListItem}
-            isSearchable={true}
+            isSearchable
+            searchPlaceholder="Search by name or address"
+            scrollToSelectedOnOpen={false}
             setSearchValue={setTokenSearchValue}
             list={filteredTokensOptions}
+            keyExtractor={({ token }) => getTokenSlug(token)}
             itemTestIDPropertiesFn={tokenOptionTestIDPropertiesFn}
             onValueChange={handleTokenOptionChange}
             testID={ManageEarnOpportunityModalSelectors.tokenSelector}

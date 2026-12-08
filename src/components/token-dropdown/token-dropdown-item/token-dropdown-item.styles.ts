@@ -33,6 +33,9 @@ export const useTokenDropdownItemStyles = createUseStyles(({ colors, typography 
   rightContainer: {
     flexDirection: 'row'
   },
+  compactRightContainer: {
+    alignItems: 'center'
+  },
   selectedActionIconContainer: {
     width: formatSize(24),
     height: formatSize(24),
@@ -81,8 +84,5 @@ export const useTokenDropdownItemStyles = createUseStyles(({ colors, typography 
   dollarEquivalent: {
     ...typography.numbersRegular11,
     color: colors.gray1
-  },
-  actionIconSubstitute: {
-    marginRight: formatSize(24)
   }
 }));

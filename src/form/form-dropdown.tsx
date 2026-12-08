@@ -14,20 +14,7 @@ interface Props<T>
   name: string;
 }
 
-export const FormDropdown = <T extends unknown>({
-  name,
-  description,
-  list,
-  listItemHeight,
-  equalityFn,
-  renderValue,
-  renderListItem,
-  renderActionButtons,
-  onValueChange = noop,
-  testID,
-  testIDProperties,
-  itemTestIDPropertiesFn
-}: Props<T>) => {
+export const FormDropdown = <T extends unknown>({ name, onValueChange = noop, ...dropdownProps }: Props<T>) => {
   const [field, meta, helpers] = useField<T | undefined>(name);
 
   const handleValueChange = useCallback(
@@ -40,20 +27,7 @@ export const FormDropdown = <T extends unknown>({
 
   return (
     <>
-      <Dropdown<T>
-        description={description}
-        value={field.value}
-        list={list}
-        listItemHeight={listItemHeight}
-        equalityFn={equalityFn}
-        renderValue={renderValue}
-        renderListItem={renderListItem}
-        renderActionButtons={renderActionButtons}
-        onValueChange={handleValueChange}
-        testID={testID}
-        testIDProperties={testIDProperties}
-        itemTestIDPropertiesFn={itemTestIDPropertiesFn}
-      />
+      <Dropdown<T> {...dropdownProps} value={field.value} onValueChange={handleValueChange} />
       <ErrorMessage meta={meta} />
     </>
   );
