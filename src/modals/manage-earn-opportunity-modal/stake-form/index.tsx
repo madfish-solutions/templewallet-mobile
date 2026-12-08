@@ -90,8 +90,6 @@ export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, sta
           name="assetAmount"
           label="Amount"
           isSearchable
-          dropdownDescription="Select Token"
-          searchPlaceholder="Search by name or address"
           scrollToSelectedOnOpen={false}
           isSingleAsset={assetsList.length === 1}
           maxButton

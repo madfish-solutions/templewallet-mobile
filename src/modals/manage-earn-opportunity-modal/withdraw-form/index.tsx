@@ -194,7 +194,7 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
         <View style={styles.tokenSelectorWrapper}>
           <FormDropdown
             name="tokenOption"
-            description="Select Token"
+            description="Assets"
             listItemHeight={formatSize(44)}
             listItemSeparatorSize={formatSize(8)}
             listItemDividerSize={0}
@@ -203,7 +203,6 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
             renderValue={renderTokenOptionValue}
             renderListItem={renderTokenOptionListItem}
             isSearchable
-            searchPlaceholder="Search by name or address"
             scrollToSelectedOnOpen={false}
             setSearchValue={setTokenSearchValue}
             list={filteredTokensOptions}
