@@ -1,4 +1,5 @@
 import { FlashList, ListRenderItem } from '@shopify/flash-list';
+import { BigNumber } from 'bignumber.js';
 import { chunk } from 'lodash-es';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
@@ -48,7 +49,7 @@ export const DApps = () => {
   const { depositInTez, rate: delegationRate } = useDelegationAndStakeStats();
   const { netApr } = useLiquidityBakingFarm();
   const totalBalance = useTotalBalance();
-  const cumulativeApr = netApr && delegationRate && netApr.plus(delegationRate);
+  const maxApr = netApr && delegationRate ? BigNumber.max(netApr, delegationRate) : netApr ?? delegationRate;
   const earnTitle = depositInTez?.isZero() ? 'Earn up to' : 'Earn';
 
   useEffect(() => {
@@ -136,7 +137,7 @@ export const DApps = () => {
 
             <IntegratedDApp
               iconName={IconNameEnum.EarnDapp}
-              title={cumulativeApr ? `${earnTitle} ${formatOptionalPercentage(cumulativeApr)} APR` : 'Earn'}
+              title={maxApr ? `${earnTitle} ${formatOptionalPercentage(maxApr)} APR` : 'Earn'}
               description="Unlock on-chain earning potential"
               onPress={() => navigateToScreen({ screen: ScreensEnum.Earn })}
               testID={DAppsSelectors.earnButton}

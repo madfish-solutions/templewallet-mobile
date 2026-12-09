@@ -71,7 +71,8 @@ export const ManageEarnOpportunityModal: FC = () => {
     submitForm: submitStakeForm,
     isSubmitting: stakeFormSubmitting,
     getFieldMeta: getStakeFieldMeta,
-    values: stakeFormValues
+    values: stakeFormValues,
+    resetForm: resetStakeForm
   } = stakeFormik;
   const stakeFormErrorsPresent = Object.keys(stakeFormErrors).length > 0;
   const stakeFormErrorsVisible = stakeFormFields.some(fieldName => hasError(getStakeFieldMeta(fieldName)));
@@ -80,9 +81,23 @@ export const ManageEarnOpportunityModal: FC = () => {
     errors: withdrawFormErrors,
     submitForm: submitWithdrawForm,
     values: withdrawFormValues,
-    isSubmitting: withdrawFormSubmitting
+    isSubmitting: withdrawFormSubmitting,
+    resetForm: resetWithdrawForm
   } = withdrawFormik;
   const withdrawFormErrorsPresent = Object.keys(withdrawFormErrors).length > 0;
+
+  const handleTabChange = useCallback(
+    (index: number) => {
+      if (index === tabIndex) {
+        return;
+      }
+
+      resetStakeForm();
+      resetWithdrawForm();
+      setTabIndex(index);
+    },
+    [tabIndex, resetStakeForm, resetWithdrawForm]
+  );
 
   useInterval(
     () => {
@@ -158,7 +173,7 @@ export const ManageEarnOpportunityModal: FC = () => {
           disabledIndexes={disabledTabSwitcherIndices}
           selectedIndex={tabIndex}
           values={tabs}
-          onChange={setTabIndex}
+          onChange={handleTabChange}
           optionAnalyticsPropertiesFn={tabAnalyticsPropertiesFn}
           testID={ManageEarnOpportunityModalSelectors.tabSwitch}
         />
