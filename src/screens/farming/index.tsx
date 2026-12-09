@@ -11,7 +11,7 @@ import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
 import { FarmItem } from './farm-item';
 
 export const Farming: FC = () => {
-  const { farm, error, stake, depositInUsd } = useLiquidityBaking();
+  const { farm, error, stake, depositInFiat } = useLiquidityBaking();
 
   usePageAnalytic(ScreensEnum.Farming);
 
@@ -19,7 +19,7 @@ export const Farming: FC = () => {
     <ScrollView>
       <Divider size={formatSize(16)} />
       {farm ? (
-        <FarmItem farm={farm} hasDeposit={stake !== undefined} depositInUsd={depositInUsd} />
+        <FarmItem farm={farm} hasDeposit={stake !== undefined} depositInFiat={depositInFiat} />
       ) : error ? (
         <DataPlaceholder text="Could not load Liquidity Baking." />
       ) : (

@@ -20,10 +20,10 @@ interface Props {
   item: LiquidityBakingFarm;
   hasDeposit: boolean;
   navigateToOpportunity: EmptyFn;
-  depositInUsd?: BigNumber;
+  depositInFiat?: BigNumber;
 }
 
-export const EarnOpportunityItem = memo<Props>(({ item, hasDeposit, navigateToOpportunity, depositInUsd }) => {
+export const EarnOpportunityItem = memo<Props>(({ item, hasDeposit, navigateToOpportunity, depositInFiat }) => {
   const { apr, id, contractAddress } = item;
   const styles = useEarnOpportunityItemStyles();
   const buttonPrimaryStylesConfig = useButtonPrimaryStyleConfig();
@@ -49,7 +49,7 @@ export const EarnOpportunityItem = memo<Props>(({ item, hasDeposit, navigateToOp
 
       <View style={styles.mb16}>
         <Text style={styles.depositLabel}>Your deposit:</Text>
-        <OptionalFormattedAmount isDollarValue fiatSymbol="$" amount={depositInUsd} style={styles.depositValue} />
+        <OptionalFormattedAmount isDollarValue amount={depositInFiat} style={styles.depositValue} />
       </View>
 
       <Button

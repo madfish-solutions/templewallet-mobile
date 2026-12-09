@@ -5,6 +5,7 @@ import { APR_REFRESH_INTERVAL } from 'src/config/fixed-times';
 import { dispatch } from 'src/store';
 import { loadLiquidityBakingActions, loadLiquidityBakingStakeActions } from 'src/store/farms/actions';
 import { useLiquidityBakingSelector, useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
+import { useFiatToUsdRateSelector } from 'src/store/settings/settings-selectors';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { atomicTokenAmountToFiat } from 'src/utils/fiat.utils';
 import { useInterval } from 'src/utils/hooks/use-interval';
@@ -34,6 +35,7 @@ export const useLiquidityBaking = () => {
   const isFocused = useIsFocused();
   const { farm, error, netApr } = useLiquidityBakingFarm();
   const { data: stake } = useLiquidityBakingStakeSelector() ?? {};
+  const fiatToUsdRate = useFiatToUsdRateSelector();
 
   useInterval(
     () => {
@@ -45,14 +47,25 @@ export const useLiquidityBaking = () => {
     [accountPkh, isFocused]
   );
 
-  const depositInUsd =
+  const depositInFiat =
     farm && stake !== undefined
       ? stake === null
         ? ZERO
-        : farm.depositExchangeRate == null
+        : farm.depositExchangeRate == null || fiatToUsdRate === undefined
         ? undefined
-        : atomicTokenAmountToFiat(new BigNumber(stake), farm.stakedToken.metadata.decimals, farm.depositExchangeRate)
+        : atomicTokenAmountToFiat(
+            new BigNumber(stake),
+            farm.stakedToken.metadata.decimals,
+            farm.depositExchangeRate,
+            fiatToUsdRate
+          )
       : undefined;
 
-  return { farm, error, stake: stake ?? undefined, depositInUsd, netApr };
+  return {
+    farm,
+    error,
+    stake: stake ?? undefined,
+    depositInFiat: depositInFiat?.isFinite() ? depositInFiat : undefined,
+    netApr
+  };
 };

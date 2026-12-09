@@ -7,7 +7,7 @@ import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { useDelegationAndStakeStats } from 'src/hooks/use-delegation-and-stake-stats';
 import { useLiquidityBaking } from 'src/hooks/use-liquidity-baking';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
-import { useUsdToTokenRates } from 'src/store/currency/currency-selectors';
+import { useAssetExchangeRate } from 'src/store/settings/settings-selectors';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { TEZ_TOKEN_SLUG } from 'src/token/data/tokens-metadata';
@@ -20,10 +20,11 @@ import { EarnPageSelectors } from './selectors';
 export const Earn: FC = () => {
   const accountPkh = useAccountAddressForTezos();
   const { depositInTez, rate: delegationRate } = useDelegationAndStakeStats();
-  const { [TEZ_TOKEN_SLUG]: tezUsdRate } = useUsdToTokenRates();
+  const tezFiatRate = useAssetExchangeRate(TEZ_TOKEN_SLUG);
   const hasNoDelegationDeposit = depositInTez?.isZero() === true;
-  const delegationDepositInUsd = tezUsdRate > 0 ? depositInTez?.times(tezUsdRate) : undefined;
-  const { depositInUsd, netApr } = useLiquidityBaking();
+  const delegationDepositInFiat =
+    tezFiatRate !== undefined && tezFiatRate > 0 ? depositInTez?.times(tezFiatRate) : undefined;
+  const { depositInFiat, netApr } = useLiquidityBaking();
 
   usePageAnalytic(ScreensEnum.Earn);
 
@@ -39,7 +40,7 @@ export const Earn: FC = () => {
         title="Delegation & Stake"
         screen={ScreensEnum.Delegation}
         description={hasNoDelegationDeposit ? 'Earn rewards for contributing to network security.' : undefined}
-        depositAmount={delegationDepositInUsd}
+        depositInFiat={delegationDepositInFiat}
         iconName={IconNameEnum.Database}
         rate={delegationRate}
         rateLabel={hasNoDelegationDeposit ? 'Max APR' : 'Net APY'}
@@ -48,7 +49,7 @@ export const Earn: FC = () => {
       <OpportunityCategoryCard
         title="Farming"
         screen={ScreensEnum.Farming}
-        depositAmount={depositInUsd}
+        depositInFiat={depositInFiat}
         iconName={IconNameEnum.Data}
         rate={netApr}
         rateLabel="Net APR"

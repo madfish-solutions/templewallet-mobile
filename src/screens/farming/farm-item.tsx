@@ -9,10 +9,10 @@ import { useNavigateToModal } from 'src/navigator/hooks/use-navigation.hook';
 interface Props {
   farm: LiquidityBakingFarm;
   hasDeposit: boolean;
-  depositInUsd?: BigNumber;
+  depositInFiat?: BigNumber;
 }
 
-export const FarmItem: FC<Props> = ({ farm, hasDeposit, depositInUsd }) => {
+export const FarmItem: FC<Props> = ({ farm, hasDeposit, depositInFiat }) => {
   const { id, contractAddress } = farm;
   const navigateToModal = useNavigateToModal();
 
@@ -24,7 +24,7 @@ export const FarmItem: FC<Props> = ({ farm, hasDeposit, depositInUsd }) => {
   return (
     <EarnOpportunityItem
       item={farm}
-      depositInUsd={depositInUsd}
+      depositInFiat={depositInFiat}
       hasDeposit={hasDeposit}
       navigateToOpportunity={navigateToFarm}
     />

@@ -8,13 +8,13 @@ import { Icon } from 'src/components/icon/icon';
 import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { IconV2 } from 'src/components/icon-v2';
 import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
+import { OptionalFormattedAmount } from 'src/components/optional-formatted-amount';
 import { PERCENTAGE_DECIMALS } from 'src/config/earn-opportunities';
 import { TestIdProps } from 'src/interfaces/test-id.props';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
 import { formatSize } from 'src/styles/format-size';
 import { formatOptionalPercentage } from 'src/utils/earn-opportunities/format.utils';
-import { formatAssetAmount } from 'src/utils/number.util';
 import { setTestID } from 'src/utils/test-id.utils';
 
 import { useOpportunityCategoryCardStyles } from './styles';
@@ -23,14 +23,14 @@ interface OpportunityCategoryCardProps extends TestIdProps {
   title: string;
   screen: ScreensEnum.Farming | ScreensEnum.Delegation;
   description?: string;
-  depositAmount?: BigNumber;
+  depositInFiat?: BigNumber;
   iconName: IconNameEnum;
   rate?: BigNumber;
   rateLabel: 'Max APR' | 'Net APR' | 'Net APY';
 }
 
 export const OpportunityCategoryCard = memo<OpportunityCategoryCardProps>(
-  ({ title, screen, description, depositAmount, iconName, rate, rateLabel, testID }) => {
+  ({ title, screen, description, depositInFiat, iconName, rate, rateLabel, testID }) => {
     const navigateToScreen = useNavigateToScreen();
     const styles = useOpportunityCategoryCardStyles();
     const isDelegation = screen === ScreensEnum.Delegation;
@@ -58,9 +58,13 @@ export const OpportunityCategoryCard = memo<OpportunityCategoryCardProps>(
             <View style={styles.leftStatsItem}>
               <Text style={styles.statsItemLabel}>Current deposit amount:</Text>
               <Divider size={formatSize(2)} />
-              <Text style={styles.statsItemValue}>
-                {depositAmount?.isFinite() ? `${formatAssetAmount(depositAmount, 2, true)}$` : '---'}
-              </Text>
+              <OptionalFormattedAmount
+                amount={depositInFiat?.isFinite() ? depositInFiat : undefined}
+                style={styles.statsItemValue}
+                isDollarValue
+                hideApproximateSign
+                showAllDecimalPlaces
+              />
             </View>
           )}
           <View style={styles.rightStatsItem}>
