@@ -82,6 +82,11 @@ const FLOW_DEPS = {
 };
 const PROBE_ORDER = ['unlock', 'tokens', 'nfts', 'network', 'send', 'activity', 'assets', 'collectible', 'buy', 'jank'];
 
+// These Instruments templates record once for the whole version, into one .trace.
+// Allocations injects into the app, and a second attach on that same process freezes it.
+// Add a template name here to record it the same way.
+const SESSION_TRACE_TEMPLATES = ['Allocations', 'Activity Monitor'];
+
 const usage = () => {
   process.stderr.write(
     'Usage: node perf/compare.mjs --platform android|ios [--profile tezos|etherlink] [--account address] [--unlocks 5] [--flow unlock|tokens|nfts|send|activity|assets|collectible|buy|network|jank|nfts-stress] [--iterations N] [--no-warmup] [--out dir] name=ref ...\n'
@@ -204,6 +209,58 @@ const measureEnv = () => {
 
 const relaunches = new Set(['maestro/import-wallet.yaml', 'maestro/perf-unlock-screen.yaml', 'maestro/perf-jank.yaml']);
 
+const xctraceTemplate = () => process.env.XCTRACE_TEMPLATE || 'Time Profiler';
+
+const usesSessionTrace = () => platform === 'ios' && SESSION_TRACE_TEMPLATES.includes(xctraceTemplate());
+
+// The session process waits for Temple Wallet, attaches once, and appends another
+// run only after that process has exited. compare stops it when the version ends.
+const startSessionTrace = version => {
+  const outDir = path.join(dir, 'artifacts', version.name);
+  fs.mkdirSync(outDir, { recursive: true });
+  const child = spawn('bash', [path.join(root, 'xctrace-test.sh')], {
+    cwd: root,
+    env: {
+      ...measureEnv(),
+      XCTRACE_ROLE: 'session',
+      XCTRACE_OUT_DIR: outDir,
+      XCTRACE_TEMPLATE: xctraceTemplate(),
+      ...(maestroDevice ? { XCTRACE_DEVICE: maestroDevice } : {})
+    },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  const collect = chunk => process.stdout.write(chunk);
+  child.stdout.on('data', collect);
+  child.stderr.on('data', collect);
+  child.on('error', () => {});
+  return child;
+};
+
+const stopSessionTrace = child =>
+  new Promise(resolve => {
+    if (!child || child.exitCode !== null || child.signalCode) {
+      resolve();
+      return;
+    }
+    const timer = setTimeout(() => {
+      try {
+        child.kill('SIGKILL');
+      } catch {
+        resolve();
+      }
+    }, 45000);
+    child.once('close', () => {
+      clearTimeout(timer);
+      resolve();
+    });
+    try {
+      child.kill('SIGINT');
+    } catch {
+      clearTimeout(timer);
+      resolve();
+    }
+  });
+
 // A driver sometimes never opens its port, or dies in the middle of a command.
 // Before the wallet exists, the version starts over. Afterwards the wallet is
 // locked and unlocked, and the flow that failed runs once more.
@@ -246,7 +303,8 @@ const runMaestro = async (flow, log, artifacts, extraEnv = {}) => {
         XCTRACE_OUT_DIR: artifacts,
         // Time Profiler opens in Instruments on the simulator. Animation Hitches
         // needs a physical device; on a simulator it saves an empty .trace shell.
-        XCTRACE_TEMPLATE: process.env.XCTRACE_TEMPLATE || 'Time Profiler',
+        XCTRACE_TEMPLATE: xctraceTemplate(),
+        XCTRACE_SESSION: usesSessionTrace() ? '1' : '0',
         XCTRACE_RELAUNCH: relaunches.has(flow) ? '1' : '0',
         HOST_VIDEO: '0',
         ...(maestroDevice ? { XCTRACE_DEVICE: maestroDevice } : {})
@@ -534,6 +592,7 @@ const measure = async version => {
 const measureOnce = async version => {
   const startedAt = Date.now();
   const slot = name => path.join(dir, 'artifacts', version.name, name);
+  let sessionTrace = null;
   try {
     const log = probe => path.join(dir, `${version.name}-${probe}.log`);
     const setupLog = log('setup');
@@ -546,6 +605,8 @@ const measureOnce = async version => {
     if (installed.status !== 0) {
       throw new Error(`The release build of ${version.name} failed. The log is ${setupLog}`);
     }
+
+    if (usesSessionTrace()) sessionTrace = startSessionTrace(version);
 
     const imported = await maestroProfiled(version, 'maestro/import-wallet.yaml', setupLog, slot('setup-import'));
     if (imported.status !== 0) return;
@@ -645,8 +706,8 @@ const measureOnce = async version => {
           return;
         }
         if (onCollection.status === 0) {
-          const scrolled = await scrollTo('maestro/perf-collection-down.yaml', 'Collection/Item/Last', 'collection-down');
-          if (!scrolled || !(await scrollTo('maestro/perf-collection-up.yaml', 'Collection/Item/First', 'collection-up'))) {
+          const scrolled = await scrollTo('maestro/perf-collection-right.yaml', 'Collection/Item/Last', 'collection-right');
+          if (!scrolled || !(await scrollTo('maestro/perf-collection-left.yaml', 'Collection/Item/First', 'collection-left'))) {
             report(false);
             return;
           }
@@ -881,6 +942,7 @@ const measureOnce = async version => {
       });
     }
   } finally {
+    await stopSessionTrace(sessionTrace);
     await collectCrashes(version, startedAt);
   }
 };
