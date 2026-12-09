@@ -53,7 +53,7 @@ yarn perf --platform android base=TW-2411-only-add-tests-selectors mine=.
 yarn perf --platform ios --profile etherlink base=TW-2411-only-add-tests-selectors mine=.
 ```
 
-`.env.perf` is gitignored. It holds `DEFAULT_HD_ACCOUNT_SEED_PHRASE`, `DEFAULT_PASSWORD`, `TW_API_CACHE`, `MYAPP_UPLOAD_STORE_PASSWORD`, and `MYAPP_UPLOAD_KEY_PASSWORD`. A run stops if the seed, the password, or, on Android, either keystore password is missing. The keystore passwords are written only for the Gradle install and cleared again when that step ends.
+`.env.perf` is gitignored. It holds `XCTRACE_TEMPLATE`, `DEFAULT_HD_ACCOUNT_SEED_PHRASE`, `DEFAULT_PASSWORD`, `TW_API_CACHE`, `MYAPP_UPLOAD_STORE_PASSWORD`, and `MYAPP_UPLOAD_KEY_PASSWORD`. A run stops if the seed, the password, or, on Android, either keystore password is missing. The keystore passwords are written only for the Gradle install and cleared again when that step ends. Default `XCTRACE_TEMPLATE` is Time Profiler and can be set to any Xcode instruments template.
 
 An iOS comparison uses the one booted simulator, or `HERMES_DEVICE` when that is set, and passes that id to Maestro with `--platform ios`. The install and every flow, including the Settings hold, use that simulator. A cached iOS install reboots that simulator, then waits 20 seconds before Maestro starts.
 
