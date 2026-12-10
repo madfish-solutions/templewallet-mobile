@@ -35,6 +35,8 @@ The comparison replays wallet API answers from a cache. Install the binaries fro
 
 5. On the simulator, open Safari at `http://mitm.it` and follow the iOS instructions.
 
+6. Turn on full trust for that same CA under Settings → General → About → Certificate Trust Settings.
+
 Turn the Mac proxy off when you are finished. While it is on, traffic from this computer goes through mitmproxy as well.
 
 **Android emulator.** The emulator has its own network settings. Start the emulator you will use for the tests, open its current network details, and edit that connection. Set a manual proxy to the computer's address on the local network and port `8080`. Save, open Chrome in the emulator at `http://mitm.it`, and follow the Android instructions.
