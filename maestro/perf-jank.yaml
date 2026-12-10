@@ -29,17 +29,5 @@ name: Tokens scroll trace
     visible:
       id: "Wallet/Token List"
     timeout: 120000
-- repeat:
-    times: 3
-    commands:
-      - swipe:
-          start: "50%, 84%"
-          end: "50%, 55%"
-          duration: 180
-- repeat:
-    times: 3
-    commands:
-      - swipe:
-          start: "50%, 55%"
-          end: "50%, 84%"
-          duration: 180
+- runFlow:
+    file: perf-tokens-scroll.yaml

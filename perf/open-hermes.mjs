@@ -1,5 +1,5 @@
 // Open one flow's base and mine Hermes profiles in a local Perfetto UI.
-//   node perf/open-hermes.mjs cmp-2026-11-25-10-59-46 nfts-1-scroll
+//   node perf/open-hermes.mjs cmp-2026-11-25-10-59-46 nfts-1-scroll-down
 //
 // ui.perfetto.dev cannot read a file served on this machine: the browser
 // treats that as a loopback request from a public site, and CORS headers do
@@ -28,7 +28,7 @@ const usage = () => {
   process.stderr.write(
     'Usage: node perf/open-hermes.mjs <suite> <test>\n' +
       '  suite  cmp-2026-11-25-10-59-46\n' +
-      '  test   nfts-1-scroll or setup-import\n'
+      '  test   nfts-1-scroll-down or setup-import\n'
   );
   process.exit(1);
 };

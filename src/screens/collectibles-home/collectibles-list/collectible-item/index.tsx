@@ -14,7 +14,7 @@ import { useCollectibleDetailsSelector } from 'src/store/collectibles/collectibl
 import { DisplayedCollectible } from 'src/utils/assets/types';
 import { formatNumber } from 'src/utils/format-price';
 import { isDefined } from 'src/utils/is-defined';
-import { setTestID } from 'src/utils/test-id.utils';
+import { listPositionTestID, setTestID } from 'src/utils/test-id.utils';
 import { mutezToTz } from 'src/utils/tezos.util';
 
 import { CollectiblesListSelectors } from '../collectibles-list.selectors';
@@ -150,13 +150,7 @@ const CollectibleItemView = memo<CollectibleItemViewProps>(
         activeOpacity={0.7}
         onPress={onPress}
         style={[styles.root, style, { width: size }]}
-        {...setTestID(
-          isFirst
-            ? CollectiblesListSelectors.firstItem
-            : isLast
-            ? CollectiblesListSelectors.lastItem
-            : CollectiblesListSelectors.item
-        )}
+        {...setTestID(listPositionTestID(CollectiblesListSelectors.item, isFirst, isLast))}
       >
         <View style={[styles.image, { width: size, height: size }]}>
           {image}

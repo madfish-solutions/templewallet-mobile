@@ -1,0 +1,19 @@
+# The return trip, then back to the wallet. A new Maestro process starts here
+# after the scroll down. This file runs again until the start of the list is on screen.
+appId: ${APP_ID}
+name: Scroll manage collectibles up
+---
+- runScript: list-scroll-speed.js
+- scrollUntilVisible:
+    element:
+      id: "Manage Assets/Collectibles Item/First|Manage Assets/Collectibles Item/Only"
+    direction: UP
+    timeout: 600000
+    speed: ${output.listScrollSpeed}
+    waitToSettleTimeoutMs: 0
+- tapOn:
+    id: "Header/Back Button"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Token List"
+    timeout: 30000

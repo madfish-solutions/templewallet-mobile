@@ -24,8 +24,7 @@ name: Import watch-only whale
               id: "android:id/input_method_nav_back"
           commands:
             - back
-# The address field is multiline, so the value reaches the form a moment after
-# typing, and the first tap can resign the field instead of pressing Import.
+# The address field is multiline, so Import stays disabled until the value arrives.
 - extendedWaitUntil:
     visible:
       id: "Debug/Watch Only Import"
@@ -33,13 +32,6 @@ name: Import watch-only whale
     timeout: 10000
 - tapOn:
     id: "Debug/Watch Only Import"
-- runFlow:
-    when:
-      visible:
-        id: "Debug/Watch Only Import"
-    commands:
-      - tapOn:
-          id: "Debug/Watch Only Import"
 - extendedWaitUntil:
     visible:
       id: "Wallet/Receive Button"
