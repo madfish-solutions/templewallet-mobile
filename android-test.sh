@@ -8,7 +8,9 @@
 #
 # Release signing reads MYAPP_UPLOAD_STORE_PASSWORD and MYAPP_UPLOAD_KEY_PASSWORD
 # from .env.perf. The script writes them only for the install, then removes them
-# again on success, failure, or interrupt.
+# again on success, failure, or interrupt. For that same install, the release
+# network security config trusts user certificates for every host, then the
+# file is restored.
 #
 # Usage:
 #   yarn android:flashlight
@@ -53,13 +55,18 @@ export APP_ID="${APP_ID:-com.templewallet}"
 source "$script_root/perf/env.sh"
 load_perf_env "$script_root"
 props="$root/android/gradle.properties"
+network_config="$root/android/app/src/main/res/xml/network_security_config.xml"
 config="$script_root/perfetto.cfg"
 
 perfetto_session=""
 perfetto_stopped=0
 passwords_cleared=0
+network_config_backup=""
+network_config_perm=""
+network_config_restored=0
 if [[ "$mode" == "install-cached" || "$mode" == "collect" || "${SKIP_INSTALL:-}" == "1" ]]; then
   passwords_cleared=1
+  network_config_restored=1
 fi
 device_trace=""
 local_trace=""
@@ -144,6 +151,56 @@ clear_passwords() {
     echo "Could not clear the keystore passwords in $props" >&2
   fi
   unset MYAPP_UPLOAD_STORE_PASSWORD MYAPP_UPLOAD_KEY_PASSWORD
+}
+
+enable_user_certificates() {
+  if [[ ! -f "$network_config" ]]; then
+    echo "Network security config not found: $network_config" >&2
+    return 1
+  fi
+  network_config_backup="$(mktemp)"
+  network_config_perm="$(stat -f '%OLp' "$network_config" 2>/dev/null || stat -c '%a' "$network_config")"
+  if ! cp "$network_config" "$network_config_backup"; then
+    rm -f "$network_config_backup"
+    network_config_backup=""
+    return 1
+  fi
+  if ! cat >"$network_config" <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
+EOF
+  then
+    cp "$network_config_backup" "$network_config"
+    rm -f "$network_config_backup"
+    network_config_backup=""
+    return 1
+  fi
+  chmod "$network_config_perm" "$network_config"
+}
+
+restore_network_config() {
+  if [[ "$network_config_restored" -eq 1 ]]; then
+    return 0
+  fi
+  network_config_restored=1
+  if [[ -z "$network_config_backup" || ! -f "$network_config_backup" ]]; then
+    return 0
+  fi
+  if cp "$network_config_backup" "$network_config"; then
+    [[ -n "$network_config_perm" ]] && chmod "$network_config_perm" "$network_config"
+    rm -f "$network_config_backup"
+    network_config_backup=""
+  else
+    network_config_restored=0
+    echo "Could not restore $network_config" >&2
+  fi
 }
 
 # Flashlight's atrace leaves /sys/kernel/tracing/tracing_on set. Perfetto then
@@ -280,6 +337,7 @@ collect_hermes_profile() {
 finish() {
   stop_perfetto
   clear_passwords
+  restore_network_config
 }
 
 trap 'finish; exit 130' INT TERM
@@ -350,13 +408,15 @@ if [[ "${SKIP_INSTALL:-}" != "1" ]]; then
   fi
 
   echo "Installing the release build of $APP_ID"
-  rewrite_passwords set
+  rewrite_passwords set || exit $?
+  enable_user_certificates || exit $?
   install_status=0
   (
     cd "$root/android"
     SENTRY_DISABLE_AUTO_UPLOAD=true ./gradlew :app:installRelease --no-daemon
   ) || install_status=$?
   clear_passwords
+  restore_network_config
   if [[ "$install_status" -ne 0 ]]; then
     exit "$install_status"
   fi
