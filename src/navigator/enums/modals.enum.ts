@@ -1,9 +1,9 @@
+import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
 import { Account } from 'src/interfaces/account.interfaces';
 import { Contact } from 'src/interfaces/contact.interface';
 import { ConfirmationModalParams } from 'src/modals/confirmation-modal/confirmation-modal.params';
 import { TezosTokenMetadata } from 'src/token/interfaces/token-metadata.interface';
-import { EarnOpportunity } from 'src/types/earn-opportunity.types';
 import { CollectibleReference } from 'src/utils/assets/types';
 
 export enum ModalsEnum {
@@ -24,7 +24,6 @@ export enum ModalsEnum {
   ManageFarmingPool = 'ManageFarmingPool',
   Newsletter = 'Newsletter',
   InAppBrowser = 'InAppBrowser',
-  ManageSavingsPool = 'ManageSavingsPool',
   ChooseWalletImportType = 'ChooseWalletImportType',
   ImportWalletFromSeedPhrase = 'ImportWalletFromSeedPhrase',
   SyncInstructions = 'SyncInstructions',
@@ -56,8 +55,7 @@ export type ModalsParamList = {
   [ModalsEnum.EditCustomRpc]: { url: string };
   [ModalsEnum.AddContact]: Contact | undefined;
   [ModalsEnum.EditContact]: { contact: Contact; index: number };
-  [ModalsEnum.ManageFarmingPool]: Pick<EarnOpportunity, 'id' | 'contractAddress'>;
-  [ModalsEnum.ManageSavingsPool]: Pick<EarnOpportunity, 'id' | 'contractAddress'>;
+  [ModalsEnum.ManageFarmingPool]: Pick<LiquidityBakingFarm, 'id' | 'contractAddress'>;
   [ModalsEnum.Newsletter]: undefined;
   [ModalsEnum.InAppBrowser]: { uri: string };
   [ModalsEnum.ChooseWalletImportType]: undefined;
@@ -96,7 +94,6 @@ export type ModalParams =
   | ModalParamsPart<ModalsEnum.AddContact>
   | ModalParamsPart<ModalsEnum.EditContact>
   | ModalParamsPart<ModalsEnum.ManageFarmingPool>
-  | ModalParamsPart<ModalsEnum.ManageSavingsPool>
   | ModalParamsPart<ModalsEnum.Newsletter>
   | ModalParamsPart<ModalsEnum.InAppBrowser>
   | ModalParamsPart<ModalsEnum.ChooseWalletImportType>

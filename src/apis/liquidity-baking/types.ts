@@ -1,12 +1,12 @@
-import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
-import { BlockInfo } from 'src/interfaces/block-info.interface';
-import { FarmBase } from 'src/interfaces/earn-opportunity/farm-base.interface';
+import { EarnOpportunityToken } from 'src/interfaces/earn-opportunity/earn-opportunity-token.interface';
 
-export interface LiquidityBakingFarm extends FarmBase {
-  type: EarnOpportunityTypeEnum.LIQUIDITY_BAKING;
-}
-
-export interface LiquidityBakingFarmResponse {
-  item: LiquidityBakingFarm;
-  blockInfo: BlockInfo;
+export interface LiquidityBakingFarm {
+  type: 'LIQUIDITY_BAKING';
+  id: string;
+  contractAddress: string;
+  apr: string | null;
+  depositExchangeRate: string | null;
+  stakedToken: EarnOpportunityToken;
+  tokens: EarnOpportunityToken[];
+  rewardToken: EarnOpportunityToken;
 }

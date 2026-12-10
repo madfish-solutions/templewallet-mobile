@@ -4,25 +4,23 @@ import { noop } from 'lodash-es';
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { AssetAmountInput } from 'src/components/asset-amount-input/asset-amount-input';
 import { Divider } from 'src/components/divider/divider';
 import { DropdownListItemComponent, DropdownValueComponent } from 'src/components/dropdown/dropdown';
 import { DropdownItemContainer } from 'src/components/dropdown/dropdown-item-container/dropdown-item-container';
-import { IconNameEnum } from 'src/components/icon/icon-name.enum';
+import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
 import { TextSegmentControl } from 'src/components/segmented-control/text-segment-control/text-segment-control';
-import { TokenDropdownItem } from 'src/components/token-dropdown/token-dropdown-item/token-dropdown-item';
-import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
+import { TokenDropdownItemV2 } from 'src/components/token-dropdown/token-dropdown-item/token-dropdown-item';
+import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
 import { VisibilityEnum } from 'src/enums/visibility.enum';
 import { FormDropdown } from 'src/form/form-dropdown';
 import { useEarnOpportunityTokens } from 'src/hooks/use-earn-opportunity-tokens';
-import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
-import { useFarmsStakesLoadingSelector } from 'src/store/farms/selectors';
+import { useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
 import { useFiatToUsdRateSelector } from 'src/store/settings/settings-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { TokenInterface } from 'src/token/interfaces/token.interface';
 import { getTokenSlug } from 'src/token/utils/token.utils';
-import { EarnOpportunity } from 'src/types/earn-opportunity.types';
-import { isFarm } from 'src/utils/earn.utils';
 import { isDefined } from 'src/utils/is-defined';
 import { percentageToFraction } from 'src/utils/percentage.utils';
 import { mutezToTz, tzToMutez } from 'src/utils/tezos.util';
@@ -31,7 +29,6 @@ import { isAssetSearched } from 'src/utils/token-metadata.utils';
 import { MINIMAL_DIVISIBLE_ATOMIC_AMOUNT, PERCENTAGE_OPTIONS } from '../constants';
 import { DetailsSection } from '../details-section';
 import { ManageEarnOpportunityModalSelectors } from '../selectors';
-import { VestingPeriodDisclaimers } from '../vesting-period-disclaimers';
 
 import { PERCENTAGE_OPTIONS_TEXTS } from './percentage-options';
 import { useAssetAmountInputStylesConfig, useWithdrawFormStyles } from './styles';
@@ -39,8 +36,8 @@ import { useTokensOptions } from './use-tokens-options';
 import { WithdrawFormValues, WithdrawTokenOption } from './use-withdraw-formik';
 
 interface WithdrawFormProps {
-  earnOpportunityItem: EarnOpportunity;
-  stake?: UserStakeValueInterface;
+  earnOpportunityItem: LiquidityBakingFarm;
+  stake?: string;
   formik: FormikProps<WithdrawFormValues>;
 }
 
@@ -50,15 +47,12 @@ const tokenOptionEqualityFn = (a: WithdrawTokenOption, b?: WithdrawTokenOption) 
 const getTokenDropdownItemToken = (value?: WithdrawTokenOption) =>
   value && {
     ...value.token,
+    chainKind: TempleChainKind.Tezos,
     balance: value.amount?.toFixed() ?? ''
   };
 
-const renderTokenOptionListItem: DropdownListItemComponent<WithdrawTokenOption> = ({ item, isSelected }) => (
-  <TokenDropdownItem
-    isShowBalanceLoading={!isDefined(item.amount)}
-    token={getTokenDropdownItemToken(item)}
-    {...(isSelected && { actionIconName: IconNameEnum.Check })}
-  />
+const renderTokenOptionListItem: DropdownListItemComponent<WithdrawTokenOption> = ({ item }) => (
+  <TokenDropdownItemV2 isShowBalanceLoading={!isDefined(item.amount)} token={getTokenDropdownItemToken(item)} />
 );
 
 const tokenOptionTestIDPropertiesFn = (option: WithdrawTokenOption) => ({
@@ -69,14 +63,11 @@ const PERCENTAGE_OPTIONS_INDICES = PERCENTAGE_OPTIONS.map((_, index) => index);
 
 export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formik, stake }) => {
   const fiatToUsdExchangeRate = useFiatToUsdRateSelector();
-  const { depositExchangeRate, tokens, type: itemType } = earnOpportunityItem;
+  const { depositExchangeRate, tokens } = earnOpportunityItem;
   const { stakedToken } = useEarnOpportunityTokens(earnOpportunityItem);
   const { setFieldTouched, setFieldValue, values } = formik;
   const { amountOptionIndex, tokenOption } = values;
-  const depositAmountAtomic = useMemo(
-    () => new BigNumber(stake?.depositAmountAtomic ?? 0),
-    [stake?.depositAmountAtomic]
-  );
+  const depositAmountAtomic = useMemo(() => new BigNumber(stake ?? 0), [stake]);
   const lpAmountAtomic = useMemo(
     () =>
       depositAmountAtomic
@@ -88,20 +79,21 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
   const assetAmountInputStylesConfig = useAssetAmountInputStylesConfig();
   const prevTokensOptionsRef = useRef<WithdrawTokenOption[]>(undefined);
   const [tokenSearchValue, setTokenSearchValue] = useState('');
-  const filteredTokensOptions = useMemo(
-    () => tokensOptions.filter(({ token }) => isAssetSearched(token, tokenSearchValue.toLowerCase())),
-    [tokensOptions, tokenSearchValue]
-  );
+  const filteredTokensOptions = useMemo(() => {
+    const search = tokenSearchValue.trim().toLowerCase();
+
+    return tokensOptions.filter(({ token }) => isAssetSearched(token, search));
+  }, [tokensOptions, tokenSearchValue]);
   const styles = useWithdrawFormStyles();
-  const stakesLoading = useFarmsStakesLoadingSelector();
+  const stakesLoading = useLiquidityBakingStakeSelector()?.isLoading ?? false;
 
   const renderTokenOptionValue = useCallback<DropdownValueComponent<WithdrawTokenOption>>(
     ({ value }) => (
       <DropdownItemContainer style={styles.tokenSelector}>
-        <TokenDropdownItem
+        <TokenDropdownItemV2
           isShowBalanceLoading={isDefined(value) && !isDefined(value.amount)}
           token={getTokenDropdownItemToken(value)}
-          actionIconName={IconNameEnum.TriangleDown}
+          actionIconName={IconNameV2Enum.DropdownDown}
         />
       </DropdownItemContainer>
     ),
@@ -128,11 +120,8 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
   }, [setFieldValue, tokensOptions, tokenOption]);
 
   const disabledPercentageOptionsIndices = useMemo(
-    () =>
-      itemType === EarnOpportunityTypeEnum.STABLESWAP || depositAmountAtomic.lt(MINIMAL_DIVISIBLE_ATOMIC_AMOUNT)
-        ? [0, 1, 2]
-        : [],
-    [itemType, depositAmountAtomic]
+    () => (depositAmountAtomic.lt(MINIMAL_DIVISIBLE_ATOMIC_AMOUNT) ? [0, 1, 2] : []),
+    [depositAmountAtomic]
   );
 
   useEffect(() => {
@@ -186,7 +175,6 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
           balanceLabel="Current deposit:"
           toUsdToggle={false}
           editable={false}
-          isShowNameForValue={!isFarm(earnOpportunityItem)}
           isSingleAsset={true}
           stylesConfig={assetAmountInputStylesConfig}
           testID={ManageEarnOpportunityModalSelectors.sharesAmountInput}
@@ -201,40 +189,37 @@ export const WithdrawForm: FC<WithdrawFormProps> = ({ earnOpportunityItem, formi
           testID={ManageEarnOpportunityModalSelectors.amountPercentageSwitcher}
         />
         <Divider size={formatSize(20)} />
-        {isFarm(earnOpportunityItem) && (
-          <>
-            <Text style={styles.tokenSelectorTitle}>Receive in</Text>
-            <Divider size={formatSize(12)} />
-            <View style={styles.tokenSelectorWrapper}>
-              <FormDropdown
-                name="tokenOption"
-                description="Choose token"
-                listItemHeight={formatSize(56)}
-                equalityFn={tokenOptionEqualityFn}
-                renderValue={renderTokenOptionValue}
-                renderListItem={renderTokenOptionListItem}
-                isSearchable={true}
-                setSearchValue={setTokenSearchValue}
-                list={filteredTokensOptions}
-                itemTestIDPropertiesFn={tokenOptionTestIDPropertiesFn}
-                onValueChange={handleTokenOptionChange}
-                testID={ManageEarnOpportunityModalSelectors.tokenSelector}
-              />
-            </View>
-          </>
-        )}
+        <Text style={styles.tokenSelectorTitle}>Receive in</Text>
+        <Divider size={formatSize(12)} />
+        <View style={styles.tokenSelectorWrapper}>
+          <FormDropdown
+            name="tokenOption"
+            description="Assets"
+            listItemHeight={formatSize(44)}
+            listItemSeparatorSize={formatSize(8)}
+            listItemDividerSize={0}
+            isCompactListItem
+            equalityFn={tokenOptionEqualityFn}
+            renderValue={renderTokenOptionValue}
+            renderListItem={renderTokenOptionListItem}
+            isSearchable
+            scrollToSelectedOnOpen={false}
+            setSearchValue={setTokenSearchValue}
+            list={filteredTokensOptions}
+            keyExtractor={({ token }) => getTokenSlug(token)}
+            itemTestIDPropertiesFn={tokenOptionTestIDPropertiesFn}
+            onValueChange={handleTokenOptionChange}
+            testID={ManageEarnOpportunityModalSelectors.tokenSelector}
+          />
+        </View>
       </View>
       <Divider size={formatSize(12)} />
       <DetailsSection
         earnOpportunityItem={earnOpportunityItem}
         stake={stake}
-        shouldShowClaimRewardsButton={false}
         loading={stakesLoading && !isDefined(stake)}
       />
       <Divider size={formatSize(16)} />
-      {(stake?.rewardsDueDate ?? Infinity) >= Date.now() && (
-        <VestingPeriodDisclaimers earnOpportunityItem={earnOpportunityItem} />
-      )}
     </FormikProvider>
   );
 };

@@ -20,7 +20,6 @@ import { notificationsReducers } from './notifications/notifications-reducers';
 import { partnersPromotionReducers } from './partners-promotion/partners-promotion-reducers';
 import { rewardsReducer } from './rewards/rewards-reducers';
 import { saplingReducers } from './sapling/sapling-reducers';
-import { savingsReducer } from './savings/reducers';
 import { securityReducers } from './security/security-reducers';
 import { settingsReducers } from './settings/settings-reducers';
 import { swapPersistedReducer } from './swap/swap-reducers';
@@ -46,7 +45,6 @@ export const rootStateReducersMap = {
   rewards: rewardsReducer,
   abTesting: abTestingReducer,
   farms: farmsReducer,
-  savings: savingsReducer,
   newsletter: newsletterReducers,
   collections: collectionsReducer,
   collectibles: collectiblesPersistedReducer,

@@ -1,8 +1,8 @@
-import { RouteProp, useRoute } from '@react-navigation/native';
+import { RouteProp, useIsFocused, useRoute } from '@react-navigation/native';
 import { BigNumber } from 'bignumber.js';
 import { noop } from 'lodash-es';
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 
 import { ButtonLargePrimary } from 'src/components/button/button-large/button-large-primary/button-large-primary';
@@ -11,28 +11,19 @@ import { DeadEndBoundaryError } from 'src/components/error-boundary';
 import { ModalStatusBar } from 'src/components/modal-status-bar/modal-status-bar';
 import { ScreenContainer } from 'src/components/screen-container/screen-container';
 import { TextSegmentControl } from 'src/components/segmented-control/text-segment-control/text-segment-control';
-import { earnOpportunitiesTypesToDisplay } from 'src/config/earn-opportunities';
-import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
+import { APR_REFRESH_INTERVAL } from 'src/config/fixed-times';
 import { useBlockLevel } from 'src/hooks/use-block-level.hook';
 import { useOnRampContinueOverlay } from 'src/hooks/use-on-ramp-continue-overlay.hook';
 import { ModalButtonsFloatingContainer } from 'src/layouts/modal-buttons-floating-container';
 import { ModalsEnum, ModalsParamList } from 'src/navigator/enums/modals.enum';
 import { OnRampOverlay } from 'src/screens/wallet/on-ramp-overlay/on-ramp-overlay';
-import { loadAllFarmsAction, loadSingleFarmStakeActions } from 'src/store/farms/actions';
-import { useFarm, useFarmsLoadingSelector, useFarmStakeSelector } from 'src/store/farms/selectors';
-import { loadAllSavingsAction, loadSingleSavingStakeActions } from 'src/store/savings/actions';
-import {
-  useSavingsItem,
-  useSavingsItemsLoadingSelector,
-  useSavingsItemStakeSelector
-} from 'src/store/savings/selectors';
-import { loadSwapTokensAction } from 'src/store/swap/swap-actions';
-import { useSwapTokensMetadataSelector } from 'src/store/swap/swap-selectors';
+import { loadLiquidityBakingActions, loadLiquidityBakingStakeActions } from 'src/store/farms/actions';
+import { useLiquidityBakingSelector, useLiquidityBakingStakeSelector } from 'src/store/farms/selectors';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
-import { isFarm } from 'src/utils/earn.utils';
 import { hasError } from 'src/utils/has-error';
+import { useInterval } from 'src/utils/hooks/use-interval';
 import { isDefined } from 'src/utils/is-defined';
 import { ZERO } from 'src/utils/number.util';
 import { percentageToFraction } from 'src/utils/percentage.utils';
@@ -50,89 +41,80 @@ const stakeFormFields: Array<keyof StakeFormValues> = ['assetAmount', 'acceptRis
 const tabs = ['Deposit', 'Withdraw'];
 const tabAnalyticsPropertiesFn = (tabName: string) => ({ tabName });
 
-const stakeButtonTestIds: Partial<Record<EarnOpportunityTypeEnum, string>> = {
-  [EarnOpportunityTypeEnum.YOUVES_SAVING]: ManageEarnOpportunityModalSelectors.youvesSavingsDepositButton
-};
-
-const withdrawButtonTestIds: Partial<Record<EarnOpportunityTypeEnum, string>> = {
-  [EarnOpportunityTypeEnum.YOUVES_SAVING]: ManageEarnOpportunityModalSelectors.youvesSavingsWithdrawButton
-};
-
 export const ManageEarnOpportunityModal: FC = () => {
-  const route = useRoute<RouteProp<ModalsParamList, ModalsEnum.ManageFarmingPool | ModalsEnum.ManageSavingsPool>>();
+  const route = useRoute<RouteProp<ModalsParamList, ModalsEnum.ManageFarmingPool>>();
   const { id, contractAddress } = route.params;
-  const isFarmingPool = route.name === ModalsEnum.ManageFarmingPool;
-  const farm = useFarm(id, contractAddress);
-  const savingsItem = useSavingsItem(id, contractAddress);
-  const earnOpportunityItem = isFarmingPool ? farm?.item : savingsItem;
-  const farmIsLoading = useFarmsLoadingSelector();
-  const savingsItemIsLoading = useSavingsItemsLoadingSelector();
-  const earnOpportunityLoading = isFarmingPool ? farmIsLoading : savingsItemIsLoading;
-  const { isLoading: isSwapMetadataLoading, data: swapMetadataData } = useSwapTokensMetadataSelector();
-  const swapTokensMetadataLoading = isSwapMetadataLoading && swapMetadataData.length === 0;
+  const { data: farm, isLoading } = useLiquidityBakingSelector();
+  const earnOpportunityItem = farm?.id === id && farm.contractAddress === contractAddress ? farm : undefined;
+  const stake = useLiquidityBakingStakeSelector()?.data ?? undefined;
   const tezosAddress = useAccountAddressForTezos();
 
   if (!tezosAddress) {
     throw new DeadEndBoundaryError();
   }
 
-  const pageIsLoading = (earnOpportunityLoading && !isDefined(earnOpportunityItem)) || swapTokensMetadataLoading;
-  const farmStake = useFarmStakeSelector(contractAddress);
-  const savingsStake = useSavingsItemStakeSelector(contractAddress);
-  const stake = isFarmingPool ? farmStake : savingsStake;
-  const earnOpportunityType = earnOpportunityItem?.type ?? EarnOpportunityTypeEnum.DEX_TWO;
-  const earnOpportunityIsSupported = earnOpportunitiesTypesToDisplay.includes(earnOpportunityType);
+  const pageIsLoading = isLoading && !isDefined(earnOpportunityItem);
 
   const { isOpened: onRampOverlayIsOpened, onClose: onOnRampOverlayClose } = useOnRampContinueOverlay();
   const styles = useEarnOpportunityModalStyles();
   const blockLevel = useBlockLevel();
-  const prevBlockLevelRef = useRef(blockLevel);
-  const startedLoadingTokensRef = useRef(false);
+  const isFocused = useIsFocused();
   const dispatch = useDispatch();
   const [tabIndex, setTabIndex] = useState(0);
+  const showDeposit = tabIndex === 0;
   const scrollViewRef = useRef<ScrollView>(null);
   const acceptRisksRef = useRef<View>(null);
 
-  const stakeFormik = useStakeFormik(earnOpportunityItem, stake);
+  const stakeFormik = useStakeFormik(earnOpportunityItem);
   const {
     errors: stakeFormErrors,
     submitForm: submitStakeForm,
     isSubmitting: stakeFormSubmitting,
     getFieldMeta: getStakeFieldMeta,
-    values: stakeFormValues
+    values: stakeFormValues,
+    resetForm: resetStakeForm
   } = stakeFormik;
   const stakeFormErrorsPresent = Object.keys(stakeFormErrors).length > 0;
   const stakeFormErrorsVisible = stakeFormFields.some(fieldName => hasError(getStakeFieldMeta(fieldName)));
-  const { formik: withdrawFormik, isSubmitting: withdrawFormSubmitting } = useWithdrawFormik(
-    earnOpportunityItem,
-    stake
-  );
-  const { errors: withdrawFormErrors, submitForm: submitWithdrawForm, values: withdrawFormValues } = withdrawFormik;
+  const withdrawFormik = useWithdrawFormik(earnOpportunityItem, stake);
+  const {
+    errors: withdrawFormErrors,
+    submitForm: submitWithdrawForm,
+    values: withdrawFormValues,
+    isSubmitting: withdrawFormSubmitting,
+    resetForm: resetWithdrawForm
+  } = withdrawFormik;
   const withdrawFormErrorsPresent = Object.keys(withdrawFormErrors).length > 0;
 
-  useEffect(() => {
-    if (!isDefined(earnOpportunityItem) || prevBlockLevelRef.current !== blockLevel) {
-      prevBlockLevelRef.current = blockLevel;
-      dispatch(isFarmingPool ? loadAllFarmsAction() : loadAllSavingsAction());
-    }
-  }, [blockLevel, earnOpportunityItem, dispatch, isFarmingPool]);
+  const handleTabChange = useCallback(
+    (index: number) => {
+      if (index === tabIndex) {
+        return;
+      }
+
+      resetStakeForm();
+      resetWithdrawForm();
+      setTabIndex(index);
+    },
+    [tabIndex, resetStakeForm, resetWithdrawForm]
+  );
+
+  useInterval(
+    () => {
+      if (isFocused) {
+        dispatch(loadLiquidityBakingActions.submit());
+      }
+    },
+    APR_REFRESH_INTERVAL,
+    [dispatch, isFocused],
+    !farm
+  );
 
   useEffect(() => {
-    if (!isDefined(earnOpportunityItem)) {
-      return;
+    if (isFocused) {
+      dispatch(loadLiquidityBakingStakeActions.submit(tezosAddress));
     }
-
-    dispatch(
-      isFarm(earnOpportunityItem)
-        ? loadSingleFarmStakeActions.submit({ farm: earnOpportunityItem, accountPkh: tezosAddress })
-        : loadSingleSavingStakeActions.submit({ item: earnOpportunityItem, accountPkh: tezosAddress })
-    );
-
-    if (!isFarm(earnOpportunityItem) && !startedLoadingTokensRef.current) {
-      dispatch(loadSwapTokensAction.submit());
-      startedLoadingTokensRef.current = true;
-    }
-  }, [earnOpportunityItem, dispatch, tezosAddress]);
+  }, [blockLevel, dispatch, isFocused, tezosAddress]);
 
   const handleDepositClick = useCallback(() => {
     const nativeScrollRef = scrollViewRef.current?.getNativeScrollRef?.();
@@ -154,7 +136,7 @@ export const ManageEarnOpportunityModal: FC = () => {
 
   usePageAnalytic(route.name, undefined, route.params);
 
-  const disabledTabSwitcherIndices = useMemo(() => (isDefined(stake?.lastStakeId) ? [] : [1]), [stake]);
+  const disabledTabSwitcherIndices = useMemo(() => (isDefined(stake) ? [] : [1]), [stake]);
 
   const stakeButtonTestIdProperties = useMemo(() => {
     if (stakeFormErrorsPresent) {
@@ -173,7 +155,7 @@ export const ManageEarnOpportunityModal: FC = () => {
 
     const { tokenOption, amountOptionIndex } = withdrawFormValues;
     const percentage = PERCENTAGE_OPTIONS[amountOptionIndex];
-    const atomicAmount = new BigNumber(stake?.depositAmountAtomic ?? 0)
+    const atomicAmount = new BigNumber(stake ?? 0)
       .times(percentageToFraction(percentage))
       .integerValue(BigNumber.ROUND_DOWN);
 
@@ -181,7 +163,7 @@ export const ManageEarnOpportunityModal: FC = () => {
       name: tokenOption.token.symbol,
       value: mutezToTz(atomicAmount, tokenOption.token.decimals ?? 0).toNumber()
     };
-  }, [withdrawFormValues, stake?.depositAmountAtomic, withdrawFormErrorsPresent]);
+  }, [withdrawFormValues, stake, withdrawFormErrorsPresent]);
 
   return (
     <>
@@ -191,7 +173,7 @@ export const ManageEarnOpportunityModal: FC = () => {
           disabledIndexes={disabledTabSwitcherIndices}
           selectedIndex={tabIndex}
           values={tabs}
-          onChange={setTabIndex}
+          onChange={handleTabChange}
           optionAnalyticsPropertiesFn={tabAnalyticsPropertiesFn}
           testID={ManageEarnOpportunityModalSelectors.tabSwitch}
         />
@@ -201,9 +183,9 @@ export const ManageEarnOpportunityModal: FC = () => {
           </View>
         )}
         {!pageIsLoading && <Divider size={formatSize(16)} />}
-        {!pageIsLoading && isDefined(earnOpportunityItem) && earnOpportunityIsSupported && (
+        {!pageIsLoading && isDefined(earnOpportunityItem) && (
           <View style={styles.content}>
-            {tabIndex === 0 ? (
+            {showDeposit ? (
               <StakeForm
                 acceptRisksRef={acceptRisksRef}
                 earnOpportunityItem={earnOpportunityItem}
@@ -215,31 +197,28 @@ export const ManageEarnOpportunityModal: FC = () => {
             )}
           </View>
         )}
-        {!pageIsLoading && isDefined(earnOpportunityItem) && !earnOpportunityIsSupported && (
-          <View style={styles.content}>
-            <Text style={styles.notSupportedText}>
-              This {isFarmingPool ? 'farming pool' : 'savings pool'} is not supported yet
-            </Text>
-          </View>
-        )}
       </ScreenContainer>
       <ModalButtonsFloatingContainer variant="bordered">
-        {tabIndex === 0 ? (
+        {showDeposit ? (
           <ButtonLargePrimary
             title="Deposit"
-            disabled={pageIsLoading || !earnOpportunityIsSupported || stakeFormErrorsVisible || stakeFormSubmitting}
+            disabled={pageIsLoading || !earnOpportunityItem || stakeFormErrorsVisible || stakeFormSubmitting}
             onPress={handleDepositClick}
-            testID={stakeButtonTestIds[earnOpportunityType] ?? ManageEarnOpportunityModalSelectors.depositButton}
+            testID={ManageEarnOpportunityModalSelectors.depositButton}
             testIDProperties={stakeButtonTestIdProperties}
           />
         ) : (
           <ButtonLargePrimary
             title="Withdraw & Claim rewards"
             disabled={
-              pageIsLoading || !earnOpportunityIsSupported || withdrawFormErrorsPresent || withdrawFormSubmitting
+              pageIsLoading ||
+              !earnOpportunityItem ||
+              !isDefined(stake) ||
+              withdrawFormErrorsPresent ||
+              withdrawFormSubmitting
             }
             onPress={submitWithdrawForm}
-            testID={withdrawButtonTestIds[earnOpportunityType] ?? ManageEarnOpportunityModalSelectors.withdrawButton}
+            testID={ManageEarnOpportunityModalSelectors.withdrawButton}
             testIDProperties={withdrawButtonTestIdProperties}
           />
         )}

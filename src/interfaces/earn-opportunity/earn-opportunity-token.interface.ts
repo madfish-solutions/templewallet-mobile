@@ -12,6 +12,5 @@ export interface EarnOpportunityToken {
   contractAddress: string;
   fa2TokenId?: number;
   type: EarnOpportunityTokenStandardEnum;
-  isWhitelisted: boolean | null;
   metadata: EarnOpportunityTokenMetadata;
 }
