@@ -15,7 +15,9 @@ complete set.
 
 Only GET and POST to the wallet APIs are stored. Every other connection,
 including chromewebstore.google.com, is tunneled without decryption.
-Websocket handshakes are left alone.
+Websocket handshakes are left alone. dexes-api-mainnet.stage.madfish.xyz has
+no DNS record, so its block socket is answered on this machine instead of
+CONNECT returning 502.
 
 Running counters are written to stats.json in the cache directory: hits,
 recorded, throttled, and httpErrors.
@@ -25,7 +27,9 @@ import base64
 import hashlib
 import json
 import os
+import socket
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -57,11 +61,16 @@ from urllib.parse import urlparse
 CACHEABLE_HOST = ("madfish", "templewallet", "tzkt", "objkt")
 # The system proxy also carries this Mac's browser. These sites are not APIs.
 WEBSITE_HOSTS = {"tzkt.io", "www.tzkt.io", "objkt.com", "www.objkt.com", "templewallet.com", "www.templewallet.com"}
+# This name is NXDOMAIN. The app reconnects every few seconds, and an eager
+# CONNECT looks it up and answers 502. It is decrypted and sent to the local socket.
+DEAD_BLOCK_HOST = "dexes-api-mainnet.stage.madfish.xyz"
 # Decrypt only the API hosts. Everything else, including chromewebstore.google.com,
-# keeps its real certificate. mitmproxy matches this expression against the hostname.
+# keeps its real certificate. mitmproxy matches "host:port", so the port is optional.
 ALLOW_HOSTS = [
-    r"^(?!((www\.)?(tzkt\.io|objkt\.com|templewallet\.com))$).*(tzkt\.io|objkt\.(com|media)|templewallet\.com|madfish\.solutions)$"
+    r"^dexes-api-mainnet\.stage\.madfish\.xyz(?::\d+)?$",
+    r"^(?!((www\.)?(tzkt\.io|objkt\.com|templewallet\.com))(?::\d+)?$).*(tzkt\.io|objkt\.(com|media)|templewallet\.com|madfish\.solutions)(?::\d+)?$",
 ]
+_WS_GUID = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 # content-encoding and content-length describe the compressed body, which is not
 # what we store. nel and report-to point at a.nel.cloudflare.com; they are not
 # part of the API answer. alt-svc would send the next call around the proxy.
@@ -69,6 +78,95 @@ DROP_HEADERS = ("content-encoding", "content-length", "nel", "report-to", "alt-s
 FILL_HEADERS = ("accept", "content-type", "origin", "referer", "user-agent")
 FILL_DRAIN_MS = 3 * 60 * 1000
 PENDING_NAME = "pending.json"
+
+
+def _read_exact(conn, size):
+    buf = b""
+    while len(buf) < size:
+        chunk = conn.recv(size - len(buf))
+        if not chunk:
+            return None
+        buf += chunk
+    return buf
+
+
+def _serve_block_socket(conn):
+    """Accept one websocket and keep it open. The app treats a close as a reason to dial again."""
+    try:
+        data = b""
+        while b"\r\n\r\n" not in data:
+            chunk = conn.recv(4096)
+            if not chunk or len(data) > 65536:
+                return
+            data += chunk
+        key = b""
+        for line in data.split(b"\r\n"):
+            if line.lower().startswith(b"sec-websocket-key:"):
+                key = line.split(b":", 1)[1].strip()
+        accept = base64.b64encode(hashlib.sha1(key + _WS_GUID).digest())
+        conn.sendall(
+            b"HTTP/1.1 101 Switching Protocols\r\n"
+            b"Upgrade: websocket\r\n"
+            b"Connection: Upgrade\r\n"
+            b"Sec-WebSocket-Accept: " + accept + b"\r\n\r\n"
+        )
+        while True:
+            header = _read_exact(conn, 2)
+            if header is None:
+                return
+            opcode = header[0] & 0x0F
+            length = header[1] & 0x7F
+            if length == 126:
+                extended = _read_exact(conn, 2)
+                if extended is None:
+                    return
+                length = int.from_bytes(extended, "big")
+            elif length == 127:
+                extended = _read_exact(conn, 8)
+                if extended is None:
+                    return
+                length = int.from_bytes(extended, "big")
+            mask = b""
+            if header[1] & 0x80:
+                mask = _read_exact(conn, 4)
+                if mask is None:
+                    return
+            payload = _read_exact(conn, length) if length else b""
+            if payload is None:
+                return
+            if mask:
+                payload = bytes(byte ^ mask[index % 4] for index, byte in enumerate(payload))
+            if opcode == 0x8:
+                conn.sendall(b"\x88\x00")
+                return
+            if opcode == 0x9 and length <= 125:
+                conn.sendall(bytes([0x8A, len(payload)]) + payload)
+    except OSError:
+        return
+    finally:
+        conn.close()
+
+
+class _BlockSocket(threading.Thread):
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.port = None
+        self._ready = threading.Event()
+
+    def run(self):
+        server = socket.socket()
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server.bind(("127.0.0.1", 0))
+        self.port = server.getsockname()[1]
+        self._ready.set()
+        server.listen()
+        while True:
+            conn, _ = server.accept()
+            threading.Thread(target=_serve_block_socket, args=(conn,), daemon=True).start()
+
+    def wait_port(self):
+        self._ready.wait(2)
+        return self.port
 
 
 def _pending_path(directory: Path) -> Path:
@@ -241,9 +339,15 @@ class ApiCache:
         self.throttled = 0
         self.http_errors = 0
         self.unrecorded = {}
+        self.block_socket = None
 
     def load(self, loader):
         loader.add_option("api_cache_dir", str, os.environ.get("TW_API_CACHE", "api-cache"), "Where recorded answers are stored.")
+        # Eager CONNECT resolves the name before an addon can replace it. Lazy waits
+        # until the client handshake, where the missing host is pointed at this socket.
+        self.block_socket = _BlockSocket()
+        self.block_socket.start()
+        self.block_socket.wait_port()
 
     def running(self):
         self.directory = Path(ctx.options.api_cache_dir)
@@ -251,11 +355,22 @@ class ApiCache:
         self.fill = os.environ.get("TW_API_CACHE_FILL") == "1"
         if list(ctx.options.allow_hosts) != ALLOW_HOSTS:
             ctx.options.allow_hosts = ALLOW_HOSTS
+        if ctx.options.connection_strategy != "lazy":
+            ctx.options.connection_strategy = "lazy"
         ctx.log.info(f"API cache directory: {self.directory.resolve()}")
         ctx.log.info("Decrypting only wallet API hosts. Other sites keep their own certificates.")
+        ctx.log.info(f"Block websocket {DEAD_BLOCK_HOST} is answered locally; that name does not resolve.")
         if self.fill:
             ctx.log.info("Warm-up fill is on. Throttled answers are fetched again by: python3 api-cache.py --fill")
         self._write_stats()
+
+    def tls_established_client(self, data):
+        # The leaf certificate is already built from the name the app dialed.
+        # Rewriting earlier would also put 127.0.0.1 on that certificate.
+        if data.context.client.sni != DEAD_BLOCK_HOST or self.block_socket is None or not self.block_socket.port:
+            return
+        data.context.server.address = ("127.0.0.1", self.block_socket.port)
+        data.context.server.tls = False
 
     def request(self, flow: http.HTTPFlow):
         cache_file = self._cache_file(flow)
@@ -358,7 +473,7 @@ class ApiCache:
     def _cache_file(self, flow: http.HTTPFlow):
         request = flow.request
         host = request.host.lower().split(":")[0]
-        if host in WEBSITE_HOSTS or not any(part in host for part in CACHEABLE_HOST):
+        if host in WEBSITE_HOSTS or host == DEAD_BLOCK_HOST or not any(part in host for part in CACHEABLE_HOST):
             return None
         if request.method not in ("GET", "POST"):
             return None

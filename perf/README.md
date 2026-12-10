@@ -43,6 +43,8 @@ Turn the Mac proxy off when you are finished. While it is on, traffic from this 
 
 ## Run
 
+Before running tests on Android simulator, set up screen lock at least with PIN.
+
 ```bash
 # Point mitmproxy at the cache, with the warm-up fill on, and leave it running.
 # TW_API_CACHE is read from .env.perf.

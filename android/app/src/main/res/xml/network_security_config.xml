@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- This name has no DNS record. The perf proxy answers it with the mitmproxy CA. -->
+    <domain-config>
+        <domain includeSubdomains="false">dexes-api-mainnet.stage.madfish.xyz</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>
