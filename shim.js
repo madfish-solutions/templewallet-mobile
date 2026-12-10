@@ -4,6 +4,14 @@ import { isDefined } from './src/utils/is-defined';
 
 polyfillAbortSignal();
 
+// Taquito's tzip16 bundle extends Event on import and Beacon's relay client throws DOMException; RN keeps both private.
+if (typeof global.Event === 'undefined') {
+  global.Event = require('react-native/src/private/webapis/dom/events/Event').default;
+}
+if (typeof global.DOMException === 'undefined') {
+  global.DOMException = require('react-native/src/private/webapis/errors/DOMException').default;
+}
+
 require('text-encoding');
 
 XMLHttpRequest.prototype.overrideMimeType = () => null;

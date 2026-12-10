@@ -1,12 +1,12 @@
 import {
   BeaconMessageType,
   BeaconErrorType,
-  BeaconRequestOutputMessage,
   P2PPairingRequest,
   BeaconResponseInputMessage,
+  ExtendedPeerInfo,
   PeerInfo,
   WalletClient,
-  ExtendedP2PPairingResponse
+  WalletRequestOutputMessage
 } from '@ecadlabs/beacon-sdk';
 
 import { isDefined } from '../utils/is-defined';
@@ -18,7 +18,7 @@ const WALLET_CLIENT_ERROR = 'Wallet client not defined!';
 export class BeaconHandler {
   private static _walletClient: WalletClient | undefined;
 
-  static async init(onBeaconRequest: SyncFn<BeaconRequestOutputMessage>) {
+  static async init(onBeaconRequest: SyncFn<WalletRequestOutputMessage>) {
     if (!isDefined(BeaconHandler._walletClient)) {
       BeaconHandler._walletClient = new WalletClient({
         name: 'Temple Wallet',
@@ -67,7 +67,7 @@ export class BeaconHandler {
 
   public static getPeers = () => {
     if (BeaconHandler._walletClient) {
-      return BeaconHandler._walletClient.getPeers() as Promise<P2PPairingRequest[]>;
+      return BeaconHandler._walletClient.getPeers();
     }
 
     return Promise.reject(WALLET_CLIENT_ERROR);
@@ -87,7 +87,7 @@ export class BeaconHandler {
     }
   };
 
-  public static removePeer = (peer: ExtendedP2PPairingResponse) => {
+  public static removePeer = (peer: ExtendedPeerInfo) => {
     if (isDefined(BeaconHandler._walletClient)) {
       return BeaconHandler._walletClient.removePeer(peer, true);
     }
@@ -104,7 +104,7 @@ export class BeaconHandler {
   };
 }
 
-async function isNetworkSupported(_message: BeaconRequestOutputMessage) {
+async function isNetworkSupported(_message: WalletRequestOutputMessage) {
   return true;
 }
 
