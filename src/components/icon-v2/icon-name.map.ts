@@ -47,11 +47,13 @@ import TrashIcon from './assets/trash.svg';
 import UserAddIcon from './assets/user-add.svg';
 import XBigIcon from './assets/x-big.svg';
 import XRoundIcon from './assets/x-round.svg';
+import XIcon from './assets/x.svg';
 import { IconNameV2Enum } from './icon-name.enum';
 
 export const IconNameV2Map: Record<IconNameV2Enum, FC<SvgProps>> = {
   [IconNameV2Enum.Copy]: CopyIcon,
   [IconNameV2Enum.Qr]: QrIcon,
+  [IconNameV2Enum.X]: XIcon,
   [IconNameV2Enum.XBig]: XBigIcon,
   [IconNameV2Enum.XRound]: XRoundIcon,
   [IconNameV2Enum.AlarmTriangle]: AlarmTriangleIcon,

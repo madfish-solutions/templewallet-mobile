@@ -5,8 +5,8 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 import { AssetValueText } from 'src/components/asset-value-text/asset-value-text';
 import { Divider } from 'src/components/divider/divider';
-import { Icon } from 'src/components/icon/icon';
-import { IconNameEnum } from 'src/components/icon/icon-name.enum';
+import { IconV2 } from 'src/components/icon-v2';
+import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
 import { Label } from 'src/components/label/label';
 import { Slider } from 'src/components/slider/slider';
 import { StyledNumericInput } from 'src/components/styled-numberic-input/styled-numeric-input';
@@ -138,7 +138,7 @@ export const FeeFormInput: FC<Props> = ({
               style={styles.toggleViewButton}
               onPress={() => setIsShowDetailedInput(!isShowDetailedInput)}
             >
-              <Icon name={isShowDetailedInput ? IconNameEnum.X : IconNameEnum.Gear} size={formatSize(16)} />
+              <IconV2 name={isShowDetailedInput ? IconNameV2Enum.X : IconNameV2Enum.Settings} size={16} />
             </TouchableOpacity>
           </>
         )}
