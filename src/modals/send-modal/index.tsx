@@ -13,6 +13,7 @@ import { Label } from 'src/components/label/label';
 import { ModalStatusBar } from 'src/components/modal-status-bar/modal-status-bar';
 import { ScreenContainer } from 'src/components/screen-container/screen-container';
 import { LIMIT_FIN_FEATURES } from 'src/config/system';
+import { AccountTypeEnum } from 'src/enums/account-type.enum';
 import { OnRampOverlayState } from 'src/enums/on-ramp-overlay-state.enum';
 import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
 import { FormAddressInput } from 'src/form/form-address-input';
@@ -28,12 +29,14 @@ import { dispatch } from 'src/store';
 import { useSaplingAddressSelector } from 'src/store/sapling';
 import { setOnRampOverlayStateAction } from 'src/store/settings/settings-actions';
 import {
+  useAccount,
   useAccountAddressForEvm,
   useAccountAddressForTezos,
   useCurrentAccountId,
   useCurrentAccountTezosBalance
 } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
+import { showWatchOnlyAccountToast } from 'src/toast/error-toast.utils';
 import { TEZ_SHIELDED_ANALYTICS_NAME, TEZ_SHIELDED_TOKEN_SLUG, TEZ_TOKEN_SLUG } from 'src/token/data/tokens-metadata';
 import { AnalyticsPageName } from 'src/utils/analytics/analytics-event.enum';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
@@ -58,6 +61,7 @@ export const SendModal: FC = () => {
   const { goBack } = useNavigation();
 
   const assets = useSendAssets();
+  const isWatchOnly = useAccount()?.type === AccountTypeEnum.WATCH_ONLY_DEBUG;
   const tezosBalance = useCurrentAccountTezosBalance();
   const tezosAddress = useAccountAddressForTezos();
   const evmAddress = useAccountAddressForEvm();
@@ -279,8 +283,9 @@ export const SendModal: FC = () => {
         <ButtonLargePrimary
           title="Confirm"
           onPress={submitForm}
+          onDisabledPress={isWatchOnly ? showWatchOnlyAccountToast : undefined}
           isLoading={isLoading}
-          disabled={(submitCount !== 0 && !isValid) || isSubmitting || isEvmMaxAmountEstimating}
+          disabled={isWatchOnly || (submitCount !== 0 && !isValid) || isSubmitting || isEvmMaxAmountEstimating}
           testID={SendModalSelectors.sendButton}
         />
       </ModalButtonsFloatingContainer>
