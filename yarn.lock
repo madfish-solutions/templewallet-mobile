@@ -1870,39 +1870,30 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ecadlabs/beacon-blockchain-substrate@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-blockchain-substrate@npm:4.8.5-ecad"
+"@ecadlabs/beacon-blockchain-tezos@npm:4.9.0-ecad":
+  version: 4.9.0-ecad
+  resolution: "@ecadlabs/beacon-blockchain-tezos@npm:4.9.0-ecad"
   dependencies:
-    "@ecadlabs/beacon-types": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-ui": "npm:4.8.5-ecad"
-  checksum: 10c0/4f7646c37aa468a511fdca5b91fc1d0a4bba56d33a4fb2a4b8b0903432ff1adf7065c0bce0227a54083ba39b42a107b9b00d6833ae194109c0c89a65bfeebb0d
+    "@ecadlabs/beacon-types": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-ui": "npm:4.9.0-ecad"
+  checksum: 10c0/424b7f8f4d0238f312a240021ed80e1c3b8a1782c841f1bc596c508b2c79c92c5788c1db1cabfd05f5fd446eed10be0469e77de6f06edd41c555efc6c47a9eba
   languageName: node
   linkType: hard
 
-"@ecadlabs/beacon-blockchain-tezos@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-blockchain-tezos@npm:4.8.5-ecad"
+"@ecadlabs/beacon-core@npm:4.9.0-ecad":
+  version: 4.9.0-ecad
+  resolution: "@ecadlabs/beacon-core@npm:4.9.0-ecad"
   dependencies:
-    "@ecadlabs/beacon-types": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-ui": "npm:4.8.5-ecad"
-  checksum: 10c0/3c89aeb458b505afca996d1f251e23204e7c03bfc729e7197e7d0279e13922dd3cc3d43a908e117b766eaf93c9803cdbbf6ebe20ec8fec06c833d00818792f6b
-  languageName: node
-  linkType: hard
-
-"@ecadlabs/beacon-core@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-core@npm:4.8.5-ecad"
-  dependencies:
-    "@ecadlabs/beacon-types": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-utils": "npm:4.8.5-ecad"
+    "@ecadlabs/beacon-types": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-utils": "npm:4.9.0-ecad"
+    "@noble/hashes": "npm:1.7.0"
     "@stablelib/blake2b": "npm:^2.0.1"
     "@stablelib/nacl": "npm:^2.0.1"
     "@stablelib/utf8": "npm:^2.1.0"
     "@stablelib/x25519-session": "npm:^2.0.1"
-    broadcast-channel: "npm:^7.3.0"
+    broadcast-channel: "npm:^7.4.0"
     bs58check: "npm:4.0.0"
-  checksum: 10c0/16c13bc810d53fa900fd9b5bf67906abde7075f728a7deacc3226f6f09b48dbee02b159f26d47a84fae5ca6e989d7730410b6eb9b3487df19a4f1619fbca3f5d
+  checksum: 10c0/471d5953f2cbc1742cc722e25f333ccf21cf49843dd0f2e2ed2795b34b4822687b247b81194cc0d4bbe227872e1f3d89623b336704ce76c6779c34fcf85e8bc5
   languageName: node
   linkType: hard
 
@@ -1912,35 +1903,34 @@ __metadata:
   languageName: node
   linkType: soft
 
-"@ecadlabs/beacon-sdk@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-sdk@npm:4.8.5-ecad"
+"@ecadlabs/beacon-sdk@npm:4.9.0-ecad":
+  version: 4.9.0-ecad
+  resolution: "@ecadlabs/beacon-sdk@npm:4.9.0-ecad"
   dependencies:
-    "@ecadlabs/beacon-blockchain-substrate": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-blockchain-tezos": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-core": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-dapp": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-transport-matrix": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-transport-postmessage": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-transport-walletconnect": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-types": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-ui": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-utils": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-wallet": "npm:4.8.5-ecad"
-  checksum: 10c0/a887cc71461184a23d7fa96afb3ba3d4ed77f6ed39627b56a08fe31a00b6fdb9435a82d0469454f7005090e6bcc1b19667891c40142dacfd8e00cb7cb5bc73ce
+    "@ecadlabs/beacon-blockchain-tezos": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-core": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-dapp": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-transport-matrix": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-transport-postmessage": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-transport-walletconnect": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-types": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-ui": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-utils": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-wallet": "npm:4.9.0-ecad"
+  checksum: 10c0/7ce5aa3f3c6bdfd12299713cba149d4068337649605496998dab4ec242e46400c9a2f0cf83b138d205f0425a894721243c659b67eb9628d7e894cb79a049e7dd
   languageName: node
   linkType: hard
 
-"@ecadlabs/beacon-transport-matrix@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-transport-matrix@npm:4.8.5-ecad"
+"@ecadlabs/beacon-transport-matrix@npm:4.9.0-ecad":
+  version: 4.9.0-ecad
+  resolution: "@ecadlabs/beacon-transport-matrix@npm:4.9.0-ecad"
   dependencies:
-    "@ecadlabs/beacon-core": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-types": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-utils": "npm:4.8.5-ecad"
+    "@ecadlabs/beacon-core": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-types": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-utils": "npm:4.9.0-ecad"
     "@stablelib/blake2b": "npm:^2.0.1"
     "@stablelib/utf8": "npm:^2.1.0"
-  checksum: 10c0/a2c5ce6965aaf01dfa6b518c8a0166139713128a61087718324ce5c22081c21d33727656a0cb279aa5623c9dda1c8495652b03b47735e29eb55936c2f5d64fdc
+  checksum: 10c0/25706af8262962866d6b49359994dba098d568719c2785b3c467385dfb434eb450bd69341e7780d037e302d841ec863d38b1fca9b8e0534295b19ba117513141
   languageName: node
   linkType: hard
 
@@ -1950,26 +1940,27 @@ __metadata:
   languageName: node
   linkType: soft
 
-"@ecadlabs/beacon-transport-walletconnect@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-transport-walletconnect@npm:4.8.5-ecad"
+"@ecadlabs/beacon-transport-walletconnect@npm:4.9.0-ecad":
+  version: 4.9.0-ecad
+  resolution: "@ecadlabs/beacon-transport-walletconnect@npm:4.9.0-ecad"
   dependencies:
-    "@ecadlabs/beacon-core": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-types": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-utils": "npm:4.8.5-ecad"
+    "@ecadlabs/beacon-core": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-types": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-utils": "npm:4.9.0-ecad"
+    "@walletconnect/keyvaluestorage": "npm:1.1.1"
     "@walletconnect/sign-client": "npm:2.18.0"
     "@walletconnect/types": "npm:2.18.0"
     "@walletconnect/utils": "npm:2.18.0"
-  checksum: 10c0/5f68f9628e03ea1e6a3fdc861da13ceac8ebbdb61a504ee315c651f9eb69ee8ff436ec97cbbc6e8c1c5e9ba476e913eaf7c7eeb7f9787dcea870fcac1c1d8869
+  checksum: 10c0/add9df8a150ef6728184878f870cb0bfee01f7fdbfad3fa200d4f9aff81f6139a5a6df780761e86e014e6e3282b52d5900c1cbd9d777c7e995de107b37f42797
   languageName: node
   linkType: hard
 
-"@ecadlabs/beacon-types@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-types@npm:4.8.5-ecad"
+"@ecadlabs/beacon-types@npm:4.9.0-ecad":
+  version: 4.9.0-ecad
+  resolution: "@ecadlabs/beacon-types@npm:4.9.0-ecad"
   dependencies:
-    "@types/chrome": "npm:^0.1.40"
-  checksum: 10c0/1c078cdf9523e7722baaccab5d0ba833e6438f1b9c08402600b677824806b70982eb7cb38ca23dfb5efec27f271b370e1689bf6fdb769d6595d4619bfbd51cf7
+    "@types/chrome": "npm:^0.3.7"
+  checksum: 10c0/2618e8b60a88d45af3c8369c75c4fb872c655013d6b7427a4ecc258ca8bce419b775a61c596bc475701362608ff305b984d8ec14c26c1a24f671f725d87e2e3c
   languageName: node
   linkType: hard
 
@@ -1979,31 +1970,33 @@ __metadata:
   languageName: node
   linkType: soft
 
-"@ecadlabs/beacon-utils@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-utils@npm:4.8.5-ecad"
+"@ecadlabs/beacon-utils@npm:4.9.0-ecad":
+  version: 4.9.0-ecad
+  resolution: "@ecadlabs/beacon-utils@npm:4.9.0-ecad"
   dependencies:
     "@stablelib/blake2b": "npm:^2.0.1"
     "@stablelib/bytes": "npm:^2.0.1"
-    "@stablelib/ed25519": "npm:^2.1.0"
+    "@stablelib/ed25519": "npm:^2.1.1"
     "@stablelib/nacl": "npm:^2.0.1"
     "@stablelib/random": "npm:^2.0.1"
     "@stablelib/utf8": "npm:^2.1.0"
     bs58check: "npm:4.0.0"
-  checksum: 10c0/d6d0e7248240d4f496aa31be861f4ef4dde89b1a908393497b1af1b3c3c192b147d8fa429b75e6e379591861b0b3c20ae7759135df5661218feb13d885c4861b
+  checksum: 10c0/9594fe9e54999959eff711e1490ac41d5bb4d40845768c04df1ac573501592a40747865b0c31439fe885bdae4e78ef280b7ef73db97163eaba10853b06b84469
   languageName: node
   linkType: hard
 
-"@ecadlabs/beacon-wallet@npm:4.8.5-ecad":
-  version: 4.8.5-ecad
-  resolution: "@ecadlabs/beacon-wallet@npm:4.8.5-ecad"
+"@ecadlabs/beacon-wallet@npm:4.9.0-ecad":
+  version: 4.9.0-ecad
+  resolution: "@ecadlabs/beacon-wallet@npm:4.9.0-ecad"
   dependencies:
-    "@ecadlabs/beacon-core": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-transport-matrix": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-transport-postmessage": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-types": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-utils": "npm:4.8.5-ecad"
-  checksum: 10c0/aafcb1283b70b053068296fde35fd5513f7a2d9fc5147388c23f37a84d5958549bfbc14cd98fd337b786d5b16c592d88b85c4c1634613dbad2e98ddc5b1b4467
+    "@ecadlabs/beacon-core": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-transport-matrix": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-transport-postmessage": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-transport-walletconnect": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-types": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-utils": "npm:4.9.0-ecad"
+    "@walletconnect/types": "npm:2.18.0"
+  checksum: 10c0/1649df9354b36e2fb52fdc61be58c1616acfe46c5fefdb5517e32bb677b5af435abd1ff6097cfec1e2fa4f5bd4014840f38b81ac6f45ae53107caa7edce5cdd0
   languageName: node
   linkType: hard
 
@@ -3462,12 +3455,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@noble/ciphers@npm:2.4.0":
+  version: 2.4.0
+  resolution: "@noble/ciphers@npm:2.4.0"
+  checksum: 10c0/f8c0cfec0c96554a379385e0a851e4f4eb3ceb1ac645885d8f94f6e75b8d56233e4a434413cb2bf37ec08960cc05dad1ddf98d25311e990ea6505c56a1c1ca95
+  languageName: node
+  linkType: hard
+
 "@noble/curves@npm:1.9.7":
   version: 1.9.7
   resolution: "@noble/curves@npm:1.9.7"
   dependencies:
     "@noble/hashes": "npm:1.8.0"
   checksum: 10c0/150014751ebe8ca06a8654ca2525108452ea9ee0be23430332769f06808cddabfe84f248b6dbf836916bc869c27c2092957eec62c7506d68a1ed0a624017c2a3
+  languageName: node
+  linkType: hard
+
+"@noble/curves@npm:2.4.0":
+  version: 2.4.0
+  resolution: "@noble/curves@npm:2.4.0"
+  dependencies:
+    "@noble/hashes": "npm:2.4.0"
+  checksum: 10c0/b60b737f65cc4e128dd94fea467df1ed73c5c0c089ef1bdb61614a0897db1fa7151d7f95bb7205854a9030d3f80a879e00f3bb74990befde061184ae43dfaec6
   languageName: node
   linkType: hard
 
@@ -3485,10 +3494,21 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@noble/hashes@npm:2.2.0, @noble/hashes@npm:^2.0.1":
-  version: 2.2.0
-  resolution: "@noble/hashes@npm:2.2.0"
-  checksum: 10c0/cad8630c504d6b9271984f685cd0af9101b40988fc2dfbe17ccdf068a9941f95cc5c9957d89e9ca4b7ca94c15cb35f93510c5d53a09fbcc83ee503b93d0a1034
+"@noble/hashes@npm:2.4.0":
+  version: 2.4.0
+  resolution: "@noble/hashes@npm:2.4.0"
+  checksum: 10c0/f5820a38c52886073a69722a030688ad188bbacb822d01554545371259961c2b916266c57c013c2ce5a0d78aec977142fc68fd2a79be4c97b0644fcee9bb35f6
+  languageName: node
+  linkType: hard
+
+"@noble/post-quantum@npm:0.7.1":
+  version: 0.7.1
+  resolution: "@noble/post-quantum@npm:0.7.1"
+  dependencies:
+    "@noble/ciphers": "npm:2.4.0"
+    "@noble/curves": "npm:2.4.0"
+    "@noble/hashes": "npm:2.4.0"
+  checksum: 10c0/8e9014875a0e3b20b6d0f513f3f721d09a3f8c143765f241036b04b1fa003deca82558efd4021e776b178635373a98609588d0ff395579c082da5b2debec17ea
   languageName: node
   linkType: hard
 
@@ -4497,13 +4517,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scure/base@npm:2.2.0":
-  version: 2.2.0
-  resolution: "@scure/base@npm:2.2.0"
-  checksum: 10c0/30158ccf5da86b0f06928f1cfe24a29fbea22824adf6f8895222910cade1ad4fe7593958aacf563287e6b4c55746f47395178e7a4763b059c22d6ee8e6f76387
-  languageName: node
-  linkType: hard
-
 "@scure/bip32@npm:1.7.0, @scure/bip32@npm:^1.7.0":
   version: 1.7.0
   resolution: "@scure/bip32@npm:1.7.0"
@@ -4525,13 +4538,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@scure/bip39@npm:^2.0.1":
-  version: 2.2.0
-  resolution: "@scure/bip39@npm:2.2.0"
+"@scure/bip39@npm:2.4.0":
+  version: 2.4.0
+  resolution: "@scure/bip39@npm:2.4.0"
   dependencies:
-    "@noble/hashes": "npm:2.2.0"
-    "@scure/base": "npm:2.2.0"
-  checksum: 10c0/932caf62a0eebf64a07801fcf735309b96a68f1605ecabed8d4b1a6533945180bea2e0f19eff49d95e206e68b7c55cca536a700f7593d758a2c824df299fceda
+    "@noble/hashes": "npm:2.4.0"
+  checksum: 10c0/4a879f10f351256201256ccf5e5e9c56dff1cd6aad94c6dd565a2b3d41ef40a3bb655deb320fe46ec02afa7804fd3a19f115ebd432370253a88ce7b2f3555f9b
   languageName: node
   linkType: hard
 
@@ -4806,15 +4818,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stablelib/binary@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "@stablelib/binary@npm:1.0.1"
-  dependencies:
-    "@stablelib/int": "npm:^1.0.1"
-  checksum: 10c0/154cb558d8b7c20ca5dc2e38abca2a3716ce36429bf1b9c298939cea0929766ed954feb8a9c59245ac64c923d5d3466bb7d99f281debd3a9d561e1279b11cd35
-  languageName: node
-  linkType: hard
-
 "@stablelib/binary@npm:^2.0.1":
   version: 2.0.1
   resolution: "@stablelib/binary@npm:2.0.1"
@@ -4835,24 +4838,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stablelib/bytes@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "@stablelib/bytes@npm:1.0.1"
-  checksum: 10c0/ee99bb15dac2f4ae1aa4e7a571e76483617a441feff422442f293993bc8b2c7ef021285c98f91a043bc05fb70502457799e28ffd43a8564a17913ee5ce889237
-  languageName: node
-  linkType: hard
-
 "@stablelib/bytes@npm:^2.0.1":
   version: 2.0.1
   resolution: "@stablelib/bytes@npm:2.0.1"
   checksum: 10c0/ad1d90ca246bf489d85f33317976b2abfcdd2b7843b484f8cec4369d748044f90e2ef1aa5c4d164825e23ef8aeb3dd92b1070ea118beb72f89bee4088cb3b286
-  languageName: node
-  linkType: hard
-
-"@stablelib/constant-time@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "@stablelib/constant-time@npm:1.0.1"
-  checksum: 10c0/694a282441215735a1fdfa3d06db5a28ba92423890967a154514ef28e0d0298ce7b6a2bc65ebc4273573d6669a6b601d330614747aa2e69078c1d523d7069e12
   languageName: node
   linkType: hard
 
@@ -4863,14 +4852,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stablelib/ed25519@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "@stablelib/ed25519@npm:2.1.0"
+"@stablelib/ed25519@npm:^2.1.1":
+  version: 2.1.1
+  resolution: "@stablelib/ed25519@npm:2.1.1"
   dependencies:
     "@stablelib/random": "npm:^2.0.1"
-    "@stablelib/sha512": "npm:^2.0.1"
+    "@stablelib/sha512": "npm:^2.0.2"
     "@stablelib/wipe": "npm:^2.0.1"
-  checksum: 10c0/6ed9fbb12c64e56d0fc6eee93d0e9eff07e89d2ec4f46cb6f01a85c6e26b150c6303c37a2b73e019b66c068e77233260634c99bba4fc684728a7cc7157f63ef1
+  checksum: 10c0/df3e5de6bab1daf87bcd485dee18a3e6022ecc6b78e4cf60b913fcf43363b5081f32eabfc009ff89bdcae4d33c13153e4963a371392ef2f7648d83c5da17393d
   languageName: node
   linkType: hard
 
@@ -4881,26 +4870,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stablelib/int@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "@stablelib/int@npm:1.0.1"
-  checksum: 10c0/e1a6a7792fc2146d65de56e4ef42e8bc385dd5157eff27019b84476f564a1a6c43413235ed0e9f7c9bb8907dbdab24679467aeb10f44c92e6b944bcd864a7ee0
-  languageName: node
-  linkType: hard
-
 "@stablelib/int@npm:^2.0.1":
   version: 2.0.1
   resolution: "@stablelib/int@npm:2.0.1"
   checksum: 10c0/bf70d40b910dcc19e15e23eb6ce0beddb9bcc8bda958184490753b5e757c8028f5f1d7ccc056766129e02c416665ce474b95031c84f285105a8d7e1da781059a
-  languageName: node
-  linkType: hard
-
-"@stablelib/keyagreement@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "@stablelib/keyagreement@npm:1.0.1"
-  dependencies:
-    "@stablelib/bytes": "npm:^1.0.1"
-  checksum: 10c0/18c9e09772a058edee265c65992ec37abe4ab5118171958972e28f3bbac7f2a0afa6aaf152ec1d785452477bdab5366b3f5b750e8982ae9ad090f5fa2e5269ba
   languageName: node
   linkType: hard
 
@@ -4910,19 +4883,6 @@ __metadata:
   dependencies:
     "@stablelib/bytes": "npm:^2.0.1"
   checksum: 10c0/82f519374a7f490538fdae3c8f55a0a7058889fd016dc44a55515ed66410260afe2c4e749a795d8f6a68c47877431a9d68a654d628be52ad81a4631be774ed30
-  languageName: node
-  linkType: hard
-
-"@stablelib/nacl@npm:^1.0.4":
-  version: 1.0.4
-  resolution: "@stablelib/nacl@npm:1.0.4"
-  dependencies:
-    "@stablelib/poly1305": "npm:^1.0.1"
-    "@stablelib/random": "npm:^1.0.2"
-    "@stablelib/wipe": "npm:^1.0.1"
-    "@stablelib/x25519": "npm:^1.0.3"
-    "@stablelib/xsalsa20": "npm:^1.0.2"
-  checksum: 10c0/8b9d3bf6fa12a8e47cedac73c65a7278dd934b5bf41bb3403bf6e470a2c78f4a830618066768f2679357bb574f68ac784f20ff94698f20be63881be3c8123bb0
   languageName: node
   linkType: hard
 
@@ -4939,16 +4899,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stablelib/poly1305@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "@stablelib/poly1305@npm:1.0.1"
-  dependencies:
-    "@stablelib/constant-time": "npm:^1.0.1"
-    "@stablelib/wipe": "npm:^1.0.1"
-  checksum: 10c0/080185ffa92f5111e6ecfeab7919368b9984c26d048b9c09a111fbc657ea62bb5dfe6b56245e1804ce692a445cc93ab6625936515fa0e7518b8f2d86feda9630
-  languageName: node
-  linkType: hard
-
 "@stablelib/poly1305@npm:^2.0.1":
   version: 2.0.1
   resolution: "@stablelib/poly1305@npm:2.0.1"
@@ -4959,16 +4909,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stablelib/random@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "@stablelib/random@npm:1.0.2"
-  dependencies:
-    "@stablelib/binary": "npm:^1.0.1"
-    "@stablelib/wipe": "npm:^1.0.1"
-  checksum: 10c0/ebb217cfb76db97d98ec07bd7ce03a650fa194b91f0cb12382738161adff1830f405de0e9bad22bbc352422339ff85f531873b6a874c26ea9b59cfcc7ea787e0
-  languageName: node
-  linkType: hard
-
 "@stablelib/random@npm:^2.0.1":
   version: 2.0.1
   resolution: "@stablelib/random@npm:2.0.1"
@@ -4976,17 +4916,6 @@ __metadata:
     "@stablelib/binary": "npm:^2.0.1"
     "@stablelib/wipe": "npm:^2.0.1"
   checksum: 10c0/0018a324fc2a8586359c5e583a48e8084d1b3b1aff630abc93e83da2771bca0d885b1314ac6cae94f477b1310c078c4c89d2617ff26942c3e0000739e756f84f
-  languageName: node
-  linkType: hard
-
-"@stablelib/salsa20@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "@stablelib/salsa20@npm:1.0.2"
-  dependencies:
-    "@stablelib/binary": "npm:^1.0.1"
-    "@stablelib/constant-time": "npm:^1.0.1"
-    "@stablelib/wipe": "npm:^1.0.1"
-  checksum: 10c0/c0e34551a8a3cf41251d0d69ea7c4479c965a333f8af34053f7930a35932d241fe1f213f9414f6d2541162fc26a2342b21dba79e994be873136c11fab78de103
   languageName: node
   linkType: hard
 
@@ -5001,14 +4930,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stablelib/sha512@npm:^2.0.1":
-  version: 2.0.1
-  resolution: "@stablelib/sha512@npm:2.0.1"
+"@stablelib/sha512@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "@stablelib/sha512@npm:2.0.2"
   dependencies:
     "@stablelib/binary": "npm:^2.0.1"
     "@stablelib/hash": "npm:^2.0.0"
     "@stablelib/wipe": "npm:^2.0.1"
-  checksum: 10c0/86680b1a1418a26f1896c5f58e232e152ae69b5640736f47ed352a13de5b40458c9343c767f60b3284db010828f555f90b22ec3a2f156aad23f0819258f6301d
+  checksum: 10c0/3a8fca3f1cb1dda7697daddb05083597356a2d452ea2e4ef57cd3ca2956a676278eee2fed31317fa7df0252e0a71426ae31bcfbbcf0ddf45a977eb126e84f4f8
   languageName: node
   linkType: hard
 
@@ -5016,13 +4945,6 @@ __metadata:
   version: 2.1.0
   resolution: "@stablelib/utf8@npm:2.1.0"
   checksum: 10c0/6d3bed06f32bd1fd57e96682bb85c3f4624817818973fd137ce85a498be9b7145b877ae8178b5421a5c53ae8acf1b095bd8b60bd121043281cb7414fa6bb6328
-  languageName: node
-  linkType: hard
-
-"@stablelib/wipe@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "@stablelib/wipe@npm:1.0.1"
-  checksum: 10c0/c5a54f769c286a5b3ecff979471dfccd4311f2e84a959908e8c0e3aa4eed1364bd9707f7b69d1384b757e62cc295c221fa27286c7f782410eb8a690f30cfd796
   languageName: node
   linkType: hard
 
@@ -5046,17 +4968,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@stablelib/x25519@npm:^1.0.3":
-  version: 1.0.3
-  resolution: "@stablelib/x25519@npm:1.0.3"
-  dependencies:
-    "@stablelib/keyagreement": "npm:^1.0.1"
-    "@stablelib/random": "npm:^1.0.2"
-    "@stablelib/wipe": "npm:^1.0.1"
-  checksum: 10c0/d8afe8a120923a434359d7d1c6759780426fed117a84a6c0f84d1a4878834cb4c2d7da78a1fa7cf227ce3924fdc300cd6ed6e46cf2508bf17b1545c319ab8418
-  languageName: node
-  linkType: hard
-
 "@stablelib/x25519@npm:^2.0.1":
   version: 2.0.1
   resolution: "@stablelib/x25519@npm:2.0.1"
@@ -5065,17 +4976,6 @@ __metadata:
     "@stablelib/random": "npm:^2.0.1"
     "@stablelib/wipe": "npm:^2.0.1"
   checksum: 10c0/a87b0a38bc3cdd8ce0f7ddc0245899f81cc78032d2c9e2dda36f8b95b7223a98aac9e1e94c36406078b4c1e992037cdaead43a21ac0fc82f4717aa80decfeb3a
-  languageName: node
-  linkType: hard
-
-"@stablelib/xsalsa20@npm:^1.0.2":
-  version: 1.0.2
-  resolution: "@stablelib/xsalsa20@npm:1.0.2"
-  dependencies:
-    "@stablelib/binary": "npm:^1.0.1"
-    "@stablelib/salsa20": "npm:^1.0.2"
-    "@stablelib/wipe": "npm:^1.0.1"
-  checksum: 10c0/616917d1ddfc94b79b432d4a43d14ded362ac943df553119ac22be67de050ea2e0c84fb0591c74630080fcd4b06b04c75ab3e92b0c6f508abc46669727b163ed
   languageName: node
   linkType: hard
 
@@ -5230,163 +5130,159 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@taquito/contracts-library@npm:^24.0.1":
-  version: 24.2.0
-  resolution: "@taquito/contracts-library@npm:24.2.0"
+"@taquito/contracts-library@npm:25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/contracts-library@npm:25.2.0"
   dependencies:
-    "@taquito/core": "npm:^24.2.0"
-    "@taquito/rpc": "npm:^24.2.0"
-    "@taquito/taquito": "npm:^24.2.0"
-    "@taquito/utils": "npm:^24.2.0"
-    bignumber.js: "npm:^9.1.2"
-  checksum: 10c0/3ada2daff3da16372881c0a78e2f6d0dc7c7dce63ec38ba99d91da86d91ce5b744cdc75b142d2c046f4fbca5584c3f8acf9463270271075d3f836b0260ac6f64
-  languageName: node
-  linkType: hard
-
-"@taquito/core@npm:^24.2.0, @taquito/core@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/core@npm:24.3.0"
-  dependencies:
-    json-stringify-safe: "npm:^5.0.1"
-  checksum: 10c0/3ad0ccea3de03f2ccba09156d2203f41d69b5297e65a853c4d0e52d6a9f24b05885bfa5119b19ea4ad872a5df471db1030bcc4b2acdb4445905cf42a11687c00
-  languageName: node
-  linkType: hard
-
-"@taquito/http-utils@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/http-utils@npm:24.3.0"
-  dependencies:
-    "@taquito/core": "npm:^24.3.0"
-  checksum: 10c0/3a99428e10fd00864f37b64ec7880e72f15f97f173292eb0ed7230a66240159ff3eeedf33828bd4edc8799ec579cb755df243bcbe7a5ab8edba722e0d731aa46
-  languageName: node
-  linkType: hard
-
-"@taquito/local-forging@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/local-forging@npm:24.3.0"
-  dependencies:
-    "@taquito/core": "npm:^24.3.0"
-    "@taquito/utils": "npm:^24.3.0"
+    "@taquito/core": "npm:^25.2.0"
+    "@taquito/rpc": "npm:^25.2.0"
+    "@taquito/taquito": "npm:^25.2.0"
+    "@taquito/utils": "npm:^25.2.0"
     bignumber.js: "npm:^10.0.2"
-    fast-text-encoding: "npm:^1.0.6"
-  checksum: 10c0/63463ceea570662a53594c5fa9bbf198ddd7c8dab2c23700784b73b60de44f86c44ada07620e3a4ffae818288a7c0a945c3c4c91df0e7db4b80ee14d93dc4c08
+  checksum: 10c0/36b5e623eb0db42616ef31671f1e00bf10dbd9ef04c84a8b1baa3a88fbe6ce1cb6754175aced1614eb9bc35ddcccb38a7564783e5b2b4c7be44f4306d6ae1fa2
   languageName: node
   linkType: hard
 
-"@taquito/michel-codec@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/michel-codec@npm:24.3.0"
-  dependencies:
-    "@taquito/core": "npm:^24.3.0"
-  checksum: 10c0/cad71601d9a711ae0ecebe45d32b1f72ca0d97cdc0cb4e7adfb36a1f38dcbb42f7ccc8319cc02125d2fb868dcd7dcd40f5c8d305f49f6cfed37cbe195a351f0a
+"@taquito/core@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/core@npm:25.2.0"
+  checksum: 10c0/76d547b1fcb44eb83e69a4eb0bc4d720085587539468a5a546565c22e02c4668cb3515dce170ebb75c95e0e53cc9ae9508c60841355068b788c8e1878bbcc65d
   languageName: node
   linkType: hard
 
-"@taquito/michelson-encoder@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/michelson-encoder@npm:24.3.0"
+"@taquito/http-utils@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/http-utils@npm:25.2.0"
   dependencies:
-    "@taquito/core": "npm:^24.3.0"
-    "@taquito/rpc": "npm:^24.3.0"
-    "@taquito/signer": "npm:^24.3.0"
-    "@taquito/utils": "npm:^24.3.0"
+    "@taquito/core": "npm:^25.2.0"
+  checksum: 10c0/189981c70d190dddc77255637716b408499eb0e918408b3a562af94c746296829beb99111175a8672326ddff327ed1214b5382d1e15b62b0f2fbf73a2c9c7a1d
+  languageName: node
+  linkType: hard
+
+"@taquito/local-forging@npm:25.2.0, @taquito/local-forging@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/local-forging@npm:25.2.0"
+  dependencies:
+    "@taquito/core": "npm:^25.2.0"
+    "@taquito/rpc": "npm:^25.2.0"
+    "@taquito/utils": "npm:^25.2.0"
+    bignumber.js: "npm:^10.0.2"
+  checksum: 10c0/8feec059ff4d9d4be8eef1c6a379a442d9a2140499c9a2aaafbd10a18308a2e71997c185eafad499caf9e69f18d98ded5ab09f7c684ae73b73007564ce40fcb2
+  languageName: node
+  linkType: hard
+
+"@taquito/michel-codec@npm:25.2.0, @taquito/michel-codec@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/michel-codec@npm:25.2.0"
+  dependencies:
+    "@taquito/core": "npm:^25.2.0"
+  checksum: 10c0/04ca9c53a3944da3b8868249d11d1794cd85ac0eb6e08bed812b9962541a4ee5e77fc114f89154bc48653e80ef3815e0052f14750f55f4ed671cb557a4bb587b
+  languageName: node
+  linkType: hard
+
+"@taquito/michelson-encoder@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/michelson-encoder@npm:25.2.0"
+  dependencies:
+    "@taquito/core": "npm:^25.2.0"
+    "@taquito/rpc": "npm:^25.2.0"
+    "@taquito/signer": "npm:^25.2.0"
+    "@taquito/utils": "npm:^25.2.0"
     bignumber.js: "npm:^10.0.2"
     fast-json-stable-stringify: "npm:^2.1.0"
-  checksum: 10c0/6bce55b27fff1d07e649a70c624ccb623b3541267e8bf159edcacb92b54d6eba238a8e66bb3fb51c48516aff7392cf3d56074b105c6c38a6102a3955b4d845c3
+  checksum: 10c0/e58be0a48f858879872ad6ff9c3f9719594f894b3e7724c1a6ac94f3f73ca61ca2abafa99909c00bd9235e6574a331444000c59e5ffaaa3ef942d82e2ef55c09
   languageName: node
   linkType: hard
 
-"@taquito/rpc@npm:^24.2.0, @taquito/rpc@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/rpc@npm:24.3.0"
+"@taquito/rpc@npm:25.2.0, @taquito/rpc@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/rpc@npm:25.2.0"
   dependencies:
-    "@taquito/core": "npm:^24.3.0"
-    "@taquito/http-utils": "npm:^24.3.0"
-    "@taquito/utils": "npm:^24.3.0"
+    "@taquito/core": "npm:^25.2.0"
+    "@taquito/http-utils": "npm:^25.2.0"
+    "@taquito/utils": "npm:^25.2.0"
     bignumber.js: "npm:^10.0.2"
-  checksum: 10c0/6761397abda9a188b04b8419e84df8a730d5e84aaae4c9a628d75a0f67b8aeee2f1fa5a2199f54646f95d775495e4123aeaa5936ded1fa41207ce26a6f4a43a7
+  checksum: 10c0/5bb531a06cb63466767ba3f63bb8be30ffcf0a13a0eb8c09dfdaa2ea28541ed0122f0f5527127e3fe82bc1e72069c79a04d1bee84dcffc3dd7b0fe909fa7cf3a
   languageName: node
   linkType: hard
 
-"@taquito/signer@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/signer@npm:24.3.0"
+"@taquito/signer@npm:25.2.0, @taquito/signer@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/signer@npm:25.2.0"
   dependencies:
-    "@noble/curves": "npm:^1.9.7"
-    "@noble/hashes": "npm:^2.0.1"
-    "@scure/bip39": "npm:^2.0.1"
-    "@stablelib/nacl": "npm:^1.0.4"
-    "@taquito/core": "npm:^24.3.0"
-    "@taquito/utils": "npm:^24.3.0"
-    "@types/bn.js": "npm:^5.1.5"
-    bn.js: "npm:^5.2.2"
-    typedarray-to-buffer: "npm:^4.0.0"
-  checksum: 10c0/dda3b97f1158333a3a9003dbe1ff3e56c7d17ae3bea6a95ffec4f40bee06946b4077090eaafa20d04b40cccc8e74984235fb3548d78838aae097149324688e30
+    "@noble/curves": "npm:2.4.0"
+    "@noble/hashes": "npm:2.4.0"
+    "@noble/post-quantum": "npm:0.7.1"
+    "@scure/bip39": "npm:2.4.0"
+    "@stablelib/nacl": "npm:^2.0.1"
+    "@taquito/core": "npm:^25.2.0"
+    "@taquito/utils": "npm:^25.2.0"
+    "@types/bn.js": "npm:^5.2.0"
+    bn.js: "npm:^5.2.5"
+  checksum: 10c0/1cea15924b8b31ec6cd8f5363cb8783f807c8693c96132fc9a0b1b543effbfc47666fb9b4271b1c209276383d42a521f686b61c2edee9579454b37e15575950e
   languageName: node
   linkType: hard
 
-"@taquito/taquito@npm:^24.0.1, @taquito/taquito@npm:^24.2.0, @taquito/taquito@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/taquito@npm:24.3.0"
+"@taquito/taquito@npm:25.2.0, @taquito/taquito@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/taquito@npm:25.2.0"
   dependencies:
-    "@taquito/core": "npm:^24.3.0"
-    "@taquito/http-utils": "npm:^24.3.0"
-    "@taquito/local-forging": "npm:^24.3.0"
-    "@taquito/michel-codec": "npm:^24.3.0"
-    "@taquito/michelson-encoder": "npm:^24.3.0"
-    "@taquito/rpc": "npm:^24.3.0"
-    "@taquito/signer": "npm:^24.3.0"
-    "@taquito/utils": "npm:^24.3.0"
+    "@noble/hashes": "npm:2.4.0"
+    "@taquito/core": "npm:^25.2.0"
+    "@taquito/http-utils": "npm:^25.2.0"
+    "@taquito/local-forging": "npm:^25.2.0"
+    "@taquito/michel-codec": "npm:^25.2.0"
+    "@taquito/michelson-encoder": "npm:^25.2.0"
+    "@taquito/rpc": "npm:^25.2.0"
+    "@taquito/signer": "npm:^25.2.0"
+    "@taquito/utils": "npm:^25.2.0"
     bignumber.js: "npm:^10.0.2"
     rxjs: "npm:^7.8.2"
-  checksum: 10c0/ec3dadc159475b3c47edec39d233463896882fd4089e91972830fab4b90a6ff38365267267d8d540884a837f00c8f744f6a12babc3d250b2fa18624db11171d7
+  checksum: 10c0/d67dfc6563b0343a25f6a8fe7af1dd345f79fba771d82e9afd1dafb3ff801179b108712f94a8e6015a7cedd773dab6201c76ecdad2e1cdd3f5e24215b0be7d8f
   languageName: node
   linkType: hard
 
-"@taquito/tzip12@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/tzip12@npm:24.3.0"
+"@taquito/tzip12@npm:25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/tzip12@npm:25.2.0"
   dependencies:
-    "@taquito/core": "npm:^24.3.0"
-    "@taquito/michelson-encoder": "npm:^24.3.0"
-    "@taquito/taquito": "npm:^24.3.0"
-    "@taquito/tzip16": "npm:^24.3.0"
-    "@taquito/utils": "npm:^24.3.0"
+    "@taquito/core": "npm:^25.2.0"
+    "@taquito/michelson-encoder": "npm:^25.2.0"
+    "@taquito/taquito": "npm:^25.2.0"
+    "@taquito/tzip16": "npm:^25.2.0"
+    "@taquito/utils": "npm:^25.2.0"
     bignumber.js: "npm:^10.0.2"
-  checksum: 10c0/46fac063010f2374d41de8a9f03951adb441a45aafec444401489954a231a353fbfdf8f7ed16de0d2da7478ec0882f1b7b5bc56085dde00dddaf2c4907ba793b
+  checksum: 10c0/d08005b19a2c75b98164d1a728f57bd3f1c0acb58325a8303444f5d3b4c3032e070a8ca53546b198414e9cd5bf5699f1c0b3752155811801b1e5d4a536b15149
   languageName: node
   linkType: hard
 
-"@taquito/tzip16@npm:^24.0.1, @taquito/tzip16@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/tzip16@npm:24.3.0"
+"@taquito/tzip16@npm:25.2.0, @taquito/tzip16@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/tzip16@npm:25.2.0"
   dependencies:
-    "@taquito/core": "npm:^24.3.0"
-    "@taquito/http-utils": "npm:^24.3.0"
-    "@taquito/michelson-encoder": "npm:^24.3.0"
-    "@taquito/rpc": "npm:^24.3.0"
-    "@taquito/taquito": "npm:^24.3.0"
-    "@taquito/utils": "npm:^24.3.0"
+    "@taquito/core": "npm:^25.2.0"
+    "@taquito/http-utils": "npm:^25.2.0"
+    "@taquito/michelson-encoder": "npm:^25.2.0"
+    "@taquito/rpc": "npm:^25.2.0"
+    "@taquito/taquito": "npm:^25.2.0"
+    "@taquito/utils": "npm:^25.2.0"
     bignumber.js: "npm:^10.0.2"
     crypto-js: "npm:^4.2.0"
-  checksum: 10c0/175a42c2ed8d973438bdc2df0db4736e91bddcbedf05dd100dc8d9ce8c507d42c7b87745560b29c4c3b0691550215128e24e08c81eadad550c52d9c506ac0795
+  checksum: 10c0/a41a4bb24221c627dec7cd35d03cbf10a7be69d96ca4439a8a2ee4125f7996bbbcf7be8165b8fffe9c06c4af61da1c8bde4b5f8f57d343708e56d0ec6dd3e579
   languageName: node
   linkType: hard
 
-"@taquito/utils@npm:^24.2.0, @taquito/utils@npm:^24.3.0":
-  version: 24.3.0
-  resolution: "@taquito/utils@npm:24.3.0"
+"@taquito/utils@npm:25.2.0, @taquito/utils@npm:^25.2.0":
+  version: 25.2.0
+  resolution: "@taquito/utils@npm:25.2.0"
   dependencies:
-    "@noble/curves": "npm:^1.9.7"
-    "@noble/hashes": "npm:^2.0.1"
-    "@taquito/core": "npm:^24.3.0"
-    "@types/bs58check": "npm:^2.1.2"
+    "@noble/curves": "npm:2.4.0"
+    "@noble/hashes": "npm:2.4.0"
+    "@noble/post-quantum": "npm:0.7.1"
+    "@taquito/core": "npm:^25.2.0"
     bignumber.js: "npm:^10.0.2"
-    blakejs: "npm:^1.2.1"
-    bs58check: "npm:^3.0.1"
-    buffer: "npm:^6.0.3"
-    typedarray-to-buffer: "npm:^4.0.0"
-  checksum: 10c0/3a3ae1d3814b7824497cdb40dda1146a3c06301308b4729ad1ec300a3ee87600061fd95cc8ba9f51a254086f0a4794c00d6bbe8164ae58cac9d172e1dc31625d
+    bs58check: "npm:^4.0.0"
+  checksum: 10c0/f9f22a07f14e6652bddbb59e59a19799d0b1b6ce2f29f35615a3e96082760d1e05cf0eaa2a2d98c802646f2076b51eb0c661290530d752d8582ff333e2358548
   languageName: node
   linkType: hard
 
@@ -5587,7 +5483,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/bn.js@npm:^5.1.5":
+"@types/bn.js@npm:^5.2.0":
   version: 5.2.0
   resolution: "@types/bn.js@npm:5.2.0"
   dependencies:
@@ -5596,38 +5492,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/bs58check@npm:^2.1.2":
-  version: 2.1.2
-  resolution: "@types/bs58check@npm:2.1.2"
+"@types/chrome@npm:^0.3.7":
+  version: 0.3.9
+  resolution: "@types/chrome@npm:0.3.9"
   dependencies:
-    "@types/node": "npm:*"
-  checksum: 10c0/2bab957020229dd0b2790ba970158899809108afee30ac334371612dd9e7bf73b3c39a7944c6b3d6b0464a0c44495e15c036dbc38c0f589cc3c3f8f03a246ec4
-  languageName: node
-  linkType: hard
-
-"@types/chrome@npm:^0.1.40":
-  version: 0.1.43
-  resolution: "@types/chrome@npm:0.1.43"
-  dependencies:
-    "@types/filesystem": "npm:*"
     "@types/har-format": "npm:*"
-  checksum: 10c0/ee9bf6c81b8621f87582ad02e4193a18e94775d6e13bf9012c925101fdc014baba1edf81b0fe220b006d69088b1ac6eb64ac37386c6948ccea4f7dcff5ed5aa2
-  languageName: node
-  linkType: hard
-
-"@types/filesystem@npm:*":
-  version: 0.0.36
-  resolution: "@types/filesystem@npm:0.0.36"
-  dependencies:
-    "@types/filewriter": "npm:*"
-  checksum: 10c0/3ebec32f0494b0a2612187d148e9f253ff55672c53f566d9a1e6d891eb6e2372df93c252b594b2775bc53e6660c4c37fdb05dc1b26e72b60a31010da8e1f7317
-  languageName: node
-  linkType: hard
-
-"@types/filewriter@npm:*":
-  version: 0.0.33
-  resolution: "@types/filewriter@npm:0.0.33"
-  checksum: 10c0/363ef9a658a961ceae04f52934562e4ebdcdc3a2564dd8544f593d77113c16574938b6ba4fea0bee418c37bda0668c1e03dfedb6adf00d55853f51fb3a59247b
+  checksum: 10c0/d1b779dee95f2bf36ccf0980aefa77c4855fdb6a9049faaca8811f61327fef2ff8d4f8ad57b92236b891896ab684cd681f7ffcb6545f3ac3d50825a22292eeca
   languageName: node
   linkType: hard
 
@@ -7307,7 +7177,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"blakejs@npm:1.2.1, blakejs@npm:^1.2.1":
+"blakejs@npm:1.2.1":
   version: 1.2.1
   resolution: "blakejs@npm:1.2.1"
   checksum: 10c0/c284557ce55b9c70203f59d381f1b85372ef08ee616a90162174d1291a45d3e5e809fdf9edab6e998740012538515152471dc4f1f9dbfa974ba2b9c1f7b9aad7
@@ -7325,6 +7195,13 @@ __metadata:
   version: 5.2.2
   resolution: "bn.js@npm:5.2.2"
   checksum: 10c0/cb97827d476aab1a0194df33cd84624952480d92da46e6b4a19c32964aa01553a4a613502396712704da2ec8f831cf98d02e74ca03398404bd78a037ba93f2ab
+  languageName: node
+  linkType: hard
+
+"bn.js@npm:^5.2.5":
+  version: 5.2.5
+  resolution: "bn.js@npm:5.2.5"
+  checksum: 10c0/4c47bcb261950086a9d5d311bea97197b5950703e0a80caf6e226f3bb049954a864c80b0fca7f70149c74c2e255cb4a63d0da2c425d7b15f9051a042a4e12095
   languageName: node
   linkType: hard
 
@@ -7398,7 +7275,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"broadcast-channel@npm:^7.3.0":
+"broadcast-channel@npm:^7.4.0":
   version: 7.4.0
   resolution: "broadcast-channel@npm:7.4.0"
   dependencies:
@@ -7533,7 +7410,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bs58check@npm:4.0.0":
+"bs58check@npm:4.0.0, bs58check@npm:^4.0.0":
   version: 4.0.0
   resolution: "bs58check@npm:4.0.0"
   dependencies:
@@ -9618,7 +9495,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"fast-text-encoding@npm:1.0.6, fast-text-encoding@npm:^1.0.6":
+"fast-text-encoding@npm:1.0.6":
   version: 1.0.6
   resolution: "fast-text-encoding@npm:1.0.6"
   checksum: 10c0/e1d0381bda229c92c7906f63308f3b9caca8c78b732768b1ee16f560089ed21bc159bbe1434138ccd3815931ec8d4785bdade1ad1c45accfdf27ac6606ac67d2
@@ -11667,13 +11544,6 @@ __metadata:
   version: 1.0.1
   resolution: "json-stable-stringify-without-jsonify@npm:1.0.1"
   checksum: 10c0/cb168b61fd4de83e58d09aaa6425ef71001bae30d260e2c57e7d09a5fd82223e2f22a042dedaab8db23b7d9ae46854b08bb1f91675a8be11c5cffebef5fb66a5
-  languageName: node
-  linkType: hard
-
-"json-stringify-safe@npm:^5.0.1":
-  version: 5.0.1
-  resolution: "json-stringify-safe@npm:5.0.1"
-  checksum: 10c0/7dbf35cd0411d1d648dceb6d59ce5857ec939e52e4afc37601aa3da611f0987d5cee5b38d58329ceddf3ed48bd7215229c8d52059ab01f2444a338bf24ed0f37
   languageName: node
   linkType: hard
 
@@ -15922,8 +15792,8 @@ react-native-randombytes@madfish-solutions/react-native-randombytes:
     "@babel/runtime": "npm:^7.25.0"
     "@dicebear/bottts": "npm:^9.3.0"
     "@dicebear/core": "npm:^9.4.2"
-    "@ecadlabs/beacon-sdk": "npm:4.8.5-ecad"
-    "@ecadlabs/beacon-transport-walletconnect": "npm:4.8.5-ecad"
+    "@ecadlabs/beacon-sdk": "npm:4.9.0-ecad"
+    "@ecadlabs/beacon-transport-walletconnect": "npm:4.9.0-ecad"
     "@gorhom/bottom-sheet": "npm:^5"
     "@gorhom/portal": "npm:^1.0.14"
     "@jitsu/sdk-js": "madfish-solutions/jitsu-js#87c49de334f5747952f7beda573b95ceb5d86903"
@@ -15954,14 +15824,14 @@ react-native-randombytes@madfish-solutions/react-native-randombytes:
     "@reown/walletkit": "npm:^1.5.6"
     "@sentry/react-native": "npm:^7.8.0"
     "@shopify/flash-list": "npm:^2.3.1"
-    "@taquito/local-forging": "npm:^24.3.0"
-    "@taquito/michel-codec": "npm:^24.3.0"
-    "@taquito/rpc": "npm:^24.3.0"
-    "@taquito/signer": "npm:^24.3.0"
-    "@taquito/taquito": "npm:^24.3.0"
-    "@taquito/tzip12": "npm:^24.3.0"
-    "@taquito/tzip16": "npm:^24.3.0"
-    "@taquito/utils": "npm:^24.3.0"
+    "@taquito/local-forging": "npm:25.2.0"
+    "@taquito/michel-codec": "npm:25.2.0"
+    "@taquito/rpc": "npm:25.2.0"
+    "@taquito/signer": "npm:25.2.0"
+    "@taquito/taquito": "npm:25.2.0"
+    "@taquito/tzip12": "npm:25.2.0"
+    "@taquito/tzip16": "npm:25.2.0"
+    "@taquito/utils": "npm:25.2.0"
     "@temple-wallet/wallet-address-validator": "npm:^0.4.4"
     "@temple-wallet/youves-sdk": "npm:2.0.0-beta.1"
     "@testing-library/react-hooks": "npm:^8.0.1"
