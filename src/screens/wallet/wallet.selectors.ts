@@ -1,6 +1,7 @@
 export enum WalletSelectors {
   accountDropdownButton = 'Wallet/Account Dropdown Button',
   tokenList = 'Wallet/Token List',
+  tokenItem = 'Wallet/Token Item',
   scanQRButton = 'Wallet/Scan QR Button',
   addAddressButton = 'Wallet (Contact Modal)/Add Address Button',
   accountDropdown = 'Wallet (Contact Modal)/Account Dropdown',
