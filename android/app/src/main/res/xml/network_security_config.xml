@@ -1,14 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- This name has no DNS record. The perf proxy answers it with the mitmproxy CA. -->
-    <domain-config>
-        <domain includeSubdomains="true">madfish.xyz</domain>
-        <domain includeSubdomains="true">templewallet.com</domain>
-        <domain includeSubdomains="true">tzkt.io</domain>
-        <domain includeSubdomains="true">objkt.com</domain>
-        <trust-anchors>
-            <certificates src="system" />
-            <certificates src="user" />
-        </trust-anchors>
-    </domain-config>
 </network-security-config>

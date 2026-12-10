@@ -5,15 +5,4 @@
         <domain includeSubdomains="false">10.0.2.2</domain>
         <domain includeSubdomains="false">10.0.3.2</domain>
     </domain-config>
-    <!-- This name has no DNS record. The perf proxy answers it with the mitmproxy CA. -->
-    <domain-config>
-        <domain includeSubdomains="true">madfish.xyz</domain>
-        <domain includeSubdomains="true">templewallet.com</domain>
-        <domain includeSubdomains="true">tzkt.io</domain>
-        <domain includeSubdomains="true">objkt.com</domain>
-        <trust-anchors>
-            <certificates src="system" />
-            <certificates src="user" />
-        </trust-anchors>
-    </domain-config>
 </network-security-config>
