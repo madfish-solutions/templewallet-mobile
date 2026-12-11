@@ -6,18 +6,18 @@ throttled. The warm-up pass remembers those requests and fetches them again
 after the app has stopped, one at a time, so the measured run replays a
 complete set.
 
-    TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
+    TW_API_CACHE_FILL=1 python3 api-cache.py --serve
     # run the import once, leave the app idle, then:
     python3 api-cache.py --fill
-    # measured runs, fill off:
-    mitmdump -s api-cache.py
+    # measured runs, fill off. --serve starts mitmdump again if it exits:
+    python3 api-cache.py --serve
     # TW_API_CACHE is read from .env.perf when it is not already set.
 
 Only GET and POST to the wallet APIs are stored. Every other connection,
-including chromewebstore.google.com, is tunneled without decryption.
-Websocket handshakes are left alone. dexes-api-mainnet.stage.madfish.xyz has
-no DNS record, so its block socket is answered on this machine instead of
-CONNECT returning 502.
+including the Mac's own traffic while the iOS simulator uses this proxy, is
+tunneled without decryption. dexes-api-mainnet.stage.madfish.xyz has no DNS
+record, so its block socket is answered on this machine instead of CONNECT
+returning 502.
 
 Running counters are written to stats.json in the cache directory: hits,
 recorded, throttled, and httpErrors.
@@ -27,7 +27,11 @@ import base64
 import hashlib
 import json
 import os
+import re
+import shutil
+import signal
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -78,6 +82,63 @@ DROP_HEADERS = ("content-encoding", "content-length", "nel", "report-to", "alt-s
 FILL_HEADERS = ("accept", "content-type", "origin", "referer", "user-agent")
 FILL_DRAIN_MS = 3 * 60 * 1000
 PENDING_NAME = "pending.json"
+
+
+def _decrypt_host(host: str) -> bool:
+    name = host.lower().rstrip(".").split("%")[0]
+    if name == DEAD_BLOCK_HOST:
+        return True
+    candidate = name if ":" in name else f"{name}:443"
+    return any(re.search(pattern, candidate, re.IGNORECASE) for pattern in ALLOW_HOSTS)
+
+
+def serve():
+    """Run mitmdump and start it again when it exits. Ctrl-C stops both."""
+    mitmdump = shutil.which("mitmdump")
+    if not mitmdump:
+        print("mitmdump was not found on PATH.", file=sys.stderr)
+        return 1
+    extra = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    command = [mitmdump, "-s", str(Path(__file__).resolve()), *extra]
+    stopping = False
+
+    def stop(_signum, _frame):
+        nonlocal stopping
+        stopping = True
+
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+    fast_failures = 0
+    while not stopping:
+        print("Starting mitmdump.", flush=True)
+        started = time.monotonic()
+        process = subprocess.Popen(command)
+        code = 0
+        while True:
+            try:
+                code = process.wait(timeout=0.5)
+                break
+            except subprocess.TimeoutExpired:
+                if stopping:
+                    process.send_signal(signal.SIGINT)
+                    try:
+                        process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait(timeout=5)
+                    return 0
+        if stopping:
+            return code
+        if time.monotonic() - started < 2:
+            fast_failures += 1
+            if fast_failures >= 5:
+                print("mitmdump failed at startup. Stopped restarting it.", file=sys.stderr)
+                return code
+        else:
+            fast_failures = 0
+        print(f"mitmdump exited ({code}). Starting it again.", flush=True)
+        time.sleep(0.5)
+    return 0
 
 
 def _read_exact(conn, size):
@@ -315,9 +376,12 @@ def fill_pending(directory: Path, max_ms: int = FILL_DRAIN_MS):
 
 
 def main():
+    if "--serve" in sys.argv:
+        return serve()
     if "--fill" not in sys.argv:
-        print("Warm-up: TW_API_CACHE_FILL=1 mitmdump -s api-cache.py", file=sys.stderr)
+        print("Warm-up: TW_API_CACHE_FILL=1 python3 api-cache.py --serve", file=sys.stderr)
         print("Then, with the app idle: python3 api-cache.py --fill", file=sys.stderr)
+        print("Measured runs: python3 api-cache.py --serve", file=sys.stderr)
         return 2
     fill_pending(Path(os.environ.get("TW_API_CACHE", "api-cache")))
     return 0
@@ -328,6 +392,7 @@ if __name__ == "__main__":
 
 from mitmproxy import ctx
 from mitmproxy import http
+from mitmproxy.proxy.layers.tcp import TCPLayer
 
 
 class ApiCache:
@@ -364,6 +429,17 @@ class ApiCache:
             ctx.log.info("Warm-up fill is on. Throttled answers are fetched again by: python3 api-cache.py --fill")
         self._write_stats()
 
+    def next_layer(self, nextlayer):
+        # The iOS simulator uses the Mac proxy, so this process also sees Cursor,
+        # Chrome, and other local apps. Decrypting their websockets crashes mitmdump.
+        server = nextlayer.context.server.address
+        if not server or server[0] in {"127.0.0.1", "::1", "localhost"} or _decrypt_host(server[0]):
+            return
+        if any(type(layer).__name__ in {"ClientTLSLayer", "ServerTLSLayer"} for layer in nextlayer.context.layers):
+            return
+        if not isinstance(nextlayer.layer, TCPLayer):
+            nextlayer.layer = TCPLayer(nextlayer.context, ignore=True)
+
     def tls_established_client(self, data):
         # The leaf certificate is already built from the name the app dialed.
         # Rewriting earlier would also put 127.0.0.1 on that certificate.
@@ -392,6 +468,8 @@ class ApiCache:
             return
 
         status = flow.response.status_code
+        if status == 101:
+            return
         if status == 429 or status >= 500:
             if status == 429:
                 self.throttled += 1
@@ -476,6 +554,10 @@ class ApiCache:
         if host in WEBSITE_HOSTS or host == DEAD_BLOCK_HOST or not any(part in host for part in CACHEABLE_HOST):
             return None
         if request.method not in ("GET", "POST"):
+            return None
+        # A websocket upgrade has to reach the real server. Replaying the 101
+        # leaves no server connection, and the next close crashes mitmdump.
+        if "websocket" in request.headers.get("upgrade", "").lower() or "sec-websocket-key" in request.headers:
             return None
         path = urlparse(request.url).path
         if path == "/ws" or path.startswith("/ws/"):

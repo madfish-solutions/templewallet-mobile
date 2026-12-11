@@ -5,9 +5,11 @@
 //
 // Argument parsing, release builds, Maestro, and the probes live in the compare-*.mjs files.
 // Start the proxy first. TW_API_CACHE is read from .env.perf:
-//   TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
+//   TW_API_CACHE_FILL=1 python3 api-cache.py --serve
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import dotenv from 'dotenv';
@@ -65,6 +67,48 @@ const ctx = {
 };
 ctx.cacheDir = path.resolve(process.env.TW_API_CACHE ?? path.join(ctx.dir, 'api-cache'));
 
+const PROXY_PORT = 8080;
+
+const proxyListening = () =>
+  new Promise(resolve => {
+    const socket = net.connect({ host: '127.0.0.1', port: PROXY_PORT });
+    const finish = up => {
+      socket.destroy();
+      resolve(up);
+    };
+    socket.setTimeout(400);
+    socket.once('connect', () => finish(true));
+    socket.once('timeout', () => finish(false));
+    socket.once('error', () => finish(false));
+  });
+
+// A comparison needs the cache proxy for the whole run. --serve starts mitmdump
+// again when Mac traffic makes it exit. An already listening proxy is left as it is.
+const ensureProxy = async () => {
+  if (await proxyListening()) return;
+  fs.mkdirSync(path.join(root, 'perf', 'out'), { recursive: true });
+  const logPath = path.join(root, 'perf', 'out', 'mitmdump.log');
+  const log = fs.openSync(logPath, 'a');
+  const env = { ...process.env };
+  delete env.TW_API_CACHE_FILL;
+  const child = spawn('python3', [path.join(root, 'api-cache.py'), '--serve'], {
+    cwd: root,
+    detached: true,
+    stdio: ['ignore', log, log],
+    env
+  });
+  child.unref();
+  const deadline = Date.now() + 15000;
+  while (Date.now() < deadline) {
+    if (await proxyListening()) {
+      process.stdout.write(`API cache proxy was not listening. Started it; log: ${logPath}\n`);
+      return;
+    }
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
+  throw new Error(`API cache proxy did not start on port ${PROXY_PORT}. See ${logPath}`);
+};
+
 const bootedIosSimulators = async () => {
   const listed = await run('xcrun', ['simctl', 'list', 'devices', 'booted'], { cwd: root, quiet: true });
   if (listed.status !== 0) throw new Error('Could not list booted iOS simulators');
@@ -72,6 +116,7 @@ const bootedIosSimulators = async () => {
 };
 
 const main = async () => {
+  await ensureProxy();
   if (ctx.platform === 'ios') {
     ctx.maestroDevice = process.env.MAESTRO_DEVICE || process.env.HERMES_DEVICE || '';
     if (!ctx.maestroDevice) {

@@ -37,7 +37,7 @@ The comparison replays wallet API answers from a cache. Install the binaries fro
 
 6. Turn on full trust for that same CA under Settings → General → About → Certificate Trust Settings.
 
-Turn the Mac proxy off when you are finished. While it is on, traffic from this computer goes through mitmproxy as well.
+Turn the Mac proxy off when you are finished. While it is on, traffic from this computer goes through mitmproxy as well. Wallet API hosts are decrypted. Every other host, including those Mac apps, is tunneled with its own certificate. `python3 api-cache.py --serve` starts `mitmdump` again if that process exits. A comparison starts the same command when nothing is listening on port 8080.
 
 **Android emulator.** The emulator has its own network settings. Start the emulator you will use for the tests, open its current network details, and edit that connection. Set a manual proxy to the computer's address on the local network and port `8080`. Save, open Chrome in the emulator at `http://mitm.it`, and follow the Android instructions.
 
@@ -49,8 +49,8 @@ Before running tests on Android simulator, set up screen lock at least with PIN.
 
 ```bash
 # Point mitmproxy at the cache, with the warm-up fill on, and leave it running.
-# TW_API_CACHE is read from .env.perf.
-TW_API_CACHE_FILL=1 mitmdump -s api-cache.py
+# TW_API_CACHE is read from .env.perf. --serve starts mitmdump again if it exits.
+TW_API_CACHE_FILL=1 python3 api-cache.py --serve
 
 # Replace TW-2411-only-add-tests-selectors with $(git merge-base HEAD development) when all necessary selectors appear there
 yarn perf --platform android base=TW-2411-only-add-tests-selectors mine=.
