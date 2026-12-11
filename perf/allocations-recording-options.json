@@ -1,0 +1,23 @@
+{
+  "Allocations": {
+    "discardEventsForFreedMemory": true,
+    "discardUnrecordedDataUponStop": true,
+    "enableNSZombieDetection": false,
+    "identifyVirtualCppObjects": true,
+    "onlyTrackVMAllocations": false,
+    "recordReferenceCounts": false,
+    "recordedTypes": [
+      { "action": "record", "enabled": true, "match": "contains", "type": "*" },
+      { "action": "ignore", "enabled": false, "match": "hasPrefix", "type": "NS" },
+      { "action": "ignore", "enabled": false, "match": "hasPrefix", "type": "CF" },
+      { "action": "ignore", "enabled": false, "match": "hasPrefix", "type": "Malloc" }
+    ]
+  },
+  "Points of Interest": {
+    "excludeOSLogs": false
+  },
+  "VM Tracker": {
+    "automaticSnapshotEnabled": false,
+    "snapshotIntervalInSeconds": 3
+  }
+}

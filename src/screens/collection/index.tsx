@@ -12,8 +12,10 @@ import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { CollectionItemInterface } from 'src/token/interfaces/collectible-interfaces.interface';
 import { isDefined } from 'src/utils/is-defined';
+import { setTestID } from 'src/utils/test-id.utils';
 
 import { CollectionCollectibleItem } from './collection-collectible-item';
+import { CollectionSelectors } from './selectors';
 import { useCollectionStyles, useCollectionClosingComponentStyles } from './styles';
 import { useCollectionItemsLoading } from './use-items-loading';
 import { ITEM_WIDTH, GAP_SIZE } from './utils';
@@ -53,10 +55,16 @@ export const Collection = memo(() => {
   const snapToInterval = useMemo(() => formatSize(ITEM_WIDTH) + formatSize(GAP_SIZE), []);
 
   const renderItem: ListRenderItem<CollectionItemInterface> = useCallback(
-    ({ item }) => (
-      <CollectionCollectibleItem item={item} collectionContract={collectionContract} accountPkh={tezosAddress} />
+    ({ item, index }) => (
+      <CollectionCollectibleItem
+        item={item}
+        collectionContract={collectionContract}
+        accountPkh={tezosAddress}
+        isFirst={index === 0}
+        isLast={index === collectibles.length - 1}
+      />
     ),
-    [tezosAddress]
+    [tezosAddress, collectibles.length, collectionContract]
   );
 
   const onEndReached = useCallback(() => {
@@ -68,6 +76,7 @@ export const Collection = memo(() => {
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.scrollViewContainer}>
       <FlatList
+        {...setTestID(CollectionSelectors.list)}
         contentContainerStyle={styles.contentContainerStyle}
         data={collectibles}
         renderItem={renderItem}

@@ -14,7 +14,10 @@ import { useCollectibleDetailsSelector } from 'src/store/collectibles/collectibl
 import { DisplayedCollectible } from 'src/utils/assets/types';
 import { formatNumber } from 'src/utils/format-price';
 import { isDefined } from 'src/utils/is-defined';
+import { listPositionTestID, setTestID } from 'src/utils/test-id.utils';
 import { mutezToTz } from 'src/utils/tezos.util';
+
+import { CollectiblesListSelectors } from '../collectibles-list.selectors';
 
 import { Balance } from './balance';
 import { useCollectibleItemStyles } from './styles';
@@ -24,6 +27,8 @@ interface Props {
   size: number;
   showInfo?: boolean;
   style?: StyleProp<ViewStyle>;
+  isFirst?: boolean;
+  isLast?: boolean;
 }
 
 type TezosCollectible = Extract<DisplayedCollectible, { chainKind: TempleChainKind.Tezos }>;
@@ -38,7 +43,7 @@ export const CollectibleItem: FC<Props> = props =>
   );
 
 const TezosCollectibleItem = memo<CommonAdapterProps & { collectible: TezosCollectible }>(
-  ({ collectible, size, showInfo = false, style }) => {
+  ({ collectible, size, showInfo = false, style, isFirst, isLast }) => {
     const navigateToModal = useNavigateToModal();
     const { asset, slug } = collectible;
     const details = useCollectibleDetailsSelector(slug);
@@ -83,13 +88,15 @@ const TezosCollectibleItem = memo<CommonAdapterProps & { collectible: TezosColle
         size={size}
         style={style}
         subtitle={listing ? `Floor: ${listing.floorPriceDisplayed} ${listing.symbol}` : 'Not listed'}
+        isFirst={isFirst}
+        isLast={isLast}
       />
     );
   }
 );
 
 const EvmCollectibleItem = memo<CommonAdapterProps & { collectible: EvmCollectible }>(
-  ({ collectible, size, showInfo = false, style }) => {
+  ({ collectible, size, showInfo = false, style, isFirst, isLast }) => {
     const navigateToModal = useNavigateToModal();
     const { metadata, tokenId, balance, slug, chainId } = collectible;
 
@@ -117,6 +124,8 @@ const EvmCollectibleItem = memo<CommonAdapterProps & { collectible: EvmCollectib
         size={size}
         style={style}
         subtitle="No value"
+        isFirst={isFirst}
+        isLast={isLast}
       />
     );
   }
@@ -133,11 +142,16 @@ interface CollectibleItemViewProps extends Omit<CommonAdapterProps, 'showInfo'> 
 }
 
 const CollectibleItemView = memo<CollectibleItemViewProps>(
-  ({ balance, displayName, image, networkIcon, onPress, showInfo, size, style, subtitle }) => {
+  ({ balance, displayName, image, networkIcon, onPress, showInfo, size, style, subtitle, isFirst, isLast }) => {
     const styles = useCollectibleItemStyles();
 
     return (
-      <TouchableOpacity activeOpacity={0.7} onPress={onPress} style={[styles.root, style, { width: size }]}>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={onPress}
+        style={[styles.root, style, { width: size }]}
+        {...setTestID(listPositionTestID(CollectiblesListSelectors.item, isFirst, isLast))}
+      >
         <View style={[styles.image, { width: size, height: size }]}>
           {image}
           {showInfo && isDefined(balance) ? <Balance balance={balance} /> : null}

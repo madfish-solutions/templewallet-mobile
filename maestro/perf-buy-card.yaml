@@ -1,0 +1,50 @@
+# Types a card amount, opens the provider page, and closes it. The payment stays unfinished.
+appId: ${APP_ID}
+name: Prepare card buy
+---
+- tapOn:
+    id: "Buy/Buy with Credit Card"
+- extendedWaitUntil:
+    visible:
+      id: "Top up asset amount input/Amount input"
+    timeout: 30000
+- tapOn:
+    id: "Top up asset amount input/Amount input"
+- inputText: "100"
+- pressKey: Enter
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "android:id/input_method_nav_back"
+          commands:
+            - back
+- scrollUntilVisible:
+    element:
+      id: "Buy with credit card/Quote.*"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- extendedWaitUntil:
+    visible:
+      id: "Buy with credit card/Quote ready"
+    timeout: 60000
+- tapOn:
+    id: "Buy with credit card/Submit button"
+- extendedWaitUntil:
+    visible:
+      id: "Header/Close Button"
+    timeout: 60000
+- tapOn:
+    id: "Header/Close Button"
+- tapOn:
+    id: "Header/Back Button"
+- tapOn:
+    id: "Header/Back Button"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Token List"
+    timeout: 30000

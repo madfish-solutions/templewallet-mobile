@@ -1,0 +1,48 @@
+# Types a crypto amount, opens the deposit step, and cancels it. No funds are sent.
+appId: ${APP_ID}
+name: Prepare crypto buy
+---
+- tapOn:
+    id: "Wallet/Buy Button"
+- tapOn:
+    id: "Buy/Buy with Crypto"
+- extendedWaitUntil:
+    visible:
+      id: "Top up asset amount input/Amount input"
+    timeout: 30000
+- tapOn:
+    id: "Top up asset amount input/Amount input"
+- inputText: "0.01"
+- pressKey: Enter
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "android:id/input_method_nav_back"
+          commands:
+            - back
+- scrollUntilVisible:
+    element:
+      id: "TopUp/Exolix/Step1/Quote.*"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- extendedWaitUntil:
+    visible:
+      id: "TopUp/Exolix/Step1/Quote Ready"
+    timeout: 60000
+- tapOn:
+    id: "TopUp/Exolix/Step1/TopUpButton"
+- scrollUntilVisible:
+    element:
+      id: "TopUp/Exolix/Step2/CancelButton"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- tapOn:
+    id: "TopUp/Exolix/Step2/CancelButton"
+- tapOn:
+    id: "Header/Back Button"

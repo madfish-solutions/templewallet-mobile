@@ -1,0 +1,13 @@
+# The return trip. A new Maestro process starts here after the scroll down.
+# This file runs again until the start of the list is on screen.
+appId: ${APP_ID}
+name: Scroll collectibles up
+---
+- runScript: list-scroll-speed.js
+- scrollUntilVisible:
+    element:
+      id: "Collectibles/Item/First|Collectibles/Item/Only"
+    direction: UP
+    timeout: 600000
+    speed: ${output.listScrollSpeed}
+    waitToSettleTimeoutMs: 0

@@ -1,0 +1,13 @@
+# One direction. The driver dies after about ten minutes, so the way back is a
+# separate process. This file runs again until the end of the list is on screen.
+appId: ${APP_ID}
+name: Scroll collectibles down
+---
+- runScript: list-scroll-speed.js
+- scrollUntilVisible:
+    element:
+      id: "Collectibles/Item/Last|Collectibles/Item/Only"
+    direction: DOWN
+    timeout: 600000
+    speed: ${output.listScrollSpeed}
+    waitToSettleTimeoutMs: 0

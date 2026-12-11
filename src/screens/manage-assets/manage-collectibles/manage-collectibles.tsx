@@ -17,13 +17,14 @@ import {
   useCurrentAccountCollectibles,
   useCurrentAccountEvmManageAssets
 } from 'src/utils/assets/hooks';
+import { listPositionTestID, setTestID } from 'src/utils/test-id.utils';
 import { isOwnedOrManual } from 'src/utils/tezos.util';
 
 import { ManageAssetsItem } from '../manage-assets-item/manage-assets-item';
 import { useManageAssetsStyles } from '../manage-assets.styles';
+import { ManageAssetsSelectors } from '../selectors';
 
 const keyExtractor = (item: ManageAsset) => (isEvmManageAsset(item) ? item.assetKey : getTokenSlug(item));
-const renderItem: ListRenderItem<ManageAsset> = ({ item }) => <ManageAssetsItem asset={item} />;
 
 const ListEmptyComponent = <DataPlaceholder text="No collectibles matching search criteria were found" />;
 
@@ -44,6 +45,19 @@ export const ManageCollectibles = memo(() => {
   const handleScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setIsScrolled(event.nativeEvent.contentOffset.y > 0);
   }, []);
+  const renderItem: ListRenderItem<ManageAsset> = useCallback(
+    ({ item, index }) => (
+      <ManageAssetsItem
+        asset={item}
+        testID={listPositionTestID(
+          ManageAssetsSelectors.collectiblesItem,
+          index === 0,
+          index === filteredAssetsList.length - 1
+        )}
+      />
+    ),
+    [filteredAssetsList.length]
+  );
 
   return (
     <>
@@ -62,6 +76,7 @@ export const ManageCollectibles = memo(() => {
         contentContainerStyle={styles.contentContainerStyle}
         ListEmptyComponent={ListEmptyComponent}
         onScroll={handleScroll}
+        {...setTestID(ManageAssetsSelectors.collectiblesList)}
       />
     </>
   );

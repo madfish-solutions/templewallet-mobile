@@ -1,0 +1,35 @@
+# Scrolls the watch-only activity until the bottom loader appears, three times.
+appId: ${APP_ID}
+name: Scroll activity
+---
+- tapOn:
+    id: "Tab/Wallet"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Activity Button"
+    timeout: 30000
+- tapOn:
+    id: "Wallet/Activity Button"
+- extendedWaitUntil:
+    visible:
+      id: "Activity/List"
+    timeout: 30000
+# Swipes start at the screen center, above the tab bar, and stop when the footer loader appears.
+- repeat:
+    times: 3
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "Activity/Load More"
+          direction: DOWN
+          timeout: 120000
+      - extendedWaitUntil:
+          notVisible:
+            id: "Activity/Load More"
+          timeout: 60000
+- tapOn:
+    id: "Header/Back Button"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Token List"
+    timeout: 30000
