@@ -8,9 +8,12 @@ import { ButtonsFloatingContainer } from 'src/components/button/buttons-floating
 import { Divider } from 'src/components/divider/divider';
 import { InterfaceDisclaimer } from 'src/components/interface-disclaimer/interface-disclaimer';
 import { ScreenContainer } from 'src/components/screen-container/screen-container';
+import { AccountTypeEnum } from 'src/enums/account-type.enum';
 import { FormAssetAmountInput } from 'src/form/form-asset-amount-input/form-asset-amount-input';
 import { AssetInterface } from 'src/interfaces/asset.interface';
+import { useAccount } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
+import { showWatchOnlyAccountToast } from 'src/toast/error-toast.utils';
 
 import { SwapInputAssetAmountInput, SwapOutputAssetAmountInput } from '../components/swap-asset-amount-input';
 import { SwapDirectionButton } from '../components/swap-direction-button';
@@ -53,6 +56,7 @@ export const BaseSwapForm = <TAsset extends AssetInterface>({
   onSubmit
 }: Props<TAsset>) => {
   const styles = useSwapFormStyles();
+  const isWatchOnly = useAccount()?.type === AccountTypeEnum.WATCH_ONLY_DEBUG;
   const fromProps = {
     ...inputProps,
     label: 'From',
@@ -96,10 +100,11 @@ export const BaseSwapForm = <TAsset extends AssetInterface>({
       </ScreenContainer>
       <ButtonsFloatingContainer style={styles.buttonContainer}>
         <ButtonLargePrimary
-          disabled={submitDisabled || swapParamsAreLoading}
+          disabled={isWatchOnly || submitDisabled || swapParamsAreLoading}
           title="Swap"
           isLoading={swapParamsAreLoading}
           onPress={onSubmit}
+          onDisabledPress={isWatchOnly ? showWatchOnlyAccountToast : undefined}
           testID={SwapFormSelectors.swapButton}
         />
       </ButtonsFloatingContainer>

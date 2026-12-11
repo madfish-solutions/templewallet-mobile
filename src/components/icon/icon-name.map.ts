@@ -61,7 +61,6 @@ import FileUploadIcon from './assets/file-upload.svg';
 import GHighIcon from './assets/g-high.svg';
 import GLowIcon from './assets/g-low.svg';
 import GMidIcon from './assets/g-mid.svg';
-import GearIcon from './assets/gear.svg';
 import GearsIcon from './assets/gears.svg';
 import GlobeIcon from './assets/globe.svg';
 import GoogleDriveNativeIcon from './assets/google-drive-native.svg';
@@ -233,7 +232,6 @@ export const iconNameMap: Record<IconNameEnum, FC<SvgProps>> = {
   [IconNameEnum.Delegate2]: Delegate2Icon,
   [IconNameEnum.Delegate3]: Delegate3Icon,
   [IconNameEnum.Delegate4]: Delegate4Icon,
-  [IconNameEnum.Gear]: GearIcon,
   [IconNameEnum.Link]: LinkIcon,
   [IconNameEnum.Success]: SuccessIcon,
   [IconNameEnum.RetryIcon]: RetryIcon,
