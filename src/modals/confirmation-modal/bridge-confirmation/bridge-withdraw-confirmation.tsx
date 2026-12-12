@@ -59,7 +59,8 @@ export const BridgeWithdrawConfirmation = ({ amountMutez, receiveMutez, feeRate 
   const { isSubmitting, submit } = useEvmTransactionSubmission({
     chainId: ETHERLINK_MAINNET_CHAIN_ID,
     sourceAddress: evmAddress,
-    request
+    request,
+    recordAsSend: false
   });
   const confirmAction = useEvmConfirmAction({ feeState, isSubmitting, submit, onConfirm: handleConfirm });
 

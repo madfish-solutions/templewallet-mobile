@@ -31,6 +31,7 @@ import {
   validateSwapAssets
 } from 'src/utils/evm/swap.utils';
 import { showEvmTransactionSuccessToast } from 'src/utils/evm/transaction-toast.utils';
+import { recordQualifyingSuccess } from 'src/utils/in-app-review/record-qualifying-success';
 
 import { EvmSwapConfirmationModalParams } from '../confirmation-modal.params';
 
@@ -186,6 +187,7 @@ export const useEvmSwapConfirmation = (params: EvmSwapConfirmationModalParams) =
       } catch {
         showErrorToast({ description: 'The swap is confirmed. Cannot refresh the balances.' });
       }
+      recordQualifyingSuccess('swap');
     }
   };
 

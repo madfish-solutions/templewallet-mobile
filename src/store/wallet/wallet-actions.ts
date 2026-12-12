@@ -4,6 +4,7 @@ import { Account } from 'src/interfaces/account.interfaces';
 import { SendAssetActionPayloadInterface } from 'src/interfaces/send-asset-action-payload.interface';
 import { TezosTokenMetadata } from 'src/token/interfaces/token-metadata.interface';
 import { TezosReadOnlySignerPayload } from 'src/types/tezos-read-only-signer-payload';
+import { QualifyingOperation } from 'src/utils/in-app-review/in-app-review.types';
 
 import { createActions } from '../create-actions';
 
@@ -41,4 +42,5 @@ export const sendAssetActions = createActions<SendAssetActionPayloadInterface, s
 export const waitForOperationCompletionAction = createAction<{
   opHash: string;
   sender: TezosReadOnlySignerPayload;
+  qualifyingOperation?: QualifyingOperation;
 }>('d-apps/WAIT_FOR_OPERATION_COMPLETION');

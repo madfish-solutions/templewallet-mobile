@@ -6,6 +6,7 @@ import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholde
 import { DeadEndBoundaryError } from 'src/components/error-boundary';
 import { LIMIT_NFT_FEATURES } from 'src/config/system';
 import { useInnerScreenProgress } from 'src/hooks/use-inner-screen-progress';
+import { useQualifyingNavigationClose } from 'src/hooks/use-qualifying-navigation-close.hook';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useScreenParams } from 'src/navigator/hooks/use-navigation.hook';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
@@ -28,6 +29,8 @@ const keyExtractor = (item: CollectionItemInterface) => `${item.address}_${item.
 export const Collection = memo(() => {
   const styles = useCollectionStyles();
   const tezosAddress = useAccountAddressForTezos();
+
+  useQualifyingNavigationClose('collection_closed');
 
   if (!tezosAddress) {
     throw new DeadEndBoundaryError();

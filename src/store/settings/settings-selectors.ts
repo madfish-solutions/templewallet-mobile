@@ -64,6 +64,18 @@ export const useIsAnyBackupMadeSelector = () =>
 
 export const useOnRampOverlayStateSelector = () => useSelector(({ settings }) => settings.onRampOverlayState);
 
+export const useApplicationOpenCounterSelector = () =>
+  useSelector(({ settings }) => settings.applicationOpenCounter ?? 0);
+
+export const useQualifyingSuccessCountSelector = () =>
+  useSelector(({ settings }) => settings.qualifyingSuccessCount ?? 0);
+
+export const usePendingReviewOperationSelector = () =>
+  useSelector(({ settings }) => settings.pendingReviewOperation ?? null);
+
+export const useLastReviewRequestedAtSelector = () =>
+  useSelector(({ settings }) => settings.lastReviewRequestedAt ?? null);
+
 export const useIsInAppUpdateAvailableSelector = () => useSelector(({ settings }) => settings.isInAppUpdateAvailable);
 
 export const useIsInAppBrowserEnabledSelector = () => useSelector(({ settings }) => settings.isInAppBrowserEnabled);
