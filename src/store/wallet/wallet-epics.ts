@@ -2,7 +2,7 @@ import { OpKind } from '@taquito/rpc';
 import { ParamsWithKind } from '@taquito/taquito';
 import { BigNumber } from 'bignumber.js';
 import { combineEpics } from 'redux-observable';
-import { EMPTY, from, of } from 'rxjs';
+import { concat, EMPTY, from, of } from 'rxjs';
 import { catchError, delay, map, switchMap, concatMap } from 'rxjs/operators';
 import { ofType, toPayload } from 'ts-action-operators';
 
@@ -17,6 +17,7 @@ import { getAccountAddressForTezos } from 'src/utils/account.utils';
 import { sendErrorAnalyticsEvent } from 'src/utils/analytics/analytics.util';
 import { MS_IN_SECOND } from 'src/utils/date.utils';
 import { withUserAnalyticsCredentials } from 'src/utils/error-analytics-data.utils';
+import { buildQualifyingSuccessAction } from 'src/utils/in-app-review/qualifying-success';
 import { isDefined } from 'src/utils/is-defined';
 import { BURN_ADDRESS } from 'src/utils/known-addresses';
 import { createReadOnlyTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
@@ -208,7 +209,7 @@ const waitForOperationCompletionEpic: AnyActionEpic = (action$, state$) =>
     ofType(waitForOperationCompletionAction),
     toPayload(),
     withUserAnalyticsCredentials(state$),
-    switchMap(([{ opHash, sender }, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
+    switchMap(([{ opHash, sender, qualifyingOperation }, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
       const tezos = createReadOnlyTezosToolkit(sender);
 
       return from(
@@ -240,10 +241,15 @@ const waitForOperationCompletionEpic: AnyActionEpic = (action$, state$) =>
           }
 
           const rawDelay = results && results[1].minimal_block_delay;
+          const recordAction =
+            results && qualifyingOperation ? buildQualifyingSuccessAction(qualifyingOperation) : null;
 
-          return of(true).pipe(
-            delay(rawDelay ? rawDelay.toNumber() * MS_IN_SECOND : BLOCK_DURATION),
-            concatMap(() => [loadTezosBalanceActions.submit(), loadAssetsBalancesActions.submit()])
+          return concat(
+            recordAction ? of(recordAction) : EMPTY,
+            of(true).pipe(
+              delay(rawDelay ? rawDelay.toNumber() * MS_IN_SECOND : BLOCK_DURATION),
+              concatMap(() => [loadTezosBalanceActions.submit(), loadAssetsBalancesActions.submit()])
+            )
           );
         }),
         catchError(err => {
