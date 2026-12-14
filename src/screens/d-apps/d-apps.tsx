@@ -22,6 +22,7 @@ import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
 import { loadDAppsListActions } from 'src/store/d-apps/d-apps-actions';
 import { useDAppsListSelector } from 'src/store/d-apps/d-apps-selectors';
+import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
 import { formatOptionalPercentage } from 'src/utils/earn-opportunities/format.utils';
@@ -46,6 +47,7 @@ export const DApps = () => {
 
   const { width: windowWidth } = useWindowDimensions();
 
+  const tezosAddress = useAccountAddressForTezos();
   const { depositInTez, rate: delegationRate } = useDelegationAndStakeStats();
   const { netApr } = useLiquidityBakingFarm();
   const totalBalance = useTotalBalance();
@@ -131,7 +133,7 @@ export const DApps = () => {
       <Divider size={formatSize(4)} />
 
       <ScrollView>
-        {!isString(searchQuery) && (
+        {Boolean(tezosAddress) && !isString(searchQuery) && (
           <>
             <Text style={styles.text}>Integrated</Text>
 
