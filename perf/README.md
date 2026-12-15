@@ -45,7 +45,7 @@ Turn the Mac proxy off when you are finished. While it is on, traffic from this 
 
 ## Run
 
-Before running tests on Android simulator, set up screen lock at least with PIN.
+Before running tests on Android simulator, set up screen lock at least with PIN and make sure the `.env` file has `HERMES_RELEASE_PROFILE_ENABLED` set to `true`.
 
 ```bash
 # Point mitmproxy at the cache, with the warm-up fill on, and leave it running.
