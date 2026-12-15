@@ -116,7 +116,7 @@ WITH frames AS (
   JOIN thread_track tt ON s.track_id = tt.id
   JOIN thread t ON tt.utid = t.utid
   JOIN process p ON t.upid = p.upid
-  WHERE p.name = '${appId}' AND s.name = 'Choreographer#doFrame' AND s.dur > 0
+  WHERE p.name = '${appId}' AND s.name LIKE 'Choreographer#doFrame%' AND s.dur > 0
 ),
 ordered AS (
   SELECT LEAD(ts) OVER (ORDER BY ts) - ts AS gap
