@@ -4,7 +4,8 @@
 //   node perf/compare.mjs --platform ios --account tz1... --flow nfts base=... mine=.
 //
 // Argument parsing, release builds, Maestro, and the probes live in the compare-*.mjs files.
-// Start the proxy first. TW_API_CACHE is read from .env.perf:
+// Start the proxy first. TW_API_CACHE is read from .env.perf.
+// Unset, both this script and the proxy use <repo>/api-cache:
 //   TW_API_CACHE_FILL=1 python3 api-cache.py --serve
 import fs from 'node:fs';
 import net from 'node:net';
@@ -65,9 +66,51 @@ const ctx = {
   cacheDir: '',
   buildCacheRoot: path.join(root, 'perf', 'out', 'builds')
 };
-ctx.cacheDir = path.resolve(process.env.TW_API_CACHE ?? path.join(ctx.dir, 'api-cache'));
+// The same directory api-cache.py uses when TW_API_CACHE is unset: <repo>/api-cache.
+// A relative value is resolved from the repo root, matching cache_dir() in that script.
+ctx.cacheDir = path.resolve(root, process.env.TW_API_CACHE ?? 'api-cache');
 
 const PROXY_PORT = 8080;
+const PROXY_MARKER = path.join(root, 'perf', 'out', 'api-cache-proxy.json');
+
+const sameDir = (left, right) => {
+  const normalize = dir => {
+    const resolved = path.resolve(dir);
+    try {
+      return fs.realpathSync(resolved);
+    } catch {
+      try {
+        return path.join(fs.realpathSync(path.dirname(resolved)), path.basename(resolved));
+      } catch {
+        return resolved;
+      }
+    }
+  };
+  return normalize(left) === normalize(right);
+};
+
+const proxyCacheDir = () => {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(PROXY_MARKER, 'utf8'));
+    return typeof parsed.dir === 'string' ? parsed.dir : '';
+  } catch {
+    return '';
+  }
+};
+
+const assertProxyCache = () => {
+  const actual = proxyCacheDir();
+  if (!actual) {
+    throw new Error(
+      `A proxy is listening on port ${PROXY_PORT}, but its API cache directory is not recorded. Quit it and start python3 api-cache.py --serve again.`
+    );
+  }
+  if (!sameDir(actual, ctx.cacheDir)) {
+    throw new Error(
+      `The API cache proxy is recording into ${actual}, while this comparison reads ${ctx.cacheDir}. Quit the proxy and start it again so both use the same directory.`
+    );
+  }
+};
 
 const proxyListening = () =>
   new Promise(resolve => {
@@ -83,13 +126,17 @@ const proxyListening = () =>
   });
 
 // A comparison needs the cache proxy for the whole run. --serve starts mitmdump
-// again when Mac traffic makes it exit. An already listening proxy is left as it is.
+// again when Mac traffic makes it exit. A proxy that is already listening is
+// kept only when it records into this comparison's cache directory.
 const ensureProxy = async () => {
-  if (await proxyListening()) return;
+  if (await proxyListening()) {
+    assertProxyCache();
+    return;
+  }
   fs.mkdirSync(path.join(root, 'perf', 'out'), { recursive: true });
   const logPath = path.join(root, 'perf', 'out', 'mitmdump.log');
   const log = fs.openSync(logPath, 'a');
-  const env = { ...process.env };
+  const env = { ...process.env, TW_API_CACHE: ctx.cacheDir };
   delete env.TW_API_CACHE_FILL;
   const child = spawn('python3', [path.join(root, 'api-cache.py'), '--serve'], {
     cwd: root,
@@ -100,7 +147,7 @@ const ensureProxy = async () => {
   child.unref();
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
-    if (await proxyListening()) {
+    if ((await proxyListening()) && sameDir(proxyCacheDir(), ctx.cacheDir)) {
       process.stdout.write(`API cache proxy was not listening. Started it; log: ${logPath}\n`);
       return;
     }

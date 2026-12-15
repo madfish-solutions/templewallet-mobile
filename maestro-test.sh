@@ -380,11 +380,28 @@ start_log_watch() {
   watch_pid=$!
 }
 
+# Android 15 draws Gboard's stylus tutorial over the first text field.
+disable_stylus_handwriting() {
+  [[ "$APP_ID" == "com.templewallet" ]] || return 0
+  local sdk current
+  sdk="$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')"
+  [[ "$sdk" =~ ^[0-9]+$ && "$sdk" -ge 35 ]] || return 0
+  current="$(adb shell settings get secure stylus_handwriting_enabled 2>/dev/null | tr -d '\r')"
+  [[ "$current" == "0" ]] && return 0
+  if ! adb shell settings put secure stylus_handwriting_enabled 0; then
+    echo "Could not turn off Gboard's stylus tutorial (stylus_handwriting_enabled)." >&2
+    exit 1
+  fi
+  echo "Turned off Gboard's stylus tutorial on this Android 15 device."
+}
+
 trap 'stop_log_watch; stop_video' EXIT
 start_video
 
 if [[ "$APP_ID" == "com.madfish.temple-wallet" ]]; then
   reap_ios_driver
+else
+  disable_stylus_handwriting
 fi
 
 maestro_status=0

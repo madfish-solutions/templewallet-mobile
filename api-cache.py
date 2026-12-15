@@ -12,6 +12,8 @@ complete set.
     # measured runs, fill off. --serve starts mitmdump again if it exits:
     python3 api-cache.py --serve
     # TW_API_CACHE is read from .env.perf when it is not already set.
+    # Unset, both this proxy and yarn perf use the api-cache directory
+    # next to this file.
 
 Only GET and POST to the wallet APIs are stored. Every other connection,
 including the Mac's own traffic while the iOS simulator uses this proxy, is
@@ -59,6 +61,25 @@ def _load_perf_env():
 
 
 _load_perf_env()
+
+
+def cache_dir() -> Path:
+    """The directory yarn perf reads. A relative TW_API_CACHE is next to this file, not the shell cwd."""
+    raw = os.environ.get("TW_API_CACHE", "api-cache")
+    path = Path(raw)
+    if not path.is_absolute():
+        path = Path(__file__).resolve().parent / path
+    return path.resolve()
+
+
+def _write_proxy_marker(directory: Path):
+    path = Path(__file__).resolve().parent / "perf" / "out" / "api-cache-proxy.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps({"dir": str(directory)}))
+    temporary.replace(path)
+
+
 from email.message import EmailMessage
 from urllib.parse import urlparse
 
@@ -383,7 +404,7 @@ def main():
         print("Then, with the app idle: python3 api-cache.py --fill", file=sys.stderr)
         print("Measured runs: python3 api-cache.py --serve", file=sys.stderr)
         return 2
-    fill_pending(Path(os.environ.get("TW_API_CACHE", "api-cache")))
+    fill_pending(cache_dir())
     return 0
 
 
@@ -407,7 +428,7 @@ class ApiCache:
         self.block_socket = None
 
     def load(self, loader):
-        loader.add_option("api_cache_dir", str, os.environ.get("TW_API_CACHE", "api-cache"), "Where recorded answers are stored.")
+        loader.add_option("api_cache_dir", str, str(cache_dir()), "Where recorded answers are stored.")
         # Eager CONNECT resolves the name before an addon can replace it. Lazy waits
         # until the client handshake, where the missing host is pointed at this socket.
         self.block_socket = _BlockSocket()
@@ -415,8 +436,9 @@ class ApiCache:
         self.block_socket.wait_port()
 
     def running(self):
-        self.directory = Path(ctx.options.api_cache_dir)
+        self.directory = Path(ctx.options.api_cache_dir).resolve()
         self.directory.mkdir(parents=True, exist_ok=True)
+        _write_proxy_marker(self.directory)
         self.fill = os.environ.get("TW_API_CACHE_FILL") == "1"
         if list(ctx.options.allow_hosts) != ALLOW_HOSTS:
             ctx.options.allow_hosts = ALLOW_HOSTS

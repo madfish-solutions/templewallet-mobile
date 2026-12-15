@@ -4,6 +4,6 @@ appId: ${APP_ID}
 # shows this alert. ios-hermes.sh sets the simulator to English before boot.
 - runFlow:
     when:
-      visible: "Don't Allow"
+      visible: "Don.t Allow"
     commands:
-      - tapOn: "Don't Allow"
+      - tapOn: "Don.t Allow"

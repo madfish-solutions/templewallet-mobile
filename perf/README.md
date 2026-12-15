@@ -4,11 +4,25 @@ Compare two git versions of the release app on the same watch-only wallet. The p
 
 ## Tools
 
+Install Python and FFMPEG:
+```bash
+brew install python
+brew install ffmpeg
+```
+If you don't have Homebrew, [install it](https://brew.sh/), which is better, or use the manuals for your system package manager.
+
 Install [Maestro](https://docs.maestro.dev/get-started/quickstart). It drives the app during a comparison.
 
 Install [Flashlight](https://docs.flashlight.dev/test/) when you want an Android score. It stays a separate command and cannot run beside Perfetto.
 
-Use an Android emulator with 4 GB of RAM and 2 cores. iOS uses a booted simulator.
+Use an Android emulator with 4 GB of RAM and 2 cores. There is no such stock AVD in Android Studio, so you have to either create it in Android studio, using 'Additional settings' tab of 'Configure virtual device' step, or create it in these steps:
+1. Ensure you have Android SDK installed and `avdmanager` is found by your command shell. If you don't have Android SDK installed, use Android Studio to install it. If it is just not found by your shell, edit shell configuration file (like `.bashrc` for Bash or `.zshrc` for Zsh) and apply its changes.
+2. Run `avdmanager create avd -n temple_perf -k "system-images;android-35;google_apis_playstore;arm64-v8a" -d pixel_9_pro`. If you want to use another image than Android 15 arm64-8a, adjust `-k` option according to the parameter of your image.
+3. Set `hw.ramSize=4096` and `hw.cpu.ncore=2` in `config.ini` file of the new emulator.
+
+On Android 15, Gboard opens its "Try out your stylus" tutorial over the first text field, and the watch-only import cannot type. Before an Android flow, the test script runs `adb shell settings put secure stylus_handwriting_enabled 0` when the device is API 35 or newer and that setting is not already off.
+
+iOS uses a booted simulator. 
 
 ### mitmproxy
 
@@ -49,15 +63,24 @@ Before running tests on Android simulator, set up screen lock at least with PIN 
 
 ```bash
 # Point mitmproxy at the cache, with the warm-up fill on, and leave it running.
-# TW_API_CACHE is read from .env.perf. --serve starts mitmdump again if it exits.
+# TW_API_CACHE is read from .env.perf. Unset, this proxy and yarn perf both use <repo>/api-cache.
+# --serve starts mitmdump again if it exits.
 TW_API_CACHE_FILL=1 python3 api-cache.py --serve
 
 # Replace TW-2411-only-add-tests-selectors with $(git merge-base HEAD development) when all necessary selectors appear there
-yarn perf --platform android base=TW-2411-only-add-tests-selectors mine=.
-yarn perf --platform ios --profile etherlink base=TW-2411-only-add-tests-selectors mine=.
+yarn perf --platform android base=origin/TW-2411-only-add-tests-selectors mine=.
+yarn perf --platform ios --profile etherlink base=origin/TW-2411-only-add-tests-selectors mine=.
 ```
 
-`.env.perf` is gitignored. It holds `XCTRACE_TEMPLATE`, `DEFAULT_HD_ACCOUNT_SEED_PHRASE`, `DEFAULT_PASSWORD`, `TW_API_CACHE`, `MYAPP_UPLOAD_STORE_PASSWORD`, and `MYAPP_UPLOAD_KEY_PASSWORD`. A run stops if the seed, the password, or, on Android, either keystore password is missing. The keystore passwords are written only for the Gradle install and cleared again when that step ends. Default `XCTRACE_TEMPLATE` is Time Profiler and can be set to any Xcode instruments template.
+`.env.perf` is gitignored. It holds `XCTRACE_TEMPLATE`, `DEFAULT_HD_ACCOUNT_SEED_PHRASE`, `DEFAULT_PASSWORD`, `TW_API_CACHE`, `MYAPP_UPLOAD_STORE_PASSWORD`, and `MYAPP_UPLOAD_KEY_PASSWORD`. When `TW_API_CACHE` is unset, the proxy and the comparison both use the `api-cache` directory at the repository root. A comparison stops if a proxy is already listening and recording into a different directory. A run stops if the seed, the password, or, on Android, either keystore password is missing. The keystore passwords are written only for the Gradle install and cleared again when that step ends. Default `XCTRACE_TEMPLATE` is Time Profiler and can be set to any Xcode instruments template.
+
+`android/app/temple-wallet.keystore` is gitignored. CI builds it by decrypting `android/app/temple-wallet.keystore.gpg` with `android/decrypt_script.sh` and the `KEYSTORE_KEY` secret; that file is the Play upload key, and its alias is `temple-wallet-alias`. A keystore you generate yourself with that same alias is enough for an emulator: the comparison installs the release APK with adb.
+
+```bash
+keytool -genkeypair -v -keystore android/app/temple-wallet.keystore -alias temple-wallet-alias -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Use that password for both `MYAPP_UPLOAD_STORE_PASSWORD` and `MYAPP_UPLOAD_KEY_PASSWORD`.
 
 An iOS comparison uses the one booted simulator, or `HERMES_DEVICE` when that is set, and passes that id to Maestro with `--platform ios`. The install and every flow, including the Settings hold, use that simulator. A cached iOS install reboots that simulator, then waits 20 seconds before Maestro starts.
 

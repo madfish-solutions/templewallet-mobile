@@ -1,6 +1,7 @@
 # Env
 .env*
 !.env.dist
+!.env.perf.dist
 
 # OSX
 #

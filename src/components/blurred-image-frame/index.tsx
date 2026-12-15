@@ -1,8 +1,7 @@
 import React, { memo, ReactNode } from 'react';
 import { Image, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
-// FastImage applies blurRadius on the main thread, creating a CIContext per image.
-// React Native Image blurs off the main thread.
+// Blurring React Native Image seems to consume less RAM on iOS than FastImage.
 
 interface BlurredImageBackgroundProps {
   uri?: string;
