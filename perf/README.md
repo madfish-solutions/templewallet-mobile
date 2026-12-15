@@ -150,7 +150,7 @@ JOIN thread_track tt ON s.track_id = tt.id
 JOIN thread t ON tt.utid = t.utid
 JOIN process p ON t.upid = p.upid
 WHERE p.name = 'com.templewallet'
-  AND s.name = 'Choreographer#doFrame'
+  AND s.name LIKE 'Choreographer#doFrame%'
   AND s.dur > 0
 ```
 
@@ -167,7 +167,7 @@ JOIN thread t ON tt.utid = t.utid
 JOIN process p ON t.upid = p.upid
 CROSS JOIN (SELECT start_ts FROM trace_bounds) as slice_helpers
 WHERE p.name = 'com.templewallet'
-  AND s.name = 'Choreographer#doFrame'
+  AND s.name LIKE 'Choreographer#doFrame%'
   AND s.dur > 16666666
 ```
 
@@ -186,7 +186,7 @@ frames AS (
   JOIN thread t ON tt.utid = t.utid
   JOIN process p ON t.upid = p.upid
   CROSS JOIN (SELECT ts AS start_ts FROM slice ORDER BY ts ASC LIMIT 1) as slice_helpers
-  WHERE p.name = 'com.templewallet' AND s.name = 'Choreographer#doFrame' AND s.dur > 0
+  WHERE p.name = 'com.templewallet' AND s.name LIKE 'Choreographer#doFrame%' AND s.dur > 0
 ),
 ordered AS (
   SELECT id, ts, dur, LEAD(ts) OVER (ORDER BY ts) - ts AS gap
