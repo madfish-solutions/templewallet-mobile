@@ -85,6 +85,7 @@ api-*.json
 /perf/out
 *-converted.json
 *.cpuprofile
+**/__pycache__/
 
 # Yarn
 .yarn/
