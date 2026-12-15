@@ -1,29 +1,26 @@
 import { useCallback, useMemo } from 'react';
 
-import { TEZOS_CONTRACT_ADDRESS } from 'src/apis/quipuswap-staking/consts';
+import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { EarnOpportunityToken } from 'src/interfaces/earn-opportunity/earn-opportunity-token.interface';
 import { useAssetExchangeRateGetter } from 'src/store/settings/settings-selectors';
 import { TEZ_TOKEN_SLUG } from 'src/token/data/tokens-metadata';
 import { emptyTezosLikeToken } from 'src/token/interfaces/token.interface';
 import { toTokenSlug } from 'src/token/utils/token.utils';
-import { EarnOpportunity } from 'src/types/earn-opportunity.types';
-import { useCurrentAccountCollectibles, useCurrentAccountTokens } from 'src/utils/assets/hooks';
+import { useCurrentAccountTokens } from 'src/utils/assets/hooks';
 import { convertEarnOpportunityToken } from 'src/utils/earn.utils';
 import { isDefined } from 'src/utils/is-defined';
 import { useTezosTokenOfCurrentAccount } from 'src/utils/wallet.utils';
 
-export const useEarnOpportunityTokens = (earnOpportunity?: EarnOpportunity) => {
+export const useEarnOpportunityTokens = (earnOpportunity?: LiquidityBakingFarm) => {
   const getExchangeRate = useAssetExchangeRateGetter();
   const tokens = useCurrentAccountTokens();
-  const collectibles = useCurrentAccountCollectibles();
-  const assets = useMemo(() => tokens.concat(collectibles), [tokens, collectibles]);
   const tezToken = useTezosTokenOfCurrentAccount();
 
   const convertToken = useCallback(
     (token: EarnOpportunityToken) => {
-      const tokenAddress = token.contractAddress === TEZOS_CONTRACT_ADDRESS ? undefined : token.contractAddress;
+      const tokenAddress = token.contractAddress === 'tez' ? undefined : token.contractAddress;
       const tokenSlug = toTokenSlug(tokenAddress, token.fa2TokenId);
-      const accountAsset = tokenSlug === TEZ_TOKEN_SLUG ? tezToken : assets.find(({ slug }) => slug === tokenSlug);
+      const accountAsset = tokenSlug === TEZ_TOKEN_SLUG ? tezToken : tokens.find(({ slug }) => slug === tokenSlug);
 
       return (
         accountAsset ?? {
@@ -33,7 +30,7 @@ export const useEarnOpportunityTokens = (earnOpportunity?: EarnOpportunity) => {
         }
       );
     },
-    [getExchangeRate, assets, tezToken]
+    [getExchangeRate, tokens, tezToken]
   );
 
   return useMemo(

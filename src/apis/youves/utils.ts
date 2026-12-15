@@ -4,21 +4,17 @@ import {
   AssetDefinition,
   mainnetNetworkConstants,
   mainnetTokens,
-  UnifiedSavings,
   Storage,
   StorageKey,
-  StorageKeyReturnType,
-  TokenType,
-  Token as YouvesToken
+  StorageKeyReturnType
 } from '@temple-wallet/youves-sdk';
 import memoize from 'memoizee';
 
-import { EarnOpportunityTokenStandardEnum } from 'src/enums/earn-opportunity-token-standard.enum';
 import { Account } from 'src/interfaces/account.interfaces';
 import { getAccountForTezos } from 'src/utils/account.utils';
 import { createReadOnlyTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
 
-import { INDEXER_CONFIG, YOUVES_TOKENS_ICONS } from './constants';
+import { INDEXER_CONFIG } from './constants';
 import { YouvesTokensEnum } from './enums';
 
 const youvesTokensIds: string[] = [YouvesTokensEnum.UBTC, YouvesTokensEnum.UUSD];
@@ -74,46 +70,3 @@ export const createEngineMemoized = memoize(
     normalizer: ([token, account]) => getCreateEngineCacheKey(token, account)
   }
 );
-
-const getCreateUnifiedSavingsCacheKey = ({ SAVINGS_V3_POOL_ADDRESS, token }: AssetDefinition, account: Account) =>
-  [SAVINGS_V3_POOL_ADDRESS, token.id, account.id].join('_');
-
-export const createUnifiedSavings = memoize(
-  (assetDefinition: AssetDefinition, account: Account) =>
-    new UnifiedSavings(
-      assetDefinition.SAVINGS_V3_POOL_ADDRESS,
-      assetDefinition.token,
-      assetDefinition.token,
-      createReadOnlyTezosToolkit(getAccountForTezos(account)),
-      INDEXER_CONFIG,
-      mainnetNetworkConstants
-    ),
-  {
-    normalizer: ([assetDefinition, account]) => getCreateUnifiedSavingsCacheKey(assetDefinition, account)
-  }
-);
-
-export const toEarnOpportunityToken = (token: YouvesToken) => {
-  const {
-    decimals: tokenDecimals,
-    name: tokenName,
-    symbol: tokenSymbol,
-    contractAddress: tokenAddress,
-    type: tokenType,
-    tokenId,
-    id
-  } = token;
-
-  return {
-    contractAddress: tokenAddress,
-    fa2TokenId: tokenId,
-    type: tokenType === TokenType.FA2 ? EarnOpportunityTokenStandardEnum.Fa2 : EarnOpportunityTokenStandardEnum.Fa12,
-    isWhitelisted: true,
-    metadata: {
-      decimals: tokenDecimals,
-      symbol: tokenSymbol,
-      name: tokenName,
-      thumbnailUri: YOUVES_TOKENS_ICONS[id]
-    }
-  };
-};
