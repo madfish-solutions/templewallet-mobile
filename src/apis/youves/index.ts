@@ -1,26 +1,10 @@
-import { contracts, AssetDefinition, UnifiedStakeExtendedItem } from '@temple-wallet/youves-sdk';
-import { BigNumber } from 'bignumber.js';
-import { catchError, firstValueFrom, forkJoin, from, map, Observable, of } from 'rxjs';
+import { AssetDefinition } from '@temple-wallet/youves-sdk';
+import { catchError, from, map, Observable, of } from 'rxjs';
 
-import { EarnOpportunityTypeEnum } from 'src/enums/earn-opportunity-type.enum';
-import { Account } from 'src/interfaces/account.interfaces';
-import { SavingsItem } from 'src/interfaces/earn-opportunity/savings-item.interface';
-import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
-import { ExchangeRateRecord } from 'src/store/currency/currency-state';
-import { toTokenSlug } from 'src/token/utils/token.utils';
-import { getLastElement } from 'src/utils/array.utils';
-import { getFirstAccountActivityTime } from 'src/utils/earn.utils';
-import { isDefined } from 'src/utils/is-defined';
-import { isString } from 'src/utils/is-string';
-import { tzktUrl } from 'src/utils/linking';
 import { fractionToPercentage } from 'src/utils/percentage.utils';
-import { getContractStorage } from 'src/utils/rpc/contract.utils';
-import { createReadOnlyTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
-import { mutezToTz } from 'src/utils/tezos.util';
 
 import { INITIAL_APR_VALUE } from './constants';
-import { SavingsPoolStorage } from './types';
-import { createEngineMemoized, createUnifiedSavings, toEarnOpportunityToken } from './utils';
+import { createEngineMemoized } from './utils';
 
 export const getYouvesTokenApr$ = (token: AssetDefinition): Observable<number> => {
   const youves = createEngineMemoized(token);
@@ -33,95 +17,4 @@ export const getYouvesTokenApr$ = (token: AssetDefinition): Observable<number> =
       return of(INITIAL_APR_VALUE);
     })
   );
-};
-
-const getSavingsItemByAssetDefinition = async (
-  assetDefinition: AssetDefinition,
-  tokenUsdExchangeRates: ExchangeRateRecord
-): Promise<SavingsItem | undefined> => {
-  try {
-    const tezos = createReadOnlyTezosToolkit();
-    const { id, token, SAVINGS_V3_POOL_ADDRESS } = assetDefinition;
-    const { decimals: tokenDecimals, contractAddress: tokenAddress, tokenId } = token;
-    const apr = await firstValueFrom(getYouvesTokenApr$(assetDefinition));
-    const savingsStorage = await getContractStorage<SavingsPoolStorage>(tezos, SAVINGS_V3_POOL_ADDRESS);
-    const tvlInStakedTokenAtoms = mutezToTz(
-      savingsStorage.total_stake.times(savingsStorage.disc_factor),
-      tokenDecimals
-    ).integerValue(BigNumber.ROUND_DOWN);
-    const tvlInStakedToken = mutezToTz(tvlInStakedTokenAtoms, tokenDecimals);
-
-    const stakedToken = toEarnOpportunityToken(token);
-    const tokenExchangeRate = tokenUsdExchangeRates[toTokenSlug(tokenAddress, tokenId)]?.toString() ?? null;
-    const firstActivityTime = await getFirstAccountActivityTime(SAVINGS_V3_POOL_ADDRESS);
-
-    return {
-      id,
-      contractAddress: SAVINGS_V3_POOL_ADDRESS,
-      apr: apr.toString(),
-      depositExchangeRate: tokenExchangeRate,
-      depositTokenUrl: tzktUrl(tokenAddress),
-      discFactor: savingsStorage.disc_factor.toFixed(),
-      earnExchangeRate: tokenExchangeRate,
-      vestingPeriodSeconds: savingsStorage.max_release_period.toFixed(),
-      stakeUrl: tzktUrl(SAVINGS_V3_POOL_ADDRESS),
-      stakedToken,
-      tokens: [stakedToken],
-      rewardToken: stakedToken,
-      staked: tvlInStakedTokenAtoms.toFixed(),
-      tvlInUsd: isDefined(tokenExchangeRate) ? tvlInStakedToken.times(tokenExchangeRate).toFixed() : null,
-      tvlInStakedToken: tvlInStakedToken.toFixed(),
-      type: EarnOpportunityTypeEnum.YOUVES_SAVING,
-      firstActivityTime
-    };
-  } catch (error) {
-    console.error(error);
-
-    return undefined;
-  }
-};
-
-export const getYouvesSavingsItems$ = (tokenUsdExchangeRates: ExchangeRateRecord) =>
-  forkJoin(
-    contracts.mainnet
-      .filter(({ SAVINGS_V3_POOL_ADDRESS, token }) => isString(SAVINGS_V3_POOL_ADDRESS) && token.id !== 'uXTZ')
-      .map(assetDefinition => getSavingsItemByAssetDefinition(assetDefinition, tokenUsdExchangeRates))
-  ).pipe(map(items => items.filter(isDefined)));
-
-export const getUserStake = async (
-  account: Account,
-  stakingOrSavingId: string,
-  type: EarnOpportunityTypeEnum
-): Promise<UserStakeValueInterface | null> => {
-  const assetDefinition = contracts.mainnet.find(({ id }) => id === stakingOrSavingId);
-  let lastStake: UnifiedStakeExtendedItem | undefined;
-
-  switch (type) {
-    case EarnOpportunityTypeEnum.YOUVES_SAVING:
-      if (!isDefined(assetDefinition)) {
-        throw new Error(`Unknown saving with id ${stakingOrSavingId}`);
-      }
-
-      try {
-        const savings = createUnifiedSavings(assetDefinition, account);
-        lastStake = getLastElement(await savings.getOwnStakesWithExtraInfo());
-      } catch (e) {
-        createUnifiedSavings.delete(assetDefinition, account);
-
-        throw e;
-      }
-      break;
-    default:
-      throw new Error('Unsupported savings type');
-  }
-
-  return lastStake
-    ? {
-        lastStakeId: lastStake.id.toFixed(),
-        depositAmountAtomic: lastStake.token_amount.toFixed(),
-        claimableRewards: lastStake.rewardNow.toFixed(),
-        fullReward: lastStake.rewardTotal.toFixed(),
-        rewardsDueDate: new Date(lastStake.endTimestamp).getTime()
-      }
-    : null;
 };

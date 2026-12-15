@@ -14,14 +14,15 @@ import { InsetSubstitute } from 'src/components/inset-substitute/inset-substitut
 import { SearchInput } from 'src/components/search-input/search-input';
 import { SIDEBAR_WIDTH } from 'src/config/styles';
 import { LIMIT_DAPPS_FEATURES } from 'src/config/system';
+import { useDelegationAndStakeStats } from 'src/hooks/use-delegation-and-stake-stats';
+import { useLiquidityBakingFarm } from 'src/hooks/use-liquidity-baking';
 import { useTotalBalance } from 'src/hooks/use-total-balance';
-import { useUserFarmingStats } from 'src/hooks/use-user-farming-stats';
-import { useUserSavingsStats } from 'src/hooks/use-user-savings-stats';
 import { CustomDAppInfo } from 'src/interfaces/custom-dapps-info.interface';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
 import { loadDAppsListActions } from 'src/store/d-apps/d-apps-actions';
 import { useDAppsListSelector } from 'src/store/d-apps/d-apps-selectors';
+import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
 import { formatOptionalPercentage } from 'src/utils/earn-opportunities/format.utils';
@@ -46,19 +47,16 @@ export const DApps = () => {
 
   const { width: windowWidth } = useWindowDimensions();
 
-  const { maxApr: farmsMaxApr } = useUserFarmingStats();
-  const { maxApr: savingsMaxApr } = useUserSavingsStats();
-
+  const tezosAddress = useAccountAddressForTezos();
+  const { depositInTez, rate: delegationRate } = useDelegationAndStakeStats();
+  const { netApr } = useLiquidityBakingFarm();
   const totalBalance = useTotalBalance();
-
-  const maxRoundedApr = useMemo(
-    () => formatOptionalPercentage(farmsMaxApr && savingsMaxApr && BigNumber.max(farmsMaxApr, savingsMaxApr)),
-    [farmsMaxApr, savingsMaxApr]
-  );
+  const maxApr = netApr && delegationRate ? BigNumber.max(netApr, delegationRate) : netApr ?? delegationRate;
+  const earnTitle = depositInTez?.isZero() ? 'Earn up to' : 'Earn';
 
   useEffect(() => {
     dispatch(loadDAppsListActions.submit());
-  }, []);
+  }, [dispatch]);
 
   const styles = useDAppsStyles();
 
@@ -95,7 +93,7 @@ export const DApps = () => {
         ))}
       </View>
     ),
-    [itemWidth]
+    [itemWidth, styles.rowContainer]
   );
 
   const otherDappsHeader = useMemo(() => {
@@ -135,13 +133,13 @@ export const DApps = () => {
       <Divider size={formatSize(4)} />
 
       <ScrollView>
-        {!isString(searchQuery) && (
+        {Boolean(tezosAddress) && !isString(searchQuery) && (
           <>
             <Text style={styles.text}>Integrated</Text>
 
             <IntegratedDApp
               iconName={IconNameEnum.EarnDapp}
-              title={`Earn up to ${maxRoundedApr} APR`}
+              title={maxApr ? `${earnTitle} ${formatOptionalPercentage(maxApr)} APR` : 'Earn'}
               description="Unlock on-chain earning potential"
               onPress={() => navigateToScreen({ screen: ScreensEnum.Earn })}
               testID={DAppsSelectors.earnButton}

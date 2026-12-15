@@ -7,7 +7,6 @@ import { OnRampOverlayState } from 'src/enums/on-ramp-overlay-state.enum';
 import { VisibilityEnum } from 'src/enums/visibility.enum';
 import { Account } from 'src/interfaces/account.interfaces';
 import { Shelter } from 'src/shelter/shelter';
-import { ExchangeRateRecord } from 'src/store/currency/currency-state';
 import { useAssetExchangeRate } from 'src/store/settings/settings-selectors';
 import type { RootState } from 'src/store/types';
 import {
@@ -41,13 +40,6 @@ export const withOnRampOverlayState =
   (observable$: Observable<T>) =>
     observable$.pipe(
       withLatestFrom(state$, (value, { settings }): [T, OnRampOverlayState] => [value, settings.onRampOverlayState])
-    );
-
-export const withUsdToTokenRates =
-  <T>(state$: Observable<RootState>) =>
-  (observable$: Observable<T>) =>
-    observable$.pipe(
-      withLatestFrom(state$, (value, { currency }): [T, ExchangeRateRecord] => [value, currency.usdToTokenRates.data])
     );
 
 export const sendTransaction$ = (senderPkh: string, opParams: ParamsWithKind[]) =>

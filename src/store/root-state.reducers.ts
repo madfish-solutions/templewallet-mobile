@@ -54,7 +54,6 @@ const persistConfigBlacklist: (keyof RootState)[] = [
   'buyWithCreditCard',
   'exolix',
   'farms',
-  'savings',
   'collectibles',
   'tokensMetadata',
   'evmAssets',
