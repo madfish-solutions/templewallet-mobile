@@ -183,11 +183,6 @@ export const RootStackScreen = () => {
               options={useModalOptions('Manage farming pool', true)}
             />
             <RootStack.Screen
-              name={ModalsEnum.ManageSavingsPool}
-              component={ManageEarnOpportunityModal}
-              options={useModalOptions('Manage savings pool', true)}
-            />
-            <RootStack.Screen
               name={ModalsEnum.Newsletter}
               component={Newsletter}
               options={useModalOptions('Newsletter')}

@@ -10,6 +10,7 @@ export interface FormattedAmountProps {
   amount: BigNumber;
   hideApproximateSign?: boolean;
   isDollarValue?: boolean;
+  fiatSymbol?: string;
   showAllDecimalPlaces?: boolean;
   showMinusSign?: boolean;
   showPlusSign?: boolean;
@@ -25,6 +26,7 @@ export const FormattedAmount: FC<FormattedAmountProps> = ({
   amount,
   hideApproximateSign = false,
   isDollarValue = false,
+  fiatSymbol,
   showMinusSign = false,
   showPlusSign = false,
   showAllDecimalPlaces = false,
@@ -32,7 +34,7 @@ export const FormattedAmount: FC<FormattedAmountProps> = ({
   numberOfLines,
   style
 }) => {
-  const { symbol: fiatSymbol } = useCurrentFiatCurrencyMetadataSelector();
+  const { symbol: selectedFiatSymbol } = useCurrentFiatCurrencyMetadataSelector();
   const dollarAmount = amount.isZero()
     ? amount
     : amount.isPositive()
@@ -67,7 +69,7 @@ export const FormattedAmount: FC<FormattedAmountProps> = ({
       {isDollarValue && !isLessThan && !hideApproximateSign && '≈ '}
       {amountSignStr && `${amountSignStr} `}
       {formattedAmount}
-      {isDollarValue ? ` ${fiatSymbol}` : formattedSymbol}
+      {isDollarValue ? ` ${fiatSymbol ?? selectedFiatSymbol}` : formattedSymbol}
     </Text>
   );
 };

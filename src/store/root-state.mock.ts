@@ -13,14 +13,13 @@ import { mockEvmCollectiblesMetadataState } from './evm/collectibles-metadata/ev
 import { mockEvmExchangeRatesState } from './evm/exchange-rates/evm-exchange-rates-state.mock';
 import { mockEvmTokensMetadataState } from './evm/tokens-metadata/evm-tokens-metadata-state.mock';
 import { mockExolixState } from './exolix/exolix-state.mock';
-import { mockFarmsState } from './farms/state.mock';
+import { farmsInitialState } from './farms/state';
 import { mockMarketState } from './market/market-state.mock';
 import { mockNewsletterState } from './newsletter/newsletter-state.mock';
 import { mockNotificationsState } from './notifications/notifications-state.mock';
 import { mockPartnersPromotionState } from './partners-promotion/partners-promotion-state.mock';
 import { rewardsInitialState } from './rewards/rewards-state';
 import { saplingInitialState } from './sapling/sapling-state';
-import { mockSavingsState } from './savings/state.mock';
 import { mockSecurityState } from './security/security-state.mock';
 import { mockSettingsState } from './settings/settings-state.mock';
 import { mockSwapState } from './swap/swap-state.mock';
@@ -48,8 +47,7 @@ export const mockRootState: RootState = {
   rewards: rewardsInitialState,
   abTesting: mockABTestingState,
   collectibles: mockCollectiblesState,
-  farms: mockFarmsState,
-  savings: mockSavingsState,
+  farms: farmsInitialState,
   newsletter: mockNewsletterState,
   sapling: saplingInitialState,
   evmAssets: mockEvmAssetsState,

@@ -3,7 +3,6 @@ import { BigNumber } from 'bignumber.js';
 
 import { calculateUnstakeParams } from 'src/apis/liquidity-baking';
 import { ROUTING_FEE_ADDRESS } from 'src/config/swap';
-import { UserStakeValueInterface } from 'src/interfaces/user-stake-value.interface';
 import { THREE_ROUTE_SIRS_TOKEN } from 'src/token/data/three-route-tokens';
 import { percentageToFraction } from 'src/utils/percentage.utils';
 import { calculateSlippageRatio, getRoutingFeeTransferParams, getSwapTransferParams } from 'src/utils/swap.utils';
@@ -12,13 +11,11 @@ export const createLiquidityBakingWithdrawTransfersParams = async (
   tokenIndex: number,
   tezos: TezosToolkit,
   accountPkh: string,
-  stake: UserStakeValueInterface,
+  stake: string,
   slippageTolerancePercentage: number,
   percentage: number
 ) => {
-  const lpAmount = new BigNumber(stake.depositAmountAtomic ?? 0)
-    .times(percentageToFraction(percentage))
-    .integerValue(BigNumber.ROUND_DOWN);
+  const lpAmount = new BigNumber(stake).times(percentageToFraction(percentage)).integerValue(BigNumber.ROUND_DOWN);
   const [
     {
       swapInputMinusFeeAtomic,
@@ -26,9 +23,7 @@ export const createLiquidityBakingWithdrawTransfersParams = async (
       threeRouteOutputToken,
       expectedOutputAtomic,
       routingFeeFromOutputAtomic,
-      minOutputAtomic,
-      outputAfterFeeAtomic,
-      ...hops
+      hops
     }
   ] = await calculateUnstakeParams([tokenIndex], lpAmount, slippageTolerancePercentage);
 
