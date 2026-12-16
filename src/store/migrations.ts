@@ -318,6 +318,7 @@ export const MIGRATIONS: MigrationManifest = {
 
     delete state.market;
     state.rewards = { ...state.rewards, bakeryStats: {} };
+    state.baking = { ...state.baking, pendingDelegations: {} };
 
     return state;
   }

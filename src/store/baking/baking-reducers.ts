@@ -1,8 +1,15 @@
 import { createReducer } from '@reduxjs/toolkit';
 
+import { resetPermanentInitialSettingsAction } from 'src/store/settings/settings-actions';
+
 import { createEntity } from '../create-entity';
 
-import { loadBakersListActions, loadSelectedBakerActions } from './baking-actions';
+import {
+  delegationSettledAction,
+  loadBakersListActions,
+  loadSelectedBakerActions,
+  waitForDelegationSettlementAction
+} from './baking-actions';
 import { bakingInitialState, BakingState } from './baking-state';
 
 export const bakingReducers = createReducer<BakingState>(bakingInitialState, builder => {
@@ -26,4 +33,14 @@ export const bakingReducers = createReducer<BakingState>(bakingInitialState, bui
     ...state,
     bakersList: createEntity([], false, error)
   }));
+
+  builder.addCase(waitForDelegationSettlementAction, (state, { payload: { sender } }) => {
+    state.pendingDelegations[sender.address] = true;
+  });
+  builder.addCase(delegationSettledAction, (state, { payload: tezosAddress }) => {
+    delete state.pendingDelegations[tezosAddress];
+  });
+  builder.addCase(resetPermanentInitialSettingsAction, state => {
+    state.pendingDelegations = {};
+  });
 });

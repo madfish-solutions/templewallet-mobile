@@ -103,15 +103,21 @@ interface RewardsCardStatsProps {
   stats: TkeyRewardsAmounts | undefined;
 }
 
+export const RewardsCardLoader = () => {
+  const styles = useRewardsCardStyles();
+
+  return (
+    <View style={styles.body}>
+      <ActivityIndicator size="small" style={styles.loader} />
+    </View>
+  );
+};
+
 export const RewardsCardStats = ({ isLoading, stats }: RewardsCardStatsProps) => {
   const styles = useRewardsCardStyles();
 
-  if (isLoading && !stats) {
-    return (
-      <View style={styles.body}>
-        <ActivityIndicator size="small" style={styles.loader} />
-      </View>
-    );
+  if (isLoading) {
+    return <RewardsCardLoader />;
   }
 
   const lastAmount = stats?.lastAmount ?? ZERO;

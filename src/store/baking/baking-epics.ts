@@ -1,10 +1,11 @@
 import retry from 'async-retry';
 import { combineEpics } from 'redux-observable';
-import { from, of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
-import { ofType } from 'ts-action-operators';
+import { defer, EMPTY, from, merge, of, race, timer } from 'rxjs';
+import { catchError, filter, map, mergeMap, switchMap, take } from 'rxjs/operators';
+import { ofType, toPayload } from 'ts-action-operators';
 
 import { BakerInterface, bakingBadApi, fetchBaker, buildUnknownBaker } from 'src/apis/baking-bad';
+import { DELEGATION_SETTLEMENT_TIMEOUT } from 'src/config/fixed-times';
 import type { AnyActionEpic } from 'src/store/types';
 import { getAccountAddressForTezos, getAccountForTezos } from 'src/utils/account.utils';
 import { sendErrorAnalyticsEvent } from 'src/utils/analytics/analytics.util';
@@ -13,7 +14,12 @@ import { createReadOnlyTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
 import { RPC_RETRY_OPTIONS } from 'src/utils/tezos.util';
 import { withAccount } from 'src/utils/wallet.utils';
 
-import { loadBakersListActions, loadSelectedBakerActions } from './baking-actions';
+import {
+  delegationSettledAction,
+  loadBakersListActions,
+  loadSelectedBakerActions,
+  waitForDelegationSettlementAction
+} from './baking-actions';
 
 const loadSelectedBakerAddressEpic: AnyActionEpic = (action$, state$) =>
   action$.pipe(
@@ -84,4 +90,36 @@ const loadBakersListEpic: AnyActionEpic = (action$, state$) =>
     )
   );
 
-export const bakingEpics = combineEpics(loadSelectedBakerAddressEpic, loadBakersListEpic);
+const waitForDelegationSettlementEpic: AnyActionEpic = action$ =>
+  action$.pipe(
+    ofType(waitForDelegationSettlementAction),
+    toPayload(),
+    mergeMap(({ opHash, sender, delegate }) => {
+      const delegateApplied$ = action$.pipe(
+        ofType(loadSelectedBakerActions.success),
+        filter(({ payload: selectedBaker }) => selectedBaker?.address === delegate)
+      );
+      const reloadSelectedBakerOnInclusion$ = defer(() =>
+        createReadOnlyTezosToolkit(sender)
+          .operation.createOperation(opHash)
+          .then(operation => operation.confirmation(1))
+      ).pipe(
+        map(() => loadSelectedBakerActions.submit()),
+        catchError(() => EMPTY)
+      );
+
+      return merge(
+        race(delegateApplied$, timer(DELEGATION_SETTLEMENT_TIMEOUT)).pipe(
+          take(1),
+          map(() => delegationSettledAction(sender.address))
+        ),
+        reloadSelectedBakerOnInclusion$
+      );
+    })
+  );
+
+export const bakingEpics = combineEpics(
+  loadSelectedBakerAddressEpic,
+  loadBakersListEpic,
+  waitForDelegationSettlementEpic
+);

@@ -6,10 +6,12 @@ import { LoadableEntityState } from '../types';
 export interface BakingState {
   selectedBaker?: BakerInterface;
   bakersList: LoadableEntityState<BakerInterface[]>;
+  pendingDelegations: StringRecord<boolean>;
   /** @deprecated */
   bakerRewardsList?: [];
 }
 
 export const bakingInitialState: BakingState = {
-  bakersList: createEntity([])
+  bakersList: createEntity([]),
+  pendingDelegations: {}
 };

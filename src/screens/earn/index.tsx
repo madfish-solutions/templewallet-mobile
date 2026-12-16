@@ -41,7 +41,7 @@ export const Earn: FC = () => {
         depositInFiat={delegationDepositInFiat}
         iconName={IconNameV2Enum.Database}
         rate={delegationRate}
-        rateLabel={hasNoDelegationDeposit ? 'Max APR' : 'Net APY'}
+        rateLabel={hasNoDelegationDeposit ? 'Max APY' : 'Net APY'}
         testID={EarnPageSelectors.DelegationCard}
       />
       <OpportunityCategoryCard

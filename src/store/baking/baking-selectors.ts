@@ -8,3 +8,6 @@ export const useSelectedBakerSelector = () => {
 };
 
 export const useBakersListSelector = () => useSelector(state => state.baking.bakersList.data);
+
+export const useIsDelegationPendingSelector = (tezosAddress: string) =>
+  useSelector(state => state.baking.pendingDelegations[tezosAddress] === true);

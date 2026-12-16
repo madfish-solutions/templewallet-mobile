@@ -24,7 +24,7 @@ interface OpportunityCategoryCardProps extends TestIdProps {
   depositInFiat?: BigNumber;
   iconName: IconNameV2Enum;
   rate?: BigNumber;
-  rateLabel: 'Max APR' | 'Net APR' | 'Net APY';
+  rateLabel: 'Max APY' | 'Net APR' | 'Net APY';
 }
 
 export const OpportunityCategoryCard = memo<OpportunityCategoryCardProps>(

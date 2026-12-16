@@ -1,4 +1,3 @@
-import { OpKind } from '@taquito/rpc';
 import { BigNumber } from 'bignumber.js';
 import { useCallback } from 'react';
 
@@ -9,19 +8,19 @@ import { LIMIT_FIN_FEATURES } from 'src/config/system';
 import { OnRampOverlayState } from 'src/enums/on-ramp-overlay-state.enum';
 import { useOnRampContinueOverlay } from 'src/hooks/use-on-ramp-continue-overlay.hook';
 import { useBakeryRewardsStats } from 'src/hooks/use-tkey-rewards-stats.hook';
-import { ConfirmationTypeEnum } from 'src/interfaces/confirm-payload/confirmation-type.enum';
+import { buildDelegationConfirmationParams } from 'src/modals/confirmation-modal/build-delegation-confirmation-params';
 import { ModalsEnum } from 'src/navigator/enums/modals.enum';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useNavigateToModal, useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
 import { OnRampOverlay } from 'src/screens/wallet/on-ramp-overlay/on-ramp-overlay';
 import { dispatch } from 'src/store';
-import { useSelectedBakerSelector } from 'src/store/baking/baking-selectors';
+import { useIsDelegationPendingSelector, useSelectedBakerSelector } from 'src/store/baking/baking-selectors';
 import { setOnRampOverlayStateAction } from 'src/store/settings/settings-actions';
 import { useCurrentAccountTezosBalance } from 'src/store/wallet/wallet-selectors';
 import { useColors } from 'src/styles/use-colors';
 import { TEMPLE_BAKER_ADDRESS } from 'src/utils/known-bakers';
 
-import { RewardsCard, RewardsCardIntro, RewardsCardStats } from '../rewards-card';
+import { RewardsCard, RewardsCardIntro, RewardsCardLoader, RewardsCardStats } from '../rewards-card';
 import { RewardsPageSelectors } from '../selectors';
 
 interface TempleBakeryCardProps {
@@ -34,21 +33,39 @@ export const TempleBakeryCard = ({ tezosAddress }: TempleBakeryCardProps) => {
   const navigateToScreen = useNavigateToScreen();
   const tezosBalance = useCurrentAccountTezosBalance();
   const isDelegatedToTempleBakery = useSelectedBakerSelector()?.address === TEMPLE_BAKER_ADDRESS;
+  const isDelegationPending = useIsDelegationPendingSelector(tezosAddress);
   const { isOpened: onRampOverlayIsOpened, onClose: onOnRampOverlayClose } = useOnRampContinueOverlay();
 
   const delegateToTempleBakery = useCallback(() => {
     if (new BigNumber(tezosBalance).isZero() && !LIMIT_FIN_FEATURES) {
       dispatch(setOnRampOverlayStateAction(OnRampOverlayState.Continue));
     } else {
-      navigateToModal(ModalsEnum.Confirmation, {
-        type: ConfirmationTypeEnum.InternalOperations,
-        opParams: [{ kind: OpKind.DELEGATION, delegate: TEMPLE_BAKER_ADDRESS, source: tezosAddress }],
-        testID: 'TEMPLE_BAKER_DELEGATION'
-      });
+      navigateToModal(ModalsEnum.Confirmation, buildDelegationConfirmationParams(tezosAddress, TEMPLE_BAKER_ADDRESS));
     }
   }, [navigateToModal, tezosAddress, tezosBalance]);
 
   const openDelegation = useCallback(() => navigateToScreen({ screen: ScreensEnum.Delegation }), [navigateToScreen]);
+
+  const handlePress = isDelegatedToTempleBakery ? openDelegation : delegateToTempleBakery;
+
+  const renderBody = () => {
+    if (isDelegationPending) {
+      return <RewardsCardLoader />;
+    }
+
+    if (isDelegatedToTempleBakery) {
+      return <TempleBakeryStats tezosAddress={tezosAddress} />;
+    }
+
+    return (
+      <RewardsCardIntro
+        description="Tezos delegation with auto-payouts in TKEY run by the Temple Wallet team."
+        footerText={`${delegationApy}% APY on your TEZ`}
+        footerColor={colors.blue}
+        footerBackgroundColor={colors.blue10}
+      />
+    );
+  };
 
   return (
     <>
@@ -58,19 +75,11 @@ export const TempleBakeryCard = ({ tezosAddress }: TempleBakeryCardProps) => {
         accessory={<IconV2 name={IconNameV2Enum.ChevronRight} color={colors.blue} />}
         borderStartColor={colors.blue}
         borderEndColor={colors.blue}
-        onPress={isDelegatedToTempleBakery ? openDelegation : delegateToTempleBakery}
+        onPress={isDelegationPending ? undefined : handlePress}
         testID={RewardsPageSelectors.TempleBakeryCard}
+        testIDProperties={{ isDelegated: isDelegatedToTempleBakery }}
       >
-        {isDelegatedToTempleBakery ? (
-          <TempleBakeryStats tezosAddress={tezosAddress} />
-        ) : (
-          <RewardsCardIntro
-            description="Tezos delegation with auto-payouts in TKEY run by the Temple Wallet team."
-            footerText={`${delegationApy}% APY on your TEZ`}
-            footerColor={colors.blue}
-            footerBackgroundColor={colors.blue10}
-          />
-        )}
+        {renderBody()}
       </RewardsCard>
       <OnRampOverlay isStart={false} onClose={onOnRampOverlayClose} isOpen={onRampOverlayIsOpened} />
     </>

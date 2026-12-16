@@ -69,4 +69,4 @@ export const PromoRewardsCard = () => {
 };
 
 const showPayoutInfo = () =>
-  Alert.alert(TITLE, 'This section display your rewards for Promo. You can manage this feature in the Settings.');
+  Alert.alert(TITLE, 'This section displays your rewards for Promo. You can manage this feature in the Settings.');
