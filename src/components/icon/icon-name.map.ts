@@ -14,7 +14,6 @@ import BlurEyeBlack from './assets/blur-eye-black.svg';
 import BlurEyeWhite from './assets/blur-eye-white.svg';
 import BrokenImage from './assets/broken-image.svg';
 import BuyWithCryptoIcon from './assets/buy-with-crypto.svg';
-import BuyIcon from './assets/buy.svg';
 import CalendarIcon from './assets/calendar.svg';
 import CheckCircleIcon from './assets/check-circle.svg';
 import CheckIcon from './assets/check.svg';
@@ -32,8 +31,6 @@ import CreditCardIcon from './assets/credit-card.svg';
 import CycleStatusFutureIcon from './assets/cycle-status-future.svg';
 import CycleStatusInProgressIcon from './assets/cycle-status-in-progress.svg';
 import CycleStatusUnlockedIcon from './assets/cycle-status-unlocked.svg';
-import DataIcon from './assets/data.svg';
-import DatabaseIcon from './assets/database.svg';
 import DealIcon from './assets/deal.svg';
 import Delegate1Icon from './assets/delegate-1.svg';
 import Delegate2Icon from './assets/delegate-2.svg';
@@ -56,7 +53,6 @@ import ExternalLinkIcon from './assets/external-link.svg';
 import EyeClosedBoldIcon from './assets/eye-closed-bold.svg';
 import EyeOpenBoldIcon from './assets/eye-open-bold.svg';
 import FaceIdIcon from './assets/face-id.svg';
-import FavoriteIcon from './assets/favourite.svg';
 import FileUploadIcon from './assets/file-upload.svg';
 import GHighIcon from './assets/g-high.svg';
 import GLowIcon from './assets/g-low.svg';
@@ -98,7 +94,6 @@ import QsEarnSource from './assets/qs-earn-source.svg';
 import QuipuSwapIcon from './assets/quipuswap.svg';
 import QuipuSwapDarkIcon from './assets/quipuswapDark.svg';
 import RetryIcon from './assets/retry.svg';
-import RewardIcon from './assets/reward.svg';
 import ScamInfoIcon from './assets/scam-info.svg';
 import SearchNewIcon from './assets/search-new.svg';
 import SmileWithDollarIcon from './assets/smile-with-dollar.svg';
@@ -183,7 +178,6 @@ export const iconNameMap: Record<IconNameEnum, FC<SvgProps>> = {
   [IconNameEnum.GoogleDrive]: GoogleDriveIcon,
   [IconNameEnum.DollarFiled]: DollarFilledIcon,
   [IconNameEnum.SoundOff]: SoundOffIcon,
-  [IconNameEnum.Reward]: RewardIcon,
   [IconNameEnum.Gears]: GearsIcon,
   [IconNameEnum.Calendar]: CalendarIcon,
   [IconNameEnum.Uptrend]: UptrendIcon,
@@ -238,10 +232,8 @@ export const iconNameMap: Record<IconNameEnum, FC<SvgProps>> = {
   [IconNameEnum.Success]: SuccessIcon,
   [IconNameEnum.RetryIcon]: RetryIcon,
   [IconNameEnum.EarnDapp]: EarnDappIcon,
-  [IconNameEnum.Buy]: BuyIcon,
   [IconNameEnum.BuyWithCrypto]: BuyWithCryptoIcon,
   [IconNameEnum.CreditCard]: CreditCardIcon,
-  [IconNameEnum.Favourite]: FavoriteIcon,
   [IconNameEnum.Update]: UpdateIcon,
   [IconNameEnum.NotificationDot]: NotificationDotIcon,
   [IconNameEnum.CheckboxOn]: CheckboxOnIcon,
@@ -251,8 +243,6 @@ export const iconNameMap: Record<IconNameEnum, FC<SvgProps>> = {
   [IconNameEnum.Smile]: SmileIcon,
   [IconNameEnum.SmileWithGlasses]: SmileWithGlassesIcon,
   [IconNameEnum.SmileWithDollar]: SmileWithDollarIcon,
-  [IconNameEnum.Data]: DataIcon,
-  [IconNameEnum.Database]: DatabaseIcon,
   [IconNameEnum.YouvesEarnSource]: YouvesEarnSourceIcon,
   [IconNameEnum.YouvesEarnSourceDark]: YouvesEarnSourceDarkIcon,
   [IconNameEnum.YouvesEarnSourceLarge]: YouvesEarnSourceLargeIcon,
