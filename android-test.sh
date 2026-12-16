@@ -410,11 +410,24 @@ if [[ "${SKIP_INSTALL:-}" != "1" ]]; then
   echo "Installing the release build of $APP_ID"
   rewrite_passwords set || exit $?
   enable_user_certificates || exit $?
+  # Autolinking is cached in android/build until yarn.lock changes. A removed
+  # native module stays in that list, and Gradle then refuses to configure it.
+  run_gradle_release() {
+    (
+      cd "$root/android"
+      SENTRY_DISABLE_AUTO_UPLOAD=true ./gradlew :app:installRelease --no-daemon
+    )
+  }
+  gradle_log="$(mktemp)"
   install_status=0
-  (
-    cd "$root/android"
-    SENTRY_DISABLE_AUTO_UPLOAD=true ./gradlew :app:installRelease --no-daemon
-  ) || install_status=$?
+  run_gradle_release 2>&1 | tee "$gradle_log" || install_status=$?
+  if [[ "$install_status" -ne 0 ]] && grep -q 'without an existing directory' "$gradle_log"; then
+    echo "Gradle configured a native project whose directory is missing. Removing android/build so autolinking is generated again."
+    rm -rf "$root/android/build"
+    install_status=0
+    run_gradle_release 2>&1 | tee "$gradle_log" || install_status=$?
+  fi
+  rm -f "$gradle_log"
   clear_passwords
   restore_network_config
   if [[ "$install_status" -ne 0 ]]; then

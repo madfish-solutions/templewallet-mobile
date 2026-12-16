@@ -101,7 +101,8 @@ export const driverTimedOut = (ctx, result) => {
     return (
       result.out.includes('AndroidDriverTimeoutException') ||
       result.out.includes('MAESTRO_DRIVER_STALL') ||
-      result.out.includes('DeviceServerDiedException')
+      result.out.includes('DeviceServerDiedException') ||
+      result.out.includes('DeviceCallFailedException')
     );
   }
   return (
