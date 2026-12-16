@@ -68,7 +68,7 @@ const ctx = {
 };
 // The same directory api-cache.py uses when TW_API_CACHE is unset: <repo>/api-cache.
 // A relative value is resolved from the repo root, matching cache_dir() in that script.
-ctx.cacheDir = path.resolve(root, process.env.TW_API_CACHE ?? 'api-cache');
+ctx.cacheDir = path.resolve(root, process.env.TW_API_CACHE || 'api-cache');
 
 const PROXY_PORT = 8080;
 const PROXY_MARKER = path.join(root, 'perf', 'out', 'api-cache-proxy.json');

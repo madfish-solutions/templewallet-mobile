@@ -65,7 +65,7 @@ _load_perf_env()
 
 def cache_dir() -> Path:
     """The directory yarn perf reads. A relative TW_API_CACHE is next to this file, not the shell cwd."""
-    raw = os.environ.get("TW_API_CACHE", "api-cache")
+    raw = os.environ.get("TW_API_CACHE") or "api-cache"
     path = Path(raw)
     if not path.is_absolute():
         path = Path(__file__).resolve().parent / path
