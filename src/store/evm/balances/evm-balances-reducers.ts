@@ -1,5 +1,8 @@
 import { createReducer } from '@reduxjs/toolkit';
 
+import { deleteAccountActions } from 'src/store/wallet/wallet-actions';
+import { getAccountAddressForEvm } from 'src/utils/account.utils';
+
 import { processLoadedEvmBalancesAction, processLoadedOnChainEvmBalancesAction } from './evm-balances-actions';
 import { evmBalancesInitialState, EvmBalancesState, EvmChainBalancesRecord } from './evm-balances-state';
 
@@ -65,5 +68,14 @@ export const evmBalancesReducers = createReducer<EvmBalancesState>(evmBalancesIn
       chainRecord[slug] = balances[slug];
     }
     setChainTimestamp(state, account, chainId, timestamp);
+  });
+
+  builder.addCase(deleteAccountActions.success, (state, { payload: account }) => {
+    const evmAddress = getAccountAddressForEvm(account);
+
+    if (evmAddress) {
+      delete state.record[evmAddress];
+      delete state.timestamps[evmAddress];
+    }
   });
 });

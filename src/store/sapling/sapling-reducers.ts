@@ -1,6 +1,10 @@
 import { createReducer } from '@reduxjs/toolkit';
 import { REHYDRATE } from 'redux-persist';
 
+import { getAccountAddressForTezos } from 'src/utils/account.utils';
+
+import { deleteAccountActions } from '../wallet/wallet-actions';
+
 import {
   cacheSaplingCredentialsAction,
   cancelSaplingPreparationAction,
@@ -130,6 +134,14 @@ export const saplingReducers = createReducer<SaplingState>(saplingInitialState, 
       state.accountsRecord[pkh].viewingKey = null;
       state.accountsRecord[pkh].isCredentialsLoaded = false;
       state.accountsRecord[pkh].isBalanceLoading = false;
+    }
+  });
+
+  builder.addCase(deleteAccountActions.success, (state, { payload: account }) => {
+    const publicKeyHash = getAccountAddressForTezos(account);
+
+    if (publicKeyHash) {
+      delete state.accountsRecord[publicKeyHash];
     }
   });
 

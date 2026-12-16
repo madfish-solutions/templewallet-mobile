@@ -13,6 +13,7 @@ export const addAccountsAction = createAction<Account[]>('wallet/ADD_ACCOUNTS');
 export const completeEvmAccountsMigrationAction = createAction<Account[]>('wallet/COMPLETE_EVM_ACCOUNTS_MIGRATION');
 
 export const updateAccountAction = createAction<Account>('wallet/UPDATE_ACCOUNT');
+export const deleteAccountActions = createActions<string, Account, void>('wallet/DELETE_ACCOUNT');
 
 export const setAccountVisibility = createAction<{ accountId: string; isVisible: boolean }>(
   'wallet/SET_ACCOUNT_VISIBILITY'
