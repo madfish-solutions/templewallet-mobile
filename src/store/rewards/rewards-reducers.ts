@@ -1,6 +1,9 @@
 import { createReducer } from '@reduxjs/toolkit';
 
+import { getAccountAddressForTezos } from 'src/utils/account.utils';
+
 import { createEntity } from '../create-entity';
+import { deleteAccountActions } from '../wallet/wallet-actions';
 
 import {
   loadBakeryRewardsStatsActions,
@@ -27,6 +30,13 @@ export const rewardsReducer = createReducer<RewardsState>(rewardsInitialState, b
   });
   builder.addCase(loadBakeryRewardsStatsActions.fail, (state, { payload: { tezosAddress, error } }) => {
     state.bakeryStats[tezosAddress] = createEntity(state.bakeryStats[tezosAddress]?.data ?? null, false, error);
+  });
+  builder.addCase(deleteAccountActions.success, (state, { payload: account }) => {
+    const tezosAddress = getAccountAddressForTezos(account);
+
+    if (tezosAddress) {
+      delete state.bakeryStats[tezosAddress];
+    }
   });
   builder.addCase(setHasSeenRewardsAnnouncementAction, state => {
     state.hasSeenRewardsAnnouncement = true;

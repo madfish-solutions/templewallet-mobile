@@ -1,6 +1,8 @@
 import { createReducer } from '@reduxjs/toolkit';
 
 import { resetPermanentInitialSettingsAction } from 'src/store/settings/settings-actions';
+import { deleteAccountActions } from 'src/store/wallet/wallet-actions';
+import { getAccountAddressForTezos } from 'src/utils/account.utils';
 
 import { createEntity } from '../create-entity';
 
@@ -42,5 +44,12 @@ export const bakingReducers = createReducer<BakingState>(bakingInitialState, bui
   });
   builder.addCase(resetPermanentInitialSettingsAction, state => {
     state.pendingDelegations = {};
+  });
+  builder.addCase(deleteAccountActions.success, (state, { payload: account }) => {
+    const tezosAddress = getAccountAddressForTezos(account);
+
+    if (tezosAddress) {
+      delete state.pendingDelegations[tezosAddress];
+    }
   });
 });

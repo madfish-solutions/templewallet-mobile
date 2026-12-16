@@ -90,14 +90,18 @@ const loadBakersListEpic: AnyActionEpic = (action$, state$) =>
     )
   );
 
-const waitForDelegationSettlementEpic: AnyActionEpic = action$ =>
+const waitForDelegationSettlementEpic: AnyActionEpic = (action$, state$) =>
   action$.pipe(
     ofType(waitForDelegationSettlementAction),
     toPayload(),
     mergeMap(({ opHash, sender, delegate }) => {
       const delegateApplied$ = action$.pipe(
         ofType(loadSelectedBakerActions.success),
-        filter(({ payload: selectedBaker }) => selectedBaker?.address === delegate)
+        withAccount(state$),
+        filter(
+          ([{ payload: selectedBaker }, selectedAccount]) =>
+            getAccountAddressForTezos(selectedAccount) === sender.address && selectedBaker?.address === delegate
+        )
       );
       const reloadSelectedBakerOnInclusion$ = defer(() =>
         createReadOnlyTezosToolkit(sender)
