@@ -3,8 +3,8 @@ import { ChainIds } from '@taquito/taquito';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
-  ActivityFeedAssetFilter,
   ActivityFeedController,
+  ActivityFeedFilter,
   ActivityFeedSource,
   ActivityFeedSourceFailure,
   ActivityFeedState,
@@ -25,16 +25,45 @@ import { useAnalytics } from 'src/utils/analytics/use-analytics.hook';
 import { putToCappedCache } from 'src/utils/capped-cache.utils';
 import { ETHERLINK_MAINNET_CHAIN_ID } from 'src/utils/rpc/rpc-list';
 
-const MAX_SESSION_SNAPSHOTS = 5;
+const MAX_SESSION_SNAPSHOTS = 7;
 
 // Survives screen unmounts: a re-open paints the previous rows instantly while the sources reload behind them.
 // Keyed per account+filter, so stacked screens (Activity + token page) keep their own snapshots
 const sessionFeedSnapshots = new Map<string, Activity[]>();
 
-const getSessionSnapshotActivities = (key: string) => sessionFeedSnapshots.get(key) ?? [];
+const toFilterKey = (filter: ActivityFeedFilter | undefined): string => {
+  if (!filter) {
+    return '';
+  }
 
-const buildInitialFeedState = (sessionKey: string): ActivityFeedState => {
-  const snapshotActivities = getSessionSnapshotActivities(sessionKey);
+  return filter.chainKind === TempleChainKind.Tezos
+    ? `${filter.chainKind}:${filter.assetSlug ?? ''}`
+    : `${filter.chainKind}:${filter.contract ?? ''}`;
+};
+
+const toSessionKey = (accountKey: string, filter: ActivityFeedFilter | undefined): string =>
+  `${accountKey}|${toFilterKey(filter)}`;
+
+const isNetworkOnlyFilter = (filter: ActivityFeedFilter): boolean =>
+  filter.chainKind === TempleChainKind.Tezos ? filter.assetSlug == null : filter.contract == null;
+
+const toNewestTimestamp = (activities: Activity[]): number => activities.at(0)?.addedAt ?? 0;
+
+const getSessionSnapshotActivities = (accountKey: string, filter: ActivityFeedFilter | undefined): Activity[] => {
+  const snapshot = sessionFeedSnapshots.get(toSessionKey(accountKey, filter)) ?? [];
+
+  if (!filter || !isNetworkOnlyFilter(filter)) {
+    return snapshot;
+  }
+
+  const unfilteredSnapshot = sessionFeedSnapshots.get(toSessionKey(accountKey, undefined)) ?? [];
+  const fromUnfiltered = unfilteredSnapshot.filter(activity => activity.chain === filter.chainKind);
+
+  return toNewestTimestamp(fromUnfiltered) > toNewestTimestamp(snapshot) ? fromUnfiltered : snapshot;
+};
+
+const buildInitialFeedState = (accountKey: string, filter: ActivityFeedFilter | undefined): ActivityFeedState => {
+  const snapshotActivities = getSessionSnapshotActivities(accountKey, filter);
 
   return {
     activities: snapshotActivities,
@@ -46,33 +75,35 @@ const buildInitialFeedState = (sessionKey: string): ActivityFeedState => {
   };
 };
 
-const toAssetFilterKey = (filter: ActivityFeedAssetFilter | undefined) => {
-  if (!filter) {
-    return '';
-  }
+interface ActivityFeedAddresses {
+  tezosAddress: string | undefined;
+  evmAddress: HexString | undefined;
+}
 
-  return filter.chainKind === TempleChainKind.Tezos
-    ? `${filter.chainKind}:${filter.assetSlug}`
-    : `${filter.chainKind}:${filter.contract}`;
-};
-
-export const useActivityFeed = (assetFilter?: ActivityFeedAssetFilter) => {
+export const useActivityFeedAddresses = (): ActivityFeedAddresses => {
   const tezosAddress = useAccountAddressForTezos();
   const evmAddress = useAccountAddressForEvm();
+
+  return { tezosAddress, evmAddress: evmAddress === EVM_ADDRESS_PLACEHOLDER ? undefined : evmAddress };
+};
+
+export const useActivityFeed = (filter?: ActivityFeedFilter) => {
+  const { tezosAddress, evmAddress } = useActivityFeedAddresses();
   const isFocused = useIsFocused();
   const { trackErrorEvent } = useAnalytics();
 
-  const assetFilterKey = toAssetFilterKey(assetFilter);
-  const sessionKey = `${tezosAddress ?? ''}:${evmAddress ?? ''}|${assetFilterKey}`;
+  const filterKey = toFilterKey(filter);
+  const accountKey = `${tezosAddress ?? ''}:${evmAddress ?? ''}`;
+  const sessionKey = toSessionKey(accountKey, filter);
 
-  const [feedState, setFeedState] = useState<ActivityFeedState>(() => buildInitialFeedState(sessionKey));
+  const [feedState, setFeedState] = useState<ActivityFeedState>(() => buildInitialFeedState(accountKey, filter));
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [renderedSessionKey, setRenderedSessionKey] = useState(sessionKey);
 
   // Reset before paint on an account/filter change, so the previous account's rows never flash
   if (renderedSessionKey !== sessionKey) {
     setRenderedSessionKey(sessionKey);
-    setFeedState(buildInitialFeedState(sessionKey));
+    setFeedState(buildInitialFeedState(accountKey, filter));
     setIsRefreshing(false);
   }
 
@@ -81,10 +112,12 @@ export const useActivityFeed = (assetFilter?: ActivityFeedAssetFilter) => {
   isFocusedRef.current = isFocused;
   const trackErrorEventRef = useRef(trackErrorEvent);
   trackErrorEventRef.current = trackErrorEvent;
-  const assetFilterRef = useRef(assetFilter);
-  assetFilterRef.current = assetFilter;
+  const filterRef = useRef(filter);
+  filterRef.current = filter;
   const sessionKeyRef = useRef(sessionKey);
   sessionKeyRef.current = sessionKey;
+  const renderedActivitiesRef = useRef(feedState.activities);
+  renderedActivitiesRef.current = feedState.activities;
 
   const handleStateChange = useCallback((controllerSessionKey: string, state: ActivityFeedState) => {
     // The session key advances on render, the controller only in the setup effect: in between, a late
@@ -119,33 +152,33 @@ export const useActivityFeed = (assetFilter?: ActivityFeedAssetFilter) => {
   );
 
   useEffect(() => {
-    const filter = assetFilterRef.current;
+    const currentFilter = filterRef.current;
     const controllerSessionKey = sessionKeyRef.current;
     const sources: ActivityFeedSource<SourceCursor>[] = [];
 
-    if (tezosAddress && (!filter || filter.chainKind === TempleChainKind.Tezos)) {
+    if (tezosAddress && (!currentFilter || currentFilter.chainKind === TempleChainKind.Tezos)) {
       sources.push(
         createTezosActivitySource(
           tezosAddress,
           ChainIds.MAINNET,
-          filter?.chainKind === TempleChainKind.Tezos ? filter.assetSlug : undefined
+          currentFilter?.chainKind === TempleChainKind.Tezos ? currentFilter.assetSlug : undefined
         )
       );
     }
 
-    if (evmAddress && evmAddress !== EVM_ADDRESS_PLACEHOLDER && (!filter || filter.chainKind === TempleChainKind.EVM)) {
+    if (evmAddress && (!currentFilter || currentFilter.chainKind === TempleChainKind.EVM)) {
       sources.push(
         createEvmActivitySource(
           evmAddress,
           ETHERLINK_MAINNET_CHAIN_ID,
-          filter?.chainKind === TempleChainKind.EVM ? filter.contract : undefined
+          currentFilter?.chainKind === TempleChainKind.EVM ? currentFilter.contract : undefined
         )
       );
     }
 
     const controller = createActivityFeedController({
       sources,
-      initialStaleActivities: getSessionSnapshotActivities(controllerSessionKey),
+      initialStaleActivities: renderedActivitiesRef.current,
       onStateChange: state => handleStateChange(controllerSessionKey, state),
       onSourceFailure: handleSourceFailure
     });
@@ -153,14 +186,18 @@ export const useActivityFeed = (assetFilter?: ActivityFeedAssetFilter) => {
     controller.start();
 
     return () => controller.destroy();
-  }, [assetFilterKey, evmAddress, handleSourceFailure, handleStateChange, tezosAddress]);
-
-  const refresh = useCallback(() => controllerRef.current?.refresh() ?? Promise.resolve(), []);
+  }, [accountKey, filterKey, evmAddress, handleSourceFailure, handleStateChange, tezosAddress]);
 
   const handleRefresh = useCallback(() => {
+    const controller = controllerRef.current;
+
     setIsRefreshing(true);
-    refresh().finally(() => setIsRefreshing(false));
-  }, [refresh]);
+    (controller?.refresh() ?? Promise.resolve()).finally(() => {
+      if (controllerRef.current === controller) {
+        setIsRefreshing(false);
+      }
+    });
+  }, []);
 
   const refreshIfStale = useCallback(() => {
     if (isFocusedRef.current) {
@@ -180,8 +217,8 @@ export const useActivityFeed = (assetFilter?: ActivityFeedAssetFilter) => {
 
   const handleLoadMore = useCallback(() => controllerRef.current?.loadMore() ?? Promise.resolve(), []);
 
-  useHarvestEvmActivityMetadata(feedState.activities, sessionKey);
-  useLoadTezosActivityMetadata(feedState.activities, sessionKey);
+  useHarvestEvmActivityMetadata(feedState.activities, accountKey);
+  useLoadTezosActivityMetadata(feedState.activities, accountKey);
 
-  return { ...feedState, isRefreshing, handleLoadMore, handleRefresh };
+  return { ...feedState, feedKey: sessionKey, isRefreshing, handleLoadMore, handleRefresh };
 };
