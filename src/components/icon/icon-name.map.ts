@@ -61,7 +61,6 @@ import FileUploadIcon from './assets/file-upload.svg';
 import GHighIcon from './assets/g-high.svg';
 import GLowIcon from './assets/g-low.svg';
 import GMidIcon from './assets/g-mid.svg';
-import GearIcon from './assets/gear.svg';
 import GearsIcon from './assets/gears.svg';
 import GlobeIcon from './assets/globe.svg';
 import GoogleDriveNativeIcon from './assets/google-drive-native.svg';
@@ -94,7 +93,6 @@ import OXtzIcon from './assets/oxtz.svg';
 import PlentyIcon from './assets/plenty.svg';
 import PlusSquareIcon from './assets/plus-square.svg';
 import QrScannerBoldIcon from './assets/qr-scanner-bold.svg';
-import QsEarnSource from './assets/qs-earn-source.svg';
 import QuipuSwapIcon from './assets/quipuswap.svg';
 import QuipuSwapDarkIcon from './assets/quipuswapDark.svg';
 import RetryIcon from './assets/retry.svg';
@@ -127,9 +125,6 @@ import WTezIcon from './assets/wtez.svg';
 import XBoldIcon from './assets/x-bold.svg';
 import XCircleIcon from './assets/x-circle.svg';
 import XIcon from './assets/x.svg';
-import YouvesEarnSourceDarkIcon from './assets/youves-earn-source-dark.svg';
-import YouvesEarnSourceLargeIcon from './assets/youves-earn-source-large.svg';
-import YouvesEarnSourceIcon from './assets/youves-earn-source.svg';
 import YouvesIcon from './assets/youves.svg';
 import { IconNameEnum } from './icon-name.enum';
 
@@ -233,7 +228,6 @@ export const iconNameMap: Record<IconNameEnum, FC<SvgProps>> = {
   [IconNameEnum.Delegate2]: Delegate2Icon,
   [IconNameEnum.Delegate3]: Delegate3Icon,
   [IconNameEnum.Delegate4]: Delegate4Icon,
-  [IconNameEnum.Gear]: GearIcon,
   [IconNameEnum.Link]: LinkIcon,
   [IconNameEnum.Success]: SuccessIcon,
   [IconNameEnum.RetryIcon]: RetryIcon,
@@ -246,16 +240,12 @@ export const iconNameMap: Record<IconNameEnum, FC<SvgProps>> = {
   [IconNameEnum.NotificationDot]: NotificationDotIcon,
   [IconNameEnum.CheckboxOn]: CheckboxOnIcon,
   [IconNameEnum.CheckboxOff]: CheckboxOffIcon,
-  [IconNameEnum.QsEarnSource]: QsEarnSource,
   [IconNameEnum.LiquidityBakingLogo]: LiquidityBakingLogo,
   [IconNameEnum.Smile]: SmileIcon,
   [IconNameEnum.SmileWithGlasses]: SmileWithGlassesIcon,
   [IconNameEnum.SmileWithDollar]: SmileWithDollarIcon,
   [IconNameEnum.Data]: DataIcon,
   [IconNameEnum.Database]: DatabaseIcon,
-  [IconNameEnum.YouvesEarnSource]: YouvesEarnSourceIcon,
-  [IconNameEnum.YouvesEarnSourceDark]: YouvesEarnSourceDarkIcon,
-  [IconNameEnum.YouvesEarnSourceLarge]: YouvesEarnSourceLargeIcon,
   [IconNameEnum.Sync]: SyncIcon,
   [IconNameEnum.FileUpload]: FileUploadIcon,
   [IconNameEnum.Docs]: DocsIcon,

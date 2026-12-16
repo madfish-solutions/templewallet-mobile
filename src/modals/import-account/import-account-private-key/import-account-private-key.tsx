@@ -19,6 +19,7 @@ import { useShelter } from 'src/shelter/use-shelter.hook';
 import { useIsShowLoaderSelector } from 'src/store/settings/settings-selectors';
 import { useAllAccounts } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
+import { getNewAccountName } from 'src/utils/account.utils';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
 import { isTezosPrivateKey } from 'src/utils/keys.utils.ts';
 
@@ -35,7 +36,7 @@ interface Props {
 
 export const ImportAccountPrivateKey = memo<Props>(({ onBackPress }) => {
   const { createImportedChainAccountFromPrivateKey } = useShelter();
-  const accountIndex = useAllAccounts().length + 1;
+  const accountName = getNewAccountName(useAllAccounts());
 
   const isLoading = useIsShowLoaderSelector();
 
@@ -49,11 +50,11 @@ export const ImportAccountPrivateKey = memo<Props>(({ onBackPress }) => {
 
       createImportedChainAccountFromPrivateKey({
         privateKey: finalPrivateKey,
-        name: `Account ${accountIndex}`,
+        name: accountName,
         chain
       });
     },
-    [accountIndex, createImportedChainAccountFromPrivateKey]
+    [accountName, createImportedChainAccountFromPrivateKey]
   );
 
   const formik = useFormik({

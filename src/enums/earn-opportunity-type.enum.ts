@@ -1,6 +1,0 @@
-export enum EarnOpportunityTypeEnum {
-  STABLESWAP = 'STABLESWAP',
-  DEX_TWO = 'DEX_TWO',
-  YOUVES_SAVING = 'YOUVES_SAVING',
-  LIQUIDITY_BAKING = 'LIQUIDITY_BAKING'
-}

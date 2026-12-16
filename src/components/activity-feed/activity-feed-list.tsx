@@ -28,10 +28,9 @@ const ALL_ERRORED_TEXT = "Couldn't load activity. Pull to refresh to try again";
 
 const getItemType = (item: ListItem) => (typeof item === 'string' ? 'sectionHeader' : 'row');
 
-const keyExtractor = (item: ListItem) => (typeof item === 'string' ? item : toActivityKey(item));
-
 interface Props {
   activities: Activity[];
+  feedKey?: string;
   isInitialLoading: boolean;
   isEmpty: boolean;
   isAllErrored: boolean;
@@ -41,6 +40,7 @@ interface Props {
   withPromotion?: boolean;
   faceAssetFilter?: ActivityFeedAssetFilter;
   headerComponent?: ReactElement;
+  belowPromotionComponent?: ReactElement;
   emptyText?: string;
   onEndReached?: EmptyFn;
   onRefresh?: EmptyFn;
@@ -50,6 +50,7 @@ interface Props {
 export const ActivityFeedList = memo<Props>(
   ({
     activities,
+    feedKey = '',
     isInitialLoading,
     isEmpty,
     isAllErrored,
@@ -59,6 +60,7 @@ export const ActivityFeedList = memo<Props>(
     withPromotion = false,
     faceAssetFilter,
     headerComponent,
+    belowPromotionComponent,
     emptyText = 'No activity yet',
     onEndReached,
     onRefresh,
@@ -139,11 +141,13 @@ export const ActivityFeedList = memo<Props>(
         <View onLayout={handleHeaderLayout}>
           {headerComponent}
           {promotionJsx}
+          {belowPromotionComponent}
         </View>
       );
     }, [
       shouldShowPromotion,
       headerComponent,
+      belowPromotionComponent,
       styles,
       onElementOrParentLayout,
       pageName,
@@ -168,6 +172,11 @@ export const ActivityFeedList = memo<Props>(
         </View>
       );
     }, [isInitialLoading, isAllErrored, isEmpty, emptyText, styles, listHeight, headerHeight]);
+
+    const keyExtractor = useCallback(
+      (item: ListItem) => `${feedKey}:${typeof item === 'string' ? item : toActivityKey(item)}`,
+      [feedKey]
+    );
 
     const renderItem: ListRenderItem<ListItem> = useCallback(
       ({ item }) =>

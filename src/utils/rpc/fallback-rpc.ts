@@ -114,6 +114,10 @@ class FallbackRpcClient extends RpcClient {
     return this.callWithFallback(client => client.getDelegate(address, opts));
   }
 
+  async getFullBalance(address: string, opts?: RPCOptions) {
+    return this.callWithFallback(client => client.getFullBalance(address, opts));
+  }
+
   async getStakedBalance(address: string, opts?: RPCOptions) {
     return this.callWithFallback(client => client.getStakedBalance(address, opts));
   }

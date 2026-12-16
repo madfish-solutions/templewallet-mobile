@@ -24,3 +24,7 @@ export interface ActivityFeedSource<C extends SourceCursor> {
 export type ActivityFeedAssetFilter =
   | { chainKind: TempleChainKind.Tezos; assetSlug: string }
   | { chainKind: TempleChainKind.EVM; contract: string };
+
+export type ActivityFeedFilter =
+  | { chainKind: TempleChainKind.Tezos; assetSlug?: string }
+  | { chainKind: TempleChainKind.EVM; contract?: string };

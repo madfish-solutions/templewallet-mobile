@@ -103,6 +103,8 @@ const TokenDropdownItemHOC = <IconName extends string, Size extends number>(
       visualSize: iconVisualSize
     } = isShowBalance ? listIconConfig : selectedIconConfig;
     const hasActionIcon = isDefined(actionIconName);
+    const inlineActionGap = isCompact && isShowBalance ? formatSize(8) : 0;
+    const inlineActionWidth = isCompact ? formatSize(actionIconSize) : actionIconSize;
     const tokenNameTextStyle = useMemo(
       () => [styles.name, isCompact && styles.compactName, conditionalStyle(!hasActionIcon, styles.fullWidthName)],
       [hasActionIcon, isCompact, styles]
@@ -170,7 +172,7 @@ const TokenDropdownItemHOC = <IconName extends string, Size extends number>(
             <TruncatedText style={[styles.symbol, isCompact && !compactSelected && styles.compactSymbol]}>
               {token.symbol}
             </TruncatedText>
-            <View style={styles.rightContainer}>
+            <View style={[styles.rightContainer, isCompact && styles.compactRightContainer]}>
               {!compactSelected && <Divider size={formatSize(4)} />}
               {isShowBalance && (
                 <HideBalance wrapperStyle={styles.balanceWrapper} textStyle={[styles.balance, balanceTextStyle]}>
@@ -182,7 +184,10 @@ const TokenDropdownItemHOC = <IconName extends string, Size extends number>(
                 </HideBalance>
               )}
               {isDefined(actionIconName) && !compactSelected && (
-                <IconComponent name={actionIconName} size={actionIconSize} />
+                <>
+                  {inlineActionGap > 0 && <Divider size={inlineActionGap} />}
+                  <IconComponent name={actionIconName} size={actionIconSize} />
+                </>
               )}
             </View>
           </View>
@@ -202,7 +207,7 @@ const TokenDropdownItemHOC = <IconName extends string, Size extends number>(
                 <HideBalance
                   wrapperStyle={[
                     styles.dollarEquivalentWrapper,
-                    conditionalStyle(isDefined(actionIconName), styles.actionIconSubstitute)
+                    hasActionIcon && !compactSelected && { marginRight: inlineActionWidth + inlineActionGap }
                   ]}
                   textStyle={[styles.dollarEquivalent, dollarEquivalentTextStyle]}
                 >
