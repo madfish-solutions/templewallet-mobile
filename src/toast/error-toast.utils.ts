@@ -67,12 +67,13 @@ export const showErrorToast = ({
   });
 };
 
-export const showInsufficientGasBalanceToast = (networkName: string): void => {
-  showErrorToast({
+export const showInsufficientGasBalanceToast = (networkName: string) =>
+  void showErrorToast({
     description: `Insufficient gas balance on ${networkName}`,
     iconNameV2: IconNameV2Enum.AlarmTriangleFill
   });
-};
+
+export const showWatchOnlyAccountToast = () => void showErrorToast({ description: 'This is a watch-only account.' });
 
 export class ToastError extends Error {
   constructor(public title: string, public description?: string, error?: unknown) {

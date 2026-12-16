@@ -1,8 +1,11 @@
-import { TezosOperationType } from '@ecadlabs/beacon-sdk';
+import { BeaconRequestOutputMessage, TezosOperationType } from '@ecadlabs/beacon-sdk';
 import { ParamsWithKind } from '@taquito/taquito';
 import { of } from 'rxjs';
 
 import { BeaconHandler } from 'src/beacon/beacon-handler';
+import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
+import { Account } from 'src/interfaces/account.interfaces';
+import { hasSameChainAddress } from 'src/shelter/utils/common.utils';
 import { SemiPartialTezosOperation } from 'src/types/semi-partial-tezos-operation';
 import { WcHandler } from 'src/walletconnect/wc-handler';
 
@@ -65,3 +68,6 @@ export const resetBeacon$ = () => {
 const IS_BEACON_PAYLOAD_CHECK = /^tezos:\/\/[?]((type=.*&data=.*)|(data=.*&type=.*))/;
 
 export const isBeaconPayload = (link: string) => IS_BEACON_PAYLOAD_CHECK.test(link);
+
+export const isBeaconRequestForMissingAccount = (message: BeaconRequestOutputMessage, accounts: Account[]) =>
+  'sourceAddress' in message && !hasSameChainAddress(accounts, TempleChainKind.Tezos, message.sourceAddress);

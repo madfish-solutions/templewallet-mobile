@@ -1,7 +1,9 @@
 import { createReducer } from '@reduxjs/toolkit';
 
 import { createEntity } from '../create-entity';
+import { deleteAccountActions } from '../wallet/wallet-actions';
 
+import { isAccountConnection } from './connection.utils';
 import { loadTokensApyActions, loadDAppsListActions, loadConnectionsActions } from './d-apps-actions';
 import { dAppsInitialState, DAppsState } from './d-apps-state';
 
@@ -18,6 +20,10 @@ export const dAppsReducers = createReducer<DAppsState>(dAppsInitialState, builde
     ...state,
     connections: createEntity(state.connections.data, false, error)
   }));
+
+  builder.addCase(deleteAccountActions.success, (state, { payload: account }) => {
+    state.connections.data = state.connections.data.filter(connection => !isAccountConnection(connection, account));
+  });
 
   builder.addCase(loadDAppsListActions.submit, state => ({
     ...state,

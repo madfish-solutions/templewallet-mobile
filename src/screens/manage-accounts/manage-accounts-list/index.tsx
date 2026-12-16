@@ -10,6 +10,7 @@ import { Account } from 'src/interfaces/account.interfaces.ts';
 import { useFilteredAccountList } from 'src/screens/manage-accounts/hooks/use-filtered-account-list.ts';
 import { useAccount } from 'src/store/wallet/wallet-selectors.ts';
 import { formatSize } from 'src/styles/format-size.ts';
+import { toDeletableAccount } from 'src/utils/account.utils.ts';
 
 import { useIsAccountsListScrolled } from '../hooks/use-is-accounts-list-scrolled.ts';
 import { ManageAccountActionsBottomSheet } from '../manage-account-actions-bottom-sheet';
@@ -25,6 +26,7 @@ interface Props {
 export const ManageAccountsList: FC<Props> = ({ accounts, searchInputTestID, fixedContent }) => {
   const styles = useManageAccountsStyles();
   const manageBottomSheetController = useBottomSheetController();
+  const manageWithDeleteBottomSheetController = useBottomSheetController();
   const { isScrolled, handleScroll } = useIsAccountsListScrolled();
   const { filteredAccountList, setSearchValue } = useFilteredAccountList(accounts);
   const selectedAccount = useAccount();
@@ -32,7 +34,7 @@ export const ManageAccountsList: FC<Props> = ({ accounts, searchInputTestID, fix
 
   const handleManageButtonPress = (account: Account) => {
     setManagedAccount(account);
-    manageBottomSheetController.open();
+    (toDeletableAccount(account) ? manageWithDeleteBottomSheetController : manageBottomSheetController).open();
   };
 
   return (
@@ -63,7 +65,13 @@ export const ManageAccountsList: FC<Props> = ({ accounts, searchInputTestID, fix
         <Divider />
       </ScreenContainer>
 
+      {/* Two fixed-height sheets: BottomSheet remounts and drops the open call when its height changes */}
       <ManageAccountActionsBottomSheet account={managedAccount} controller={manageBottomSheetController} />
+      <ManageAccountActionsBottomSheet
+        withDelete
+        account={managedAccount}
+        controller={manageWithDeleteBottomSheetController}
+      />
     </>
   );
 };

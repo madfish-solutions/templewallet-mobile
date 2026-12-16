@@ -14,7 +14,6 @@ export enum IconNameEnum {
   Download = 'Download',
   Diez = 'Diez',
   FaceId = 'FaceId',
-  Gear = 'Gear',
   Globe = 'Globe',
   GLow = 'GLow',
   GMid = 'GMid',
