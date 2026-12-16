@@ -35,6 +35,7 @@ const ButtonHOC = <IconName extends string, Size extends number>(
     title,
     iconName,
     disabled = false,
+    onDisabledPress,
     styleConfig,
     textStyle,
     buttonStyle,
@@ -68,9 +69,13 @@ const ButtonHOC = <IconName extends string, Size extends number>(
     const { trackEvent } = useAnalytics();
 
     const handlePress = () => {
+      if (disabled) {
+        return onDisabledPress?.();
+      }
+
       trackEvent(testID, AnalyticsEventCategory.ButtonPress, testIDProperties);
 
-      return onPress !== undefined && onPress();
+      return onPress?.();
     };
 
     const icon = useMemo(() => {
@@ -97,7 +102,7 @@ const ButtonHOC = <IconName extends string, Size extends number>(
     return (
       <View style={[conditionalStyle(isFullWidth, ButtonStyles.container), style]}>
         <TouchableOpacity
-          disabled={disabled}
+          disabled={disabled && !onDisabledPress}
           style={[
             ButtonStyles.touchableOpacity,
             containerStyle,
