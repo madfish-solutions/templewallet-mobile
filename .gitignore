@@ -87,4 +87,9 @@ api-*.json
 
 ios/sentry.properties
 android/sentry.properties
+
+# Live lag settings for the manual RPC proxy
+scripts/rpc-lag/lags.json
+scripts/rpc-lag/lags.json.tmp
+scripts/rpc-lag/__pycache__/
 .vscode/

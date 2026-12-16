@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { RpcClient } from '@taquito/rpc';
+import { BlockHeaderResponse, RpcClient } from '@taquito/rpc';
 import memoize from 'memoizee';
 
 import { isDefined } from '../is-defined';
@@ -207,6 +207,27 @@ export class FastRpcClient extends RpcClient {
 
   getChainId = memoize(super.getChainId.bind(this), { promise: true });
 
+  /**
+   * Live head header, skipping the block-hash pin and the 3-minute header memo.
+   * Freshness checks call this directly so a stuck node is not hidden by the cache.
+   */
+  getHeadHeader() {
+    return this.httpBackend.createRequest<BlockHeaderResponse>({
+      url: this.createURL(`/chains/${this.chain}/blocks/head/header`),
+      method: 'GET',
+      timeout: HEAD_PROBE_TIMEOUT_MS
+    });
+  }
+
+  /** Pin later head-scoped reads to a hash we already fetched. */
+  adoptHeadHash(hash: string) {
+    if (!hash) {
+      return;
+    }
+
+    this.latestBlock = { hash, refreshedAt: Date.now() };
+  }
+
   private async loadLatestBlock(opts?: RPCOptions) {
     const head = wantsHead(opts);
     if (!head) {
@@ -226,6 +247,9 @@ export class FastRpcClient extends RpcClient {
     }
   });
 }
+
+/** Bound a freshness probe so one hung node cannot stall every RPC for the default 30s. */
+const HEAD_PROBE_TIMEOUT_MS = 10_000;
 
 function wantsHead(opts?: RPCOptions) {
   return !isDefined(opts) || !isDefined(opts.block) || opts.block === 'head';
