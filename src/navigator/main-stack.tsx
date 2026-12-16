@@ -43,7 +43,6 @@ import { Notifications } from 'src/screens/notifications/notifications';
 import { NotificationsItem } from 'src/screens/notifications-item/notifications-item';
 import { AdvancedFeaturesSettings } from 'src/screens/notifications-settings/advanced-features-settings';
 import { Rewards } from 'src/screens/rewards';
-import { Savings } from 'src/screens/savings';
 import { ScanQrCode } from 'src/screens/scan-qr-code/scan-qr-code';
 import { SyncQrCode } from 'src/screens/scan-qr-code/sync-qr-code';
 import { SecureSettings } from 'src/screens/secure-settings/secure-settings';
@@ -196,11 +195,6 @@ export const MainStackScreen = memo(() => {
                 name={ScreensEnum.Farming}
                 component={Farming}
                 options={generateScreenOptions(<HeaderTitle title="Farming" />)}
-              />
-              <MainStack.Screen
-                name={ScreensEnum.Savings}
-                component={Savings}
-                options={generateScreenOptions(<HeaderTitle title="Savings" />)}
               />
 
               <MainStack.Screen name={ScreensEnum.Exolix} component={Exolix} options={exolixScreenOptions()} />

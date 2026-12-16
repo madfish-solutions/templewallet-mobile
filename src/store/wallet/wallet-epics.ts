@@ -24,6 +24,7 @@ import { loadAssetBalance$, fetchAllAssetsBalancesFromTzkt, loadTezosBalances$ }
 import { getTransferParams$ } from 'src/utils/transfer-params.utils';
 import { withAllAccounts, withOnRampOverlayState, withAccount } from 'src/utils/wallet.utils';
 
+import { loadLiquidityBakingStakeActions } from '../farms/actions';
 import { navigateAction } from '../root-state.actions';
 import { setOnRampOverlayStateAction } from '../settings/settings-actions';
 import type { AnyActionEpic } from '../types';
@@ -243,7 +244,11 @@ const waitForOperationCompletionEpic: AnyActionEpic = (action$, state$) =>
 
           return of(true).pipe(
             delay(rawDelay ? rawDelay.toNumber() * MS_IN_SECOND : BLOCK_DURATION),
-            concatMap(() => [loadTezosBalanceActions.submit(), loadAssetsBalancesActions.submit()])
+            concatMap(() => [
+              loadTezosBalanceActions.submit(),
+              loadAssetsBalancesActions.submit(),
+              loadLiquidityBakingStakeActions.submit(sender.address)
+            ])
           );
         }),
         catchError(err => {

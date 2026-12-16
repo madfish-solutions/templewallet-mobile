@@ -1,4 +1,4 @@
 export enum EarnPageSelectors {
   FarmingCard = 'Earn page/Farming card',
-  SavingsCard = 'Earn page/Savings card'
+  DelegationCard = 'Earn page/Delegation and Stake card'
 }

@@ -12,7 +12,9 @@ export const useWithdrawFormStyles = createUseStylesMemoized(({ colors, typograp
   },
   tokenSelector: {
     backgroundColor: colors.cardBG,
-    borderWidth: 0
+    borderWidth: 0,
+    paddingHorizontal: formatSize(12),
+    paddingVertical: formatSize(8)
   },
   tokenSelectorWrapper: {
     margin: formatSize(-2)

@@ -13,7 +13,6 @@ import { notificationsEpics } from './notifications/notifications-epics';
 import { rewardsEpics } from './rewards/rewards-epics';
 import { rootStateEpics } from './root-state.epics';
 import { saplingEpics } from './sapling';
-import { savingsEpics } from './savings/epics';
 import { securityEpics } from './security/security-epics';
 import { settingsEpic } from './settings/settings-epic';
 import { swapEpics } from './swap/swap-epics';
@@ -39,7 +38,6 @@ export const { store, persistor } = createStore(
   abTestingEpics,
   collectiblesEpics,
   farmsEpics,
-  savingsEpics,
   saplingEpics
 );
 
