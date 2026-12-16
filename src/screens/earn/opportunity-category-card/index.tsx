@@ -4,8 +4,6 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 import { Divider } from 'src/components/divider/divider';
 import { EarnCardSeparator } from 'src/components/earn-card-separator';
-import { Icon } from 'src/components/icon/icon';
-import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { IconV2 } from 'src/components/icon-v2';
 import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
 import { OptionalFormattedAmount } from 'src/components/optional-formatted-amount';
@@ -24,9 +22,9 @@ interface OpportunityCategoryCardProps extends TestIdProps {
   screen: ScreensEnum.Farming | ScreensEnum.Delegation;
   description?: string;
   depositInFiat?: BigNumber;
-  iconName: IconNameEnum;
+  iconName: IconNameV2Enum;
   rate?: BigNumber;
-  rateLabel: 'Max APR' | 'Net APR' | 'Net APY';
+  rateLabel: 'Max APY' | 'Net APR' | 'Net APY';
 }
 
 export const OpportunityCategoryCard = memo<OpportunityCategoryCardProps>(
@@ -45,7 +43,7 @@ export const OpportunityCategoryCard = memo<OpportunityCategoryCardProps>(
         {...setTestID(testID)}
       >
         <View style={styles.title}>
-          <Icon size={formatSize(16)} name={iconName} />
+          <IconV2 name={iconName} />
           <Divider size={formatSize(8)} />
           <Text style={styles.titleText}>{title}</Text>
           <IconV2 name={IconNameV2Enum.ChevronRight} size={16} />

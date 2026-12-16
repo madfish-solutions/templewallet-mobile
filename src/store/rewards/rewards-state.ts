@@ -10,9 +10,11 @@ export interface TkeyRewardsStats {
 export interface RewardsState {
   hasSeenRewardsAnnouncement: boolean;
   tkeyStats: LoadableEntityState<TkeyRewardsStats | null>;
+  bakeryStats: StringRecord<LoadableEntityState<TkeyRewardsStats | null>>;
 }
 
 export const rewardsInitialState: RewardsState = {
   hasSeenRewardsAnnouncement: true,
-  tkeyStats: createEntity(null)
+  tkeyStats: createEntity(null),
+  bakeryStats: {}
 };

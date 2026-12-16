@@ -1,10 +1,11 @@
 import { useIsFocused } from '@react-navigation/native';
+import { BigNumber } from 'bignumber.js';
 import { useMemo } from 'react';
 import useSWR from 'swr';
 
 import { fetchBaker } from 'src/apis/baking-bad';
-import { DELEGATION_MAX_APR } from 'src/config/earn-opportunities';
 import { APR_REFRESH_INTERVAL, SELECTED_BAKER_SYNC_INTERVAL } from 'src/config/fixed-times';
+import { delegationApy } from 'src/config/general';
 import { useAccountAddressForTezos } from 'src/store/wallet/wallet-selectors';
 import { TEZ_TOKEN_DECIMALS } from 'src/token/data/tokens-metadata';
 import { ZERO } from 'src/utils/number.util';
@@ -47,7 +48,7 @@ export const useDelegationAndStakeStats = () => {
     const depositInTez = mutezToTz(total, TEZ_TOKEN_DECIMALS);
 
     if (total.isZero()) {
-      return { depositInTez, rate: DELEGATION_MAX_APR };
+      return { depositInTez, rate: new BigNumber(delegationApy) };
     }
 
     if (!baker || !total.isPositive() || !staked.isFinite()) {

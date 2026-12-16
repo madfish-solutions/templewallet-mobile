@@ -37,12 +37,12 @@ import { ManageAccounts } from 'src/screens/manage-accounts';
 import { ManageAssets } from 'src/screens/manage-assets/manage-assets';
 import { ManageAssetsHeaderRight } from 'src/screens/manage-assets/manage-assets-header-right';
 import { ManualBackup } from 'src/screens/manual-backup/manual-backup';
-import { Market } from 'src/screens/market/market';
 import { NetworkSettings } from 'src/screens/network-settings';
 import { Networks } from 'src/screens/networks';
 import { Notifications } from 'src/screens/notifications/notifications';
 import { NotificationsItem } from 'src/screens/notifications-item/notifications-item';
 import { AdvancedFeaturesSettings } from 'src/screens/notifications-settings/advanced-features-settings';
+import { Rewards } from 'src/screens/rewards';
 import { ScanQrCode } from 'src/screens/scan-qr-code/scan-qr-code';
 import { SyncQrCode } from 'src/screens/scan-qr-code/sync-qr-code';
 import { SecureSettings } from 'src/screens/secure-settings/secure-settings';
@@ -66,6 +66,11 @@ const MainStack = createStackNavigator<ScreensParamList>();
 
 const manageAssetsScreenOptions = {
   ...generateScreenOptions(<HeaderTitle title="Manage Assets" />, <ManageAssetsHeaderRight />),
+  animation: 'none' as const
+};
+
+const rewardsScreenOptions = {
+  ...generateScreenOptions(<HeaderTitle title="Rewards" />, null, false),
   animation: 'none' as const
 };
 
@@ -234,12 +239,8 @@ export const MainStackScreen = memo(() => {
                 </>
               )}
 
-              {/** Market stack **/}
-              <MainStack.Screen
-                name={ScreensEnum.Market}
-                component={Market}
-                options={{ animation: 'none', headerShown: false }}
-              />
+              {/** Rewards stack **/}
+              <MainStack.Screen name={ScreensEnum.Rewards} component={Rewards} options={rewardsScreenOptions} />
 
               {/** Settings stack **/}
               <MainStack.Screen

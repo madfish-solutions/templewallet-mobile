@@ -44,8 +44,8 @@ export enum ScreensEnum {
   Earn = 'Earn',
   Farming = 'Farming',
 
-  /** Market stack **/
-  Market = 'Market',
+  /** Rewards stack **/
+  Rewards = 'Rewards',
 
   /** Settings stack **/
   Settings = 'Settings',
@@ -110,8 +110,8 @@ export type ScreensParamList = {
       };
   [ScreensEnum.SwapSettingsScreen]: undefined;
 
-  /** Market stack **/
-  [ScreensEnum.Market]: undefined;
+  /** Rewards stack **/
+  [ScreensEnum.Rewards]: undefined;
 
   /** Settings stack **/
   [ScreensEnum.Settings]: undefined;
@@ -151,7 +151,7 @@ export const walletStackScreens = [
 export const nftStackScreens = [ScreensEnum.CollectiblesHome, ScreensEnum.Collection, ModalsEnum.CollectibleModal];
 export const dAppsStackScreens = [ScreensEnum.DApps];
 export const swapStackScreens = [ScreensEnum.SwapScreen, ScreensEnum.SwapSettingsScreen];
-export const marketStackScreens = [ScreensEnum.Market];
+export const rewardsStackScreens = [ScreensEnum.Rewards];
 export const settingsStackScreens = [
   ScreensEnum.Settings,
   ScreensEnum.ManageAccounts,

@@ -5,5 +5,6 @@ import { createEntity } from '../create-entity';
 import { BakingState } from './baking-state';
 
 export const mockBakingState: BakingState = {
-  bakersList: createEntity([mockBaker])
+  bakersList: createEntity([mockBaker]),
+  pendingDelegations: {}
 };

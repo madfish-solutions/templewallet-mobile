@@ -3,5 +3,5 @@ export enum NavigationBarIconNameEnum {
   Nft = 'Nft',
   Swap = 'Swap',
   DApps = 'DApps',
-  Market = 'Market'
+  Rewards = 'Rewards'
 }
