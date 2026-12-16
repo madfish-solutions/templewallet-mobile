@@ -31,7 +31,7 @@ export const useFeeFormInputStyles = createUseStyles(({ colors, typography }) =>
     height: formatSize(28),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.orange10,
+    backgroundColor: colors.peach10,
     borderRadius: formatSize(10)
   }
 }));

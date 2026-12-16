@@ -11,6 +11,7 @@ export interface ButtonSharedProps<IconName extends string = IconNameEnum> exten
   title?: ReactNode;
   iconName?: IconName;
   disabled?: boolean;
+  onDisabledPress?: EmptyFn;
   onPress: EmptyFn;
   isLoading?: boolean;
   buttonStyle?: StyleProp<ViewStyle>;

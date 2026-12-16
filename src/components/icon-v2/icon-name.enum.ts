@@ -1,6 +1,7 @@
 export enum IconNameV2Enum {
   Copy = 'Copy',
   Qr = 'Qr',
+  X = 'X',
   XBig = 'XBig',
   XRound = 'XRound',
   AlarmTriangle = 'AlarmTriangle',

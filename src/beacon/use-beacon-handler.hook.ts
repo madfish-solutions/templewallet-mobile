@@ -1,12 +1,14 @@
-import { Serializer } from '@ecadlabs/beacon-sdk';
+import { BeaconErrorType, BeaconMessageType, Serializer } from '@ecadlabs/beacon-sdk';
 import { useEffect } from 'react';
 import { EmitterSubscription, Linking } from 'react-native';
 
+import { isBeaconRequestForMissingAccount } from 'src/utils/beacon.utils';
 import { getUrlQueryParams } from 'src/utils/url.utils';
 
 import { ConfirmationTypeEnum } from '../interfaces/confirm-payload/confirmation-type.enum';
 import { ModalsEnum } from '../navigator/enums/modals.enum';
 import { useNavigateToModal, useNavigation } from '../navigator/hooks/use-navigation.hook';
+import { store } from '../store';
 import { showErrorToast } from '../toast/toast.utils';
 import { isDefined } from '../utils/is-defined';
 
@@ -56,9 +58,23 @@ export const useBeaconHandler = () => {
 
     let emitter: EmitterSubscription;
 
-    BeaconHandler.init(message =>
-      navigateToModal(ModalsEnum.Confirmation, { type: ConfirmationTypeEnum.DAppOperations, message })
-    ).then(() => {
+    BeaconHandler.init(message => {
+      if (isBeaconRequestForMissingAccount(message, store.getState().wallet.accounts)) {
+        showErrorToast({ title: 'Request rejected', description: 'The requested account is not in this wallet' });
+
+        void BeaconHandler.respond({
+          id: message.id,
+          type: BeaconMessageType.Error,
+          errorType: BeaconErrorType.NO_PRIVATE_KEY_FOUND_ERROR
+        }).catch(error => {
+          console.error(error);
+        });
+
+        return;
+      }
+
+      navigateToModal(ModalsEnum.Confirmation, { type: ConfirmationTypeEnum.DAppOperations, message });
+    }).then(() => {
       emitter = Linking.addEventListener('url', listener);
       Linking.getInitialURL().then(url => listener({ url }));
     });

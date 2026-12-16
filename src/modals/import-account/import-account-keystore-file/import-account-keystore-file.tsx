@@ -22,6 +22,7 @@ import { useIsShowLoaderSelector } from 'src/store/settings/settings-selectors';
 import { useAllAccounts } from 'src/store/wallet/wallet-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { showErrorToast } from 'src/toast/toast.utils';
+import { getNewAccountName } from 'src/utils/account.utils';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
 import { getTezosDerivationPath } from 'src/utils/keys.utils';
 import { decryptSeedPhrase, KUKAI_VERSION_ERROR } from 'src/utils/kukai.utils';
@@ -41,7 +42,7 @@ interface Props {
 export const ImportAccountKeystoreFile = memo<Props>(({ onBackPress }) => {
   const styles = useImportAccountKeystoreFileStyles();
   const { createImportedChainAccountFromSeed } = useShelter();
-  const accountIndex = useAllAccounts().length + 1;
+  const accountName = getNewAccountName(useAllAccounts());
   const isLoading = useIsShowLoaderSelector();
 
   useNavigationSetOptions({ headerTitle: () => <HeaderTitle title="Import Keystore File" /> }, []);
@@ -61,7 +62,7 @@ export const ImportAccountKeystoreFile = memo<Props>(({ onBackPress }) => {
 
         createImportedChainAccountFromSeed({
           seedPhrase,
-          name: `Account ${accountIndex}`,
+          name: accountName,
           derivationPath: trimmedDerivationPath || getTezosDerivationPath(0)
         });
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -79,7 +80,7 @@ export const ImportAccountKeystoreFile = memo<Props>(({ onBackPress }) => {
         }
       }
     },
-    [accountIndex, createImportedChainAccountFromSeed]
+    [accountName, createImportedChainAccountFromSeed]
   );
 
   const formik = useFormik({

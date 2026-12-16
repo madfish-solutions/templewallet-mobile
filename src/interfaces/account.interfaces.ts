@@ -38,6 +38,8 @@ export interface WatchOnlyDebugAccount extends ChainAccount {
 
 export type Account = HDAccount | ImportedMultichainAccount | ImportedChainAccount | WatchOnlyDebugAccount;
 
+export type DeletableAccount = HDAccount | ImportedMultichainAccount | ImportedChainAccount;
+
 type EvmChainAccount = (ImportedChainAccount | WatchOnlyDebugAccount) & { chain: TempleChainKind.EVM };
 export type AccountWithEvmAddress = HDAccount | ImportedMultichainAccount | EvmChainAccount;
 

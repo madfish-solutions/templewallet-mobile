@@ -6,10 +6,12 @@ import { catchError, concatMap, endWith, filter, map, startWith, switchMap, take
 import { ofType, toPayload } from 'ts-action-operators';
 
 import { AccountTypeEnum } from 'src/enums/account-type.enum';
+import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
 import { ConfirmationTypeEnum } from 'src/interfaces/confirm-payload/confirmation-type.enum';
 import { ConfirmationModalParams } from 'src/modals/confirmation-modal/confirmation-modal.params';
 import { ModalsEnum } from 'src/navigator/enums/modals.enum';
 import { Shelter } from 'src/shelter/shelter';
+import { hasSameChainAddress } from 'src/shelter/utils/common.utils';
 import { showErrorToast } from 'src/toast/toast.utils';
 import { getAccountAddressForTezos } from 'src/utils/account.utils';
 import { getSelectedAccountFromWallet } from 'src/utils/get-selected-account-from-wallet.util.ts';
@@ -92,6 +94,8 @@ const loadSaplingCredentialsEpic: AnyActionEpic = (action$, state$) =>
         hdIndex,
         sask =>
           from(saplingService.deriveCredentials(sask)).pipe(
+            // The account can be deleted while its credentials are being derived.
+            filter(() => hasSameChainAddress(state$.value.wallet.accounts, TempleChainKind.Tezos, publicKeyHash)),
             map(({ saplingAddress, viewingKey }) =>
               loadSaplingCredentialsActions.success({ publicKeyHash, saplingAddress, viewingKey })
             )

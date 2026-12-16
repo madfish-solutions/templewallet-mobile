@@ -1,10 +1,11 @@
 import { BeaconErrorType, BeaconMessageType, getSenderId } from '@ecadlabs/beacon-sdk';
 import { Epic, combineEpics } from 'redux-observable';
-import { EMPTY, forkJoin, from, Observable, of } from 'rxjs';
+import { defer, EMPTY, forkJoin, from, merge, Observable, of } from 'rxjs';
 import {
   catchError,
   concatMap,
   defaultIfEmpty,
+  ignoreElements,
   map,
   switchMap,
   timeout,
@@ -17,18 +18,27 @@ import { ofType, toPayload } from 'ts-action-operators';
 import { templeWalletApi } from 'src/api.service';
 import { BeaconHandler } from 'src/beacon/beacon-handler';
 import { DAppConnectionProtocol } from 'src/enums/dapp-connection-protocol.enum';
+import { Account } from 'src/interfaces/account.interfaces';
 import { CustomDAppsInfo } from 'src/interfaces/custom-dapps-info.interface';
 import { DAppConnection } from 'src/interfaces/dapp-connection.interface';
 import { showErrorToast, showSuccessToast } from 'src/toast/toast.utils';
+import { EvmChainSpecs } from 'src/types/networks';
 import { sendErrorAnalyticsEvent } from 'src/utils/analytics/analytics.util';
 import { withUserAnalyticsCredentials } from 'src/utils/error-analytics-data.utils';
 import { WcHandler } from 'src/walletconnect/wc-handler';
-import { cleanupDuplicateWcSessions } from 'src/walletconnect/wc-session-dedupe.utils';
+import { cleanupDuplicateWcSessions, disconnectSessionsQuietly } from 'src/walletconnect/wc-session-dedupe.utils';
 
 import { emptyAction } from '../root-state.actions';
 import type { AnyActionEpic } from '../types';
+import { deleteAccountActions } from '../wallet/wallet-actions';
 
-import { mapBeaconPermissionToConnection, mapWcSessionToConnection, sortConnectionsByNewest } from './connection.utils';
+import {
+  getOrphanedWcSessions,
+  mapBeaconPermissionToConnection,
+  mapWcSessionToConnection,
+  sortConnectionsByNewest,
+  splitOrphanedBeaconPermissions
+} from './connection.utils';
 import {
   loadTokensApyActions,
   abortRequestAction,
@@ -39,7 +49,7 @@ import {
 } from './d-apps-actions';
 import { fetchUBTCApr$, fetchUUSDCApr$ } from './utils';
 
-const REMOVE_PEER_TIMEOUT_MS = 5000;
+const REMOVE_CONNECTION_TIMEOUT_MS = 5000;
 
 const loadConnectionsEpic: AnyActionEpic = (action$, state$) =>
   action$.pipe(
@@ -110,35 +120,58 @@ const removeBeaconDappPermissions$ = (senderId: string) =>
     )
   );
 
+const removeBeaconPeer$ = (senderId: string): Observable<unknown> =>
+  from(BeaconHandler.getPeers()).pipe(
+    switchMap(peers =>
+      forkJoin(
+        peers.map(peer =>
+          from(getSenderId(peer.publicKey)).pipe(
+            switchMap(peerSenderId =>
+              senderId === peerSenderId
+                ? from(
+                    BeaconHandler.removePeer({
+                      ...peer,
+                      type: 'p2p-pairing-response',
+                      senderId: peerSenderId
+                    })
+                    // the relay notice inside removePeer may hang offline; permissions are already removed before it is sent
+                  ).pipe(
+                    timeout(REMOVE_CONNECTION_TIMEOUT_MS),
+                    catchError(() => of(null))
+                  )
+                : of(null)
+            )
+          )
+        )
+      ).pipe(defaultIfEmpty(null))
+    )
+  );
+
 const removeConnection$ = (connection: DAppConnection): Observable<unknown> =>
   connection.protocol === DAppConnectionProtocol.Beacon
-    ? removeBeaconDappPermissions$(connection.senderId).pipe(
-        switchMap(() => BeaconHandler.getPeers()),
-        switchMap(peers =>
-          forkJoin(
-            peers.map(peer =>
-              from(getSenderId(peer.publicKey)).pipe(
-                switchMap(peerSenderId =>
-                  connection.senderId === peerSenderId
-                    ? from(
-                        BeaconHandler.removePeer({
-                          ...peer,
-                          type: 'p2p-pairing-response',
-                          senderId: peerSenderId
-                        })
-                        // the relay notice inside removePeer may hang offline; permissions are already removed before it is sent
-                      ).pipe(
-                        timeout(REMOVE_PEER_TIMEOUT_MS),
-                        catchError(() => of(null))
-                      )
-                    : of(null)
-                )
-              )
-            )
-          ).pipe(defaultIfEmpty(null))
-        )
-      )
+    ? removeBeaconDappPermissions$(connection.senderId).pipe(switchMap(() => removeBeaconPeer$(connection.senderId)))
     : from(WcHandler.disconnectSession(connection.topic));
+
+const removeOrphanedBeaconConnections$ = (accounts: Account[]) =>
+  from(BeaconHandler.getPermissions()).pipe(
+    map(permissions => splitOrphanedBeaconPermissions(permissions, accounts)),
+    switchMap(({ orphanedPermissions, orphanedSenderIds }) =>
+      from(orphanedPermissions).pipe(
+        concatMap(({ accountIdentifier, senderId }) => BeaconHandler.removePermission(accountIdentifier, senderId)),
+        toArray(),
+        switchMap(() => from(orphanedSenderIds)),
+        concatMap(removeBeaconPeer$),
+        toArray()
+      )
+    )
+  );
+
+const removeOrphanedWcSessions$ = (accounts: Account[], evmChainsSpecs: EvmChainSpecs[]) =>
+  defer(() =>
+    disconnectSessionsQuietly(
+      getOrphanedWcSessions(Object.values(WcHandler.getActiveSessions()), accounts, evmChainsSpecs)
+    )
+  ).pipe(timeout(REMOVE_CONNECTION_TIMEOUT_MS));
 
 const removeConnectionEpic: Epic = (action$: Observable<Action>) =>
   action$.pipe(
@@ -186,6 +219,24 @@ const removeConnectionsEpic: Epic = (action$: Observable<Action>) =>
         })
       )
     )
+  );
+
+// Also runs on every connections load, so a cleanup that failed for a deleted account is retried
+const removeOrphanedConnectionsEpic: AnyActionEpic = (action$, state$) =>
+  action$.pipe(
+    ofType(deleteAccountActions.success, loadConnectionsActions.submit),
+    concatMap(() => {
+      const { wallet, settings } = state$.value;
+
+      if (wallet.accounts.length === 0) {
+        return EMPTY;
+      }
+
+      return merge(
+        removeOrphanedBeaconConnections$(wallet.accounts).pipe(catchError(() => EMPTY)),
+        removeOrphanedWcSessions$(wallet.accounts, settings.evmChainsSpecs).pipe(catchError(() => EMPTY))
+      ).pipe(ignoreElements());
+    })
   );
 
 const abortRequestEpic: Epic = (action$: Observable<Action>) =>
@@ -254,6 +305,7 @@ export const dAppsEpics = combineEpics(
   loadConnectionsEpic,
   removeConnectionEpic,
   removeConnectionsEpic,
+  removeOrphanedConnectionsEpic,
   abortRequestEpic,
   loadDAppsListEpic,
   loadTokensApyEpic
