@@ -15,9 +15,11 @@ import {
 import { bakingInitialState, BakingState } from './baking-state';
 
 export const bakingReducers = createReducer<BakingState>(bakingInitialState, builder => {
-  builder.addCase(loadSelectedBakerActions.success, (state, { payload: selectedBaker }) => {
-    if (selectedBaker) {
-      state.selectedBaker = selectedBaker;
+  builder.addCase(loadSelectedBakerActions.success, (state, { payload: { baker, delegatorAddress } }) => {
+    state.selectedBakerDelegatorAddress = delegatorAddress;
+
+    if (baker) {
+      state.selectedBaker = baker;
     } else {
       delete state.selectedBaker;
     }

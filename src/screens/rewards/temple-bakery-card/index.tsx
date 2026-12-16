@@ -14,7 +14,11 @@ import { ScreensEnum } from 'src/navigator/enums/screens.enum';
 import { useNavigateToModal, useNavigateToScreen } from 'src/navigator/hooks/use-navigation.hook';
 import { OnRampOverlay } from 'src/screens/wallet/on-ramp-overlay/on-ramp-overlay';
 import { dispatch } from 'src/store';
-import { useIsDelegationPendingSelector, useSelectedBakerSelector } from 'src/store/baking/baking-selectors';
+import {
+  useIsDelegationPendingSelector,
+  useIsSelectedBakerKnownSelector,
+  useSelectedBakerSelector
+} from 'src/store/baking/baking-selectors';
 import { setOnRampOverlayStateAction } from 'src/store/settings/settings-actions';
 import { useCurrentAccountTezosBalance } from 'src/store/wallet/wallet-selectors';
 import { useColors } from 'src/styles/use-colors';
@@ -33,7 +37,9 @@ export const TempleBakeryCard = ({ tezosAddress }: TempleBakeryCardProps) => {
   const navigateToScreen = useNavigateToScreen();
   const tezosBalance = useCurrentAccountTezosBalance();
   const isDelegatedToTempleBakery = useSelectedBakerSelector()?.address === TEMPLE_BAKER_ADDRESS;
+  const isSelectedBakerKnown = useIsSelectedBakerKnownSelector(tezosAddress);
   const isDelegationPending = useIsDelegationPendingSelector(tezosAddress);
+  const isDelegationStateSettled = isSelectedBakerKnown && !isDelegationPending;
   const { isOpened: onRampOverlayIsOpened, onClose: onOnRampOverlayClose } = useOnRampContinueOverlay();
 
   const delegateToTempleBakery = useCallback(() => {
@@ -49,7 +55,7 @@ export const TempleBakeryCard = ({ tezosAddress }: TempleBakeryCardProps) => {
   const handlePress = isDelegatedToTempleBakery ? openDelegation : delegateToTempleBakery;
 
   const renderBody = () => {
-    if (isDelegationPending) {
+    if (!isDelegationStateSettled) {
       return <RewardsCardLoader />;
     }
 
@@ -75,7 +81,7 @@ export const TempleBakeryCard = ({ tezosAddress }: TempleBakeryCardProps) => {
         accessory={<IconV2 name={IconNameV2Enum.ChevronRight} color={colors.blue} />}
         borderStartColor={colors.blue}
         borderEndColor={colors.blue}
-        onPress={isDelegationPending ? undefined : handlePress}
+        onPress={isDelegationStateSettled ? handlePress : undefined}
         testID={RewardsPageSelectors.TempleBakeryCard}
         testIDProperties={{ isDelegated: isDelegatedToTempleBakery }}
       >

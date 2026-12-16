@@ -5,9 +5,11 @@ import { TezosReadOnlySignerPayload } from 'src/types/tezos-read-only-signer-pay
 
 import { createActions } from '../create-actions';
 
-export const loadSelectedBakerActions = createActions<void, BakerInterface | null, string>(
-  'baking/LOAD_SELECTED_BAKER'
-);
+export const loadSelectedBakerActions = createActions<
+  void,
+  { baker: BakerInterface | null; delegatorAddress?: string },
+  string
+>('baking/LOAD_SELECTED_BAKER');
 
 export const loadBakersListActions = createActions<void, BakerInterface[], string>('baking/LOAD_BAKERS_LIST');
 

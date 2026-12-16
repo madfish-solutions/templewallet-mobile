@@ -7,6 +7,9 @@ export const useSelectedBakerSelector = () => {
   return selectedBaker?.address ? selectedBaker : null;
 };
 
+export const useIsSelectedBakerKnownSelector = (tezosAddress: string) =>
+  useSelector(state => state.baking.selectedBakerDelegatorAddress === tezosAddress);
+
 export const useBakersListSelector = () => useSelector(state => state.baking.bakersList.data);
 
 export const useIsDelegationPendingSelector = (tezosAddress: string) =>

@@ -30,7 +30,7 @@ const loadSelectedBakerAddressEpic: AnyActionEpic = (action$, state$) =>
       const selectedTezosAddress = getAccountAddressForTezos(selectedAccount);
 
       if (!selectedTezosAddress) {
-        return of(loadSelectedBakerActions.success(null));
+        return of(loadSelectedBakerActions.success({ baker: null }));
       }
 
       const tezos = createReadOnlyTezosToolkit(getAccountForTezos(selectedAccount));
@@ -44,7 +44,7 @@ const loadSelectedBakerAddressEpic: AnyActionEpic = (action$, state$) =>
             ? from(fetchBaker(bakerAddress)).pipe(map(baker => baker || buildUnknownBaker(bakerAddress)))
             : of(null);
         }),
-        map(baker => loadSelectedBakerActions.success(baker)),
+        map(baker => loadSelectedBakerActions.success({ baker, delegatorAddress: selectedTezosAddress })),
         catchError(error => {
           console.error(error);
 
@@ -90,17 +90,16 @@ const loadBakersListEpic: AnyActionEpic = (action$, state$) =>
     )
   );
 
-const waitForDelegationSettlementEpic: AnyActionEpic = (action$, state$) =>
+const waitForDelegationSettlementEpic: AnyActionEpic = action$ =>
   action$.pipe(
     ofType(waitForDelegationSettlementAction),
     toPayload(),
     mergeMap(({ opHash, sender, delegate }) => {
       const delegateApplied$ = action$.pipe(
         ofType(loadSelectedBakerActions.success),
-        withAccount(state$),
         filter(
-          ([{ payload: selectedBaker }, selectedAccount]) =>
-            getAccountAddressForTezos(selectedAccount) === sender.address && selectedBaker?.address === delegate
+          ({ payload: { baker, delegatorAddress } }) =>
+            delegatorAddress === sender.address && baker?.address === delegate
         )
       );
       const reloadSelectedBakerOnInclusion$ = defer(() =>

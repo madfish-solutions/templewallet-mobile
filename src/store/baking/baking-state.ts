@@ -5,6 +5,7 @@ import { LoadableEntityState } from '../types';
 
 export interface BakingState {
   selectedBaker?: BakerInterface;
+  selectedBakerDelegatorAddress?: string;
   bakersList: LoadableEntityState<BakerInterface[]>;
   pendingDelegations: StringRecord<boolean>;
   /** @deprecated */
