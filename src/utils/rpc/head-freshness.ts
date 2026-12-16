@@ -4,13 +4,13 @@ export const DEFAULT_HEAD_STALE_THRESHOLD_MS = 150_000;
 /** A stale node is left out of rotation this long before it may be probed again. */
 export const DEFAULT_STALE_RPC_COOLDOWN_MS = 60_000;
 
-export interface HeadObservation {
+interface HeadObservation {
   index: number;
   level: number;
   timestampMs: number;
 }
 
-export interface HeadFreshnessVerdict {
+interface HeadFreshnessVerdict {
   index: number;
   fresh: boolean;
 }
