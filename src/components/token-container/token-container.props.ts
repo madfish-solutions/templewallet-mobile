@@ -10,4 +10,5 @@ export interface TokenContainerProps {
   apy?: number;
   scam?: boolean;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
 }
