@@ -309,5 +309,16 @@ export const MIGRATIONS: MigrationManifest = {
     delete state.contactBook.contactsStateRecord;
 
     return state;
+  },
+  '11': (untypedState: PersistedState): undefined | TypedPersistedRootState => {
+    if (!untypedState) {
+      return untypedState;
+    }
+    const state = untypedState as TypedPersistedRootState;
+
+    delete state.market;
+    state.rewards = { ...state.rewards, bakeryStats: {} };
+
+    return state;
   }
 };

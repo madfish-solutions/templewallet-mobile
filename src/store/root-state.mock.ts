@@ -14,7 +14,6 @@ import { mockEvmExchangeRatesState } from './evm/exchange-rates/evm-exchange-rat
 import { mockEvmTokensMetadataState } from './evm/tokens-metadata/evm-tokens-metadata-state.mock';
 import { mockExolixState } from './exolix/exolix-state.mock';
 import { mockFarmsState } from './farms/state.mock';
-import { mockMarketState } from './market/market-state.mock';
 import { mockNewsletterState } from './newsletter/newsletter-state.mock';
 import { mockNotificationsState } from './notifications/notifications-state.mock';
 import { mockPartnersPromotionState } from './partners-promotion/partners-promotion-state.mock';
@@ -38,7 +37,6 @@ export const mockRootState: RootState = {
   currency: mockCurrencyState,
   exolix: mockExolixState,
   advertising: mockAdvertisingState,
-  market: mockMarketState,
   notifications: mockNotificationsState,
   swap: mockSwapState,
   contactBook: mockContactBookState,
