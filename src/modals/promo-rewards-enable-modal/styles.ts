@@ -40,7 +40,7 @@ export const usePromoRewardsEnableModalStyles = createUseStyles(({ colors, typog
   },
   agreement: {
     ...typography.caption11Regular,
-    color: colors.gray1,
+    color: colors.gray2,
     lineHeight: formatSize(13),
     paddingHorizontal: formatSize(4),
     paddingVertical: formatSize(12),
