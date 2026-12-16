@@ -44,5 +44,9 @@ export enum IconNameV2Enum {
   Cube = 'Cube',
   DocumentGear = 'DocumentGear',
   NftCollection = 'NftCollection',
-  Burn = 'Burn'
+  Burn = 'Burn',
+  Bank = 'Bank',
+  Reward = 'Reward',
+  Database = 'Database',
+  Data = 'Data'
 }

@@ -2,7 +2,7 @@ import React, { FC } from 'react';
 
 import { Divider } from 'src/components/divider/divider';
 import { DeadEndBoundaryError } from 'src/components/error-boundary';
-import { IconNameEnum } from 'src/components/icon/icon-name.enum';
+import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
 import { APR_REFRESH_INTERVAL } from 'src/config/fixed-times';
 import { useUserFarmingStats } from 'src/hooks/use-user-farming-stats';
 import { useUserSavingsStats } from 'src/hooks/use-user-savings-stats';
@@ -16,7 +16,6 @@ import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
 import { useInterval } from 'src/utils/hooks/use-interval';
 
 import { OpportunityCategoryCard } from './opportunity-category-card';
-import { PromoRewardsCard } from './promo-rewards-card';
 import { EarnPageSelectors } from './selectors';
 
 export const Earn: FC = () => {
@@ -51,13 +50,12 @@ export const Earn: FC = () => {
   return (
     <>
       <Divider size={formatSize(8)} />
-      <PromoRewardsCard />
       <OpportunityCategoryCard
         title="Savings"
         description="Earn passive income and diversify your assets on Tezos."
         screen={ScreensEnum.Savings}
         depositAmountInFiat={savingsTotalStakedAmountInFiat}
-        iconName={IconNameEnum.Database}
+        iconName={IconNameV2Enum.Database}
         netApr={savingsNetApr}
         maxApr={savingsMaxApr}
         testID={EarnPageSelectors.SavingsCard}
@@ -67,7 +65,7 @@ export const Earn: FC = () => {
         description="Earn extra rewards by participating in farm."
         screen={ScreensEnum.Farming}
         depositAmountInFiat={farmsTotalStakedAmountInFiat}
-        iconName={IconNameEnum.Data}
+        iconName={IconNameV2Enum.Data}
         netApr={farmsNetApr}
         maxApr={farmsMaxApr}
         testID={EarnPageSelectors.FarmingCard}

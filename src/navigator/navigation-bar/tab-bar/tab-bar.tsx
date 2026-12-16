@@ -7,8 +7,8 @@ import { LIMIT_DAPPS_FEATURES, LIMIT_FIN_FEATURES, LIMIT_NFT_FEATURES } from 'sr
 import { ScreensOrModalsEnum } from 'src/interfaces/stacks.interface';
 import {
   dAppsStackScreens,
-  marketStackScreens,
   nftStackScreens,
+  rewardsStackScreens,
   ScreensEnum,
   settingsStackScreens,
   swapStackScreens,
@@ -73,10 +73,10 @@ export const TabBar = memo<Props>(({ currentRouteName }) => {
             focused={isStackFocusedMemo(dAppsStackScreens)}
           />
           <TabBarButton
-            label="Market"
-            iconName={NavigationBarIconNameEnum.Market}
-            routeName={ScreensEnum.Market}
-            focused={isStackFocusedMemo(marketStackScreens)}
+            label="Rewards"
+            iconName={NavigationBarIconNameEnum.Rewards}
+            routeName={ScreensEnum.Rewards}
+            focused={isStackFocusedMemo(rewardsStackScreens)}
           />
         </View>
         <InsetSubstitute type="bottom" />

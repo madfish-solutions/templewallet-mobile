@@ -7,6 +7,7 @@ import ArrowDownIcon from './assets/arrow-down.svg';
 import ArrowLeftIcon from './assets/arrow-left.svg';
 import ArrowUpDownIcon from './assets/arrow-up-down.svg';
 import ArrowUpIcon from './assets/arrow-up.svg';
+import BankIcon from './assets/bank.svg';
 import BurnIcon from './assets/burn.svg';
 import CartIcon from './assets/cart.svg';
 import CheckboxCheckedFillIcon from './assets/checkbox-checked-fill.svg';
@@ -17,6 +18,8 @@ import ChevronRight2Icon from './assets/chrevron-right2.svg';
 import ClockIcon from './assets/clock.svg';
 import CopyIcon from './assets/copy.svg';
 import CubeIcon from './assets/cube.svg';
+import DataIcon from './assets/data.svg';
+import DatabaseIcon from './assets/database.svg';
 import DocumentGearIcon from './assets/document-gear.svg';
 import DocumentsIcon from './assets/documents.svg';
 import DollarIcon from './assets/dollar.svg';
@@ -36,6 +39,7 @@ import OkIcon from './assets/ok.svg';
 import OutLinkIcon from './assets/out-link.svg';
 import PlusBigIcon from './assets/plus-big.svg';
 import QrIcon from './assets/qr.svg';
+import RewardIcon from './assets/reward.svg';
 import ScamInfoIcon from './assets/scam-info.svg';
 import SearchIcon from './assets/search.svg';
 import SendIcon from './assets/send.svg';
@@ -95,5 +99,9 @@ export const IconNameV2Map: Record<IconNameV2Enum, FC<SvgProps>> = {
   [IconNameV2Enum.Cube]: CubeIcon,
   [IconNameV2Enum.DocumentGear]: DocumentGearIcon,
   [IconNameV2Enum.NftCollection]: NftCollectionIcon,
-  [IconNameV2Enum.Burn]: BurnIcon
+  [IconNameV2Enum.Burn]: BurnIcon,
+  [IconNameV2Enum.Bank]: BankIcon,
+  [IconNameV2Enum.Reward]: RewardIcon,
+  [IconNameV2Enum.Database]: DatabaseIcon,
+  [IconNameV2Enum.Data]: DataIcon
 };

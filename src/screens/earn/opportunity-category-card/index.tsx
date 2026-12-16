@@ -4,8 +4,8 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 import { Divider } from 'src/components/divider/divider';
 import { HorizontalBorder } from 'src/components/horizontal-border';
-import { Icon } from 'src/components/icon/icon';
-import { IconNameEnum } from 'src/components/icon/icon-name.enum';
+import { IconV2 } from 'src/components/icon-v2';
+import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
 import { OptionalFormattedAmount } from 'src/components/optional-formatted-amount';
 import { TestIdProps } from 'src/interfaces/test-id.props';
 import { ScreensEnum } from 'src/navigator/enums/screens.enum';
@@ -20,7 +20,7 @@ interface OpportunityCategoryCardProps extends TestIdProps {
   description: string;
   screen: ScreensEnum.Farming | ScreensEnum.Savings;
   depositAmountInFiat?: BigNumber;
-  iconName: IconNameEnum;
+  iconName: IconNameV2Enum;
   netApr?: BigNumber;
   maxApr?: BigNumber;
 }
@@ -37,10 +37,10 @@ export const OpportunityCategoryCard = memo<OpportunityCategoryCardProps>(
     return (
       <TouchableOpacity style={styles.root} onPress={handlePress}>
         <View style={styles.title}>
-          <Icon size={formatSize(16)} name={iconName} />
+          <IconV2 name={iconName} />
           <Divider size={formatSize(8)} />
           <Text style={styles.titleText}>{title}</Text>
-          <Icon name={IconNameEnum.ChevronRight} size={formatSize(24)} />
+          <IconV2 name={IconNameV2Enum.ChevronRight} size={24} />
         </View>
         <Divider size={formatSize(8)} />
         <HorizontalBorder />

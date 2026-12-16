@@ -34,7 +34,7 @@ export type MainStackParams =
   | MainStackParamsPart<ScreensEnum.Earn>
   | MainStackParamsPart<ScreensEnum.Farming>
   | MainStackParamsPart<ScreensEnum.Savings>
-  | MainStackParamsPart<ScreensEnum.Market>
+  | MainStackParamsPart<ScreensEnum.Rewards>
   | MainStackParamsPart<ScreensEnum.Settings>
   | MainStackParamsPart<ScreensEnum.ManageAccounts>
   | MainStackParamsPart<ScreensEnum.Contacts>
