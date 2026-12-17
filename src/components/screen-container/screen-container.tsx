@@ -20,6 +20,7 @@ import { useScreenContainerStyles } from './screen-container.styles';
 
 interface Props extends TestIdProps, Pick<ScrollViewProps, 'onLayout' | 'onScroll' | 'scrollEventThrottle'> {
   keyboardBehavior?: KeyboardAvoidingViewProps['behavior'];
+  keyboardAvoidingEnabled?: boolean;
   scrollViewRefreshControl?: ScrollViewProps['refreshControl'];
   isFullScreenMode?: boolean;
   scrollViewRef?: Ref<ScrollView>;
@@ -30,6 +31,7 @@ interface Props extends TestIdProps, Pick<ScrollViewProps, 'onLayout' | 'onScrol
 
 export const ScreenContainer: FCWithChildren<Props> = ({
   keyboardBehavior = isAndroid ? 'height' : 'padding',
+  keyboardAvoidingEnabled = true,
   scrollViewRefreshControl,
   isFullScreenMode = false,
   scrollViewRef,
@@ -63,6 +65,7 @@ export const ScreenContainer: FCWithChildren<Props> = ({
       style={[styles.scrollView, style]}
       keyboardVerticalOffset={keyboardVerticalOffset}
       behavior={keyboardBehavior}
+      enabled={keyboardAvoidingEnabled}
     >
       <ScrollView
         scrollEnabled={scrollEnabled}
