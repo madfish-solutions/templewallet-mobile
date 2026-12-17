@@ -1,4 +1,4 @@
-import { BeaconMessageType } from '@ecadlabs/beacon-sdk';
+import { BeaconMessageType, isV3Envelope } from '@ecadlabs/beacon-sdk';
 import React, { FC } from 'react';
 
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
@@ -14,9 +14,21 @@ import { SignPayloadRequestConfirmation } from './sign-payload-request-confirmat
 
 type Props = Omit<DAppOperationsConfirmationModalParams, 'type'>;
 
+const UnsupportedRequest: FC = () => {
+  return (
+    <ScreenContainer isFullScreenMode={true}>
+      <DataPlaceholder text="This kind of operations isn't supported yet." />
+    </ScreenContainer>
+  );
+};
+
 export const DAppOperationsConfirmation: FC<Props> = ({ message, loading = false }) => {
   if (loading || !isDefined(message)) {
     return <LoadingRequest />;
+  }
+
+  if (isV3Envelope(message)) {
+    return <UnsupportedRequest />;
   }
 
   switch (message.type) {
@@ -27,10 +39,6 @@ export const DAppOperationsConfirmation: FC<Props> = ({ message, loading = false
     case BeaconMessageType.OperationRequest:
       return <OperationRequestConfirmation message={message} />;
     default:
-      return (
-        <ScreenContainer isFullScreenMode={true}>
-          <DataPlaceholder text="This kind of operations isn't supported yet." />
-        </ScreenContainer>
-      );
+      return <UnsupportedRequest />;
   }
 };

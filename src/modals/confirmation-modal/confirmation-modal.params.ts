@@ -1,4 +1,4 @@
-import { BeaconRequestOutputMessage } from '@ecadlabs/beacon-sdk';
+import { WalletRequestOutputMessage } from '@ecadlabs/beacon-sdk';
 import { WalletKitTypes } from '@reown/walletkit';
 import { ParamsWithKind } from '@taquito/taquito';
 
@@ -40,7 +40,7 @@ export interface InternalOperationsConfirmationModalParams extends TestIdProps {
 
 export interface DAppOperationsConfirmationModalParams {
   type: ConfirmationTypeEnum.DAppOperations;
-  message: BeaconRequestOutputMessage | null;
+  message: WalletRequestOutputMessage | null;
   loading?: boolean;
 }
 
