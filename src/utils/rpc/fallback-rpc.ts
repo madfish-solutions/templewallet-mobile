@@ -19,7 +19,13 @@ import memoize from 'memoizee';
 import { isDefined } from '../is-defined';
 
 import { FastRpcClient, getFastRpcClient } from './fast-rpc';
-import { DEFAULT_HEAD_STALE_THRESHOLD_MS, DEFAULT_STALE_RPC_COOLDOWN_MS, judgeHeadFreshness } from './head-freshness';
+import {
+  DEFAULT_HEAD_STALE_THRESHOLD_MS,
+  DEFAULT_PREFERRED_NODE_RECHECK_MS,
+  DEFAULT_STALE_RPC_COOLDOWN_MS,
+  isHeadNewerBy,
+  isHeadStaleByClock
+} from './head-freshness';
 import { FALLBACK_TEZOS_RPC_LIST, TEMPLE_RPC } from './rpc-list';
 
 interface HeadSample {
@@ -32,22 +38,17 @@ interface HeadSample {
 
 interface NodeHealth {
   head?: HeadSample;
-  /** Epoch ms. While `now` is below this, the node is not probed and not used. */
-  cooldownUntil: number;
-  /**
-   * Set only by a passing freshness check.
-   * A successful application RPC must not turn this back on.
-   */
-  fresh: boolean;
 }
 
 export interface FallbackRpcClientOptions {
-  /** Head older than this is stale. Default is 2.5 minutes. */
+  /** Current head older than this by the device clock starts a search. Default is 2.5 minutes. */
   staleThresholdMs?: number;
-  /** How long a stale node stays out of rotation before it is checked again. */
+  /** After no other head is newer, wait this long before asking the other nodes again. */
   cooldownMs?: number;
+  /** While a backup is in use, how often to check whether index 0 has caught up. */
+  preferredRecheckMs?: number;
   /**
-   * How often freshness is re-checked. Defaults to {@link FastRpcClient.refreshInterval},
+   * How often the current head is re-checked. Defaults to {@link FastRpcClient.refreshInterval},
    * the cadence already used to refresh the head hash.
    */
   healthCheckIntervalMs?: number;
@@ -62,34 +63,40 @@ const DEFAULT_HEALTH_CHECK_INTERVAL_MS = 10_000;
 /**
  * Tries FastRpcClient instances in order until one succeeds.
  *
- * A node that answers is still unhealthy when its head is stale. With several heads,
- * timestamps are compared to the latest block at the highest level, and a lower level
- * with a later timestamp is not fresh. A single head is compared with the device clock.
- * A stale node stays out of rotation for a cooldown, and comes back only after a later
- * check passes. A successful RPC response does not restore it.
+ * The node in use is left only when its head is older than the threshold by the device
+ * clock and another node, asked one by one, has a head more than that threshold newer.
+ * If none does, this client stays and does not ask again until the cooldown passes.
+ * A failed search never throws. While a backup is in use, index 0 is checked about
+ * every five minutes and is restored once its head has caught up to the clock.
  *
- * The check runs on the head-refresh cadence (before the RPC, once that cadence is due),
- * including before an operation is built. Header reads that already fetched the head
- * are reused instead of probing again.
+ * The current head is checked on the head-refresh cadence (before the RPC, once that
+ * cadence is due), including before an operation is built. Header reads that already
+ * fetched the head are reused instead of probing again.
  */
 export class FallbackRpcClient extends RpcClient {
   private readonly clients: FastRpcClient[];
   private readonly nodes: NodeHealth[];
   private readonly staleThresholdMs: number;
   private readonly cooldownMs: number;
+  private readonly preferredRecheckMs: number;
   private readonly healthCheckIntervalMs: number;
   private readonly now: () => number;
   private readonly fetchHead: (client: FastRpcClient) => Promise<BlockHeaderResponse>;
   private preferredIndex = 0;
+  /** Epoch ms. Other nodes are not probed for a newer head until this time. */
+  private searchAgainAt = 0;
+  /** Epoch ms of the last time index 0 was checked while a backup was in use. */
+  private lastPreferredCheckAt = 0;
   private lastHealthCheckAt = 0;
   private healthCheckPromise: Promise<void> | undefined;
 
   constructor(urls: string[], options: FallbackRpcClientOptions = {}) {
     super(urls[0]);
     this.clients = options.clients ?? urls.map(url => getFastRpcClient(url));
-    this.nodes = this.clients.map(() => ({ cooldownUntil: 0, fresh: true }));
+    this.nodes = this.clients.map(() => ({}));
     this.staleThresholdMs = options.staleThresholdMs ?? DEFAULT_HEAD_STALE_THRESHOLD_MS;
     this.cooldownMs = options.cooldownMs ?? DEFAULT_STALE_RPC_COOLDOWN_MS;
+    this.preferredRecheckMs = options.preferredRecheckMs ?? DEFAULT_PREFERRED_NODE_RECHECK_MS;
     this.now = options.now ?? (() => Date.now());
     this.fetchHead = options.fetchHead ?? (client => client.getHeadHeader());
     this.healthCheckIntervalMs =
@@ -105,19 +112,12 @@ export class FallbackRpcClient extends RpcClient {
     }
 
     const total = this.clients.length;
+    if (total === 0) {
+      throw new Error('FallbackRpcClient: no RPCs available');
+    }
+
     const start = this.preferredIndex % total;
-    const candidates: number[] = [];
-
-    for (let i = 0; i < total; i++) {
-      const idx = (start + i) % total;
-      if (this.nodes[idx]?.fresh) {
-        candidates.push(idx);
-      }
-    }
-
-    if (candidates.length === 0) {
-      throw new Error('FallbackRpcClient: no healthy RPCs available');
-    }
+    const candidates = Array.from({ length: total }, (_value, offset) => (start + offset) % total);
 
     for (let i = 0; i < candidates.length; i++) {
       const idx = candidates[i];
@@ -132,10 +132,7 @@ export class FallbackRpcClient extends RpcClient {
           continue;
         }
 
-        // A good response does not clear a staleness cooldown. Only a passing check does.
-        if (this.nodes[idx]?.fresh) {
-          this.preferredIndex = idx;
-        }
+        this.prefer(idx);
 
         return result;
       } catch (err) {
@@ -167,55 +164,81 @@ export class FallbackRpcClient extends RpcClient {
   }
 
   private async evaluateHealth(startedAt: number): Promise<void> {
-    const loaded = await Promise.all(this.nodes.map((_node, index) => this.loadHead(index, startedAt)));
-    // Cooldown nodes are not probed, but their last head still counts so a lone live node
-    // is compared with peers instead of the device clock.
-    const observations = this.nodes.flatMap((node, index) => {
-      const head = loaded[index] ?? (startedAt < node.cooldownUntil ? node.head : undefined);
-      if (!head) {
-        return [];
-      }
+    await this.restorePreferredNode(startedAt);
 
-      return [{ index, level: head.level, timestampMs: head.timestampMs }];
-    });
-    const probed = new Set(loaded.flatMap((head, index) => (head ? [index] : [])));
-    const verdicts = judgeHeadFreshness(observations, startedAt, this.staleThresholdMs);
-
-    for (const verdict of verdicts) {
-      if (!probed.has(verdict.index)) {
-        continue;
+    const current = this.preferredIndex;
+    const head = await this.loadCurrentHead(current, startedAt);
+    if (!head || !isHeadStaleByClock(head.timestampMs, startedAt, this.staleThresholdMs)) {
+      if (head) {
+        this.searchAgainAt = 0;
       }
+      this.lastHealthCheckAt = this.now();
 
-      const node = this.nodes[verdict.index];
-      if (!node) {
-        continue;
-      }
-
-      if (verdict.fresh) {
-        node.fresh = true;
-        node.cooldownUntil = 0;
-      } else {
-        node.fresh = false;
-        node.cooldownUntil = startedAt + this.cooldownMs;
-      }
+      return;
     }
 
-    this.promotePreferred();
+    if (startedAt < this.searchAgainAt) {
+      this.lastHealthCheckAt = this.now();
+
+      return;
+    }
+
+    const switched = await this.switchToNewerHead(current, head.timestampMs, startedAt);
+    if (!switched) {
+      this.searchAgainAt = startedAt + this.cooldownMs;
+    }
+
     this.lastHealthCheckAt = this.now();
   }
 
-  private async loadHead(index: number, now: number): Promise<HeadSample | undefined> {
-    const node = this.nodes[index];
-    if (!node || now < node.cooldownUntil) {
+  /** While a backup is in use, return to index 0 once its head is no longer behind the clock. */
+  private async restorePreferredNode(now: number) {
+    if (this.preferredIndex === 0 || now - this.lastPreferredCheckAt < this.preferredRecheckMs) {
+      return;
+    }
+
+    this.lastPreferredCheckAt = now;
+    const preferred = await this.probeHead(0, now);
+    if (preferred && !isHeadStaleByClock(preferred.timestampMs, now, this.staleThresholdMs)) {
+      this.preferredIndex = 0;
+    }
+  }
+
+  private async switchToNewerHead(current: number, currentTimestampMs: number, now: number) {
+    const total = this.clients.length;
+
+    for (let step = 1; step < total; step++) {
+      const index = (current + step) % total;
+      const head = await this.probeHead(index, now);
+      if (!head || !isHeadNewerBy(head.timestampMs, currentTimestampMs, this.staleThresholdMs)) {
+        continue;
+      }
+
+      this.prefer(index);
+
+      return true;
+    }
+
+    return false;
+  }
+
+  private async loadCurrentHead(index: number, now: number): Promise<HeadSample | undefined> {
+    const sample = this.nodes[index]?.head;
+    if (sample && now - sample.fetchedAt < this.healthCheckIntervalMs) {
+      return sample;
+    }
+
+    return this.probeHead(index, now);
+  }
+
+  private async probeHead(index: number, now: number): Promise<HeadSample | undefined> {
+    const client = this.clients[index];
+    if (!client) {
       return undefined;
     }
 
-    if (node.head && now - node.head.fetchedAt < this.healthCheckIntervalMs) {
-      return node.head;
-    }
-
     try {
-      const header = await this.fetchHead(this.clients[index]);
+      const header = await this.fetchHead(client);
       if (!isBlockHeader(header)) {
         return undefined;
       }
@@ -224,6 +247,19 @@ export class FallbackRpcClient extends RpcClient {
     } catch {
       return undefined;
     }
+  }
+
+  /** Move to `index`. Leaving index 0 starts the timer for checking it again. */
+  private prefer(index: number) {
+    if (index === this.preferredIndex) {
+      return;
+    }
+
+    if (this.preferredIndex === 0) {
+      this.lastPreferredCheckAt = this.now();
+    }
+
+    this.preferredIndex = index;
   }
 
   private rememberHeader(index: number, header: BlockHeaderResponse, fetchedAt = this.now()): HeadSample | undefined {
@@ -239,13 +275,18 @@ export class FallbackRpcClient extends RpcClient {
     }
 
     // The header already includes the head hash. Pin the client so the next read does not fetch it again.
-    this.clients[index]?.adoptHeadHash(header.hash);
+    this.clients[index]?.adoptHeader(header);
 
     return sample;
   }
 
   /** Record a head that an ordinary block read already paid for, so the next check can skip the probe. */
-  private rememberObservedHead(index: number, level: number, timestamp: string | Date, hash?: string) {
+  private rememberObservedHead(
+    index: number,
+    level: number,
+    timestamp: string | Date,
+    newHeader?: BlockHeaderResponse
+  ) {
     const timestampMs = readTimestampMs(timestamp);
     if (!Number.isFinite(timestampMs) || !Number.isFinite(level)) {
       return;
@@ -262,19 +303,17 @@ export class FallbackRpcClient extends RpcClient {
     }
 
     const previousHeader = previous?.header;
-    const header =
-      previousHeader && (previousHeader.hash === hash || previousHeader.level === level) ? previousHeader : undefined;
+    const header = previousHeader?.hash === newHeader?.hash ? previousHeader : undefined;
 
     node.head = { level, timestampMs, fetchedAt: this.now(), header };
-    if (hash) {
-      this.clients[index]?.adoptHeadHash(hash);
+    if (newHeader) {
+      this.clients[index]?.adoptHeader(newHeader);
     }
   }
 
   private reusableHeader(index: number): BlockHeaderResponse | undefined {
-    const node = this.nodes[index];
-    const sample = node?.head;
-    if (!node?.fresh || !sample?.header) {
+    const sample = this.nodes[index]?.head;
+    if (!sample?.header) {
       return undefined;
     }
 
@@ -283,24 +322,6 @@ export class FallbackRpcClient extends RpcClient {
     }
 
     return sample.header;
-  }
-
-  /** Prefer the caller's RPC (index 0) once it is fresh again. */
-  private promotePreferred() {
-    if (this.nodes[0]?.fresh) {
-      this.preferredIndex = 0;
-
-      return;
-    }
-
-    if (this.nodes[this.preferredIndex]?.fresh) {
-      return;
-    }
-
-    const next = this.nodes.findIndex(node => node.fresh);
-    if (next >= 0) {
-      this.preferredIndex = next;
-    }
   }
 
   getRpcUrl() {
@@ -324,7 +345,7 @@ export class FallbackRpcClient extends RpcClient {
     return this.callWithFallback(async (client, index) => {
       const header = this.reusableHeader(index);
       if (header) {
-        client.adoptHeadHash(header.hash);
+        client.adoptHeader(header);
 
         return header.hash;
       }
@@ -405,7 +426,14 @@ export class FallbackRpcClient extends RpcClient {
     return this.callWithFallback(async (client, index) => {
       const block = await client.getBlock(opts);
       if (isExactHead(opts?.block)) {
-        this.rememberObservedHead(index, block.header.level, block.header.timestamp, block.hash);
+        const { header, protocol, chain_id, hash } = block;
+        // @ts-expect-error
+        this.rememberObservedHead(index, header.level, header.timestamp, {
+          ...header,
+          protocol,
+          chain_id,
+          hash
+        });
       }
 
       return block;
@@ -422,7 +450,7 @@ export class FallbackRpcClient extends RpcClient {
     return this.callWithFallback(async (client, index) => {
       const header = this.reusableHeader(index);
       if (header) {
-        client.adoptHeadHash(header.hash);
+        client.adoptHeader(header);
 
         return header;
       }

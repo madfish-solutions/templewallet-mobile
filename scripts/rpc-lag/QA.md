@@ -13,7 +13,7 @@ WalletConnect and every other connection are passed through unchanged. Only bloc
 | tzkt | `https://rpc.tzkt.io/mainnet` |
 | tzbeta | `https://rpc.tzbeta.net` |
 
-The wallet treats a node as stale when its block is more than **2.5 minutes** (150 seconds) behind the best node. Use **180 seconds** in the scenarios below.
+The wallet treats the node it is using as stale when that block is more than **2.5 minutes** (150 seconds) behind the phone's clock. It then asks the other nodes one by one and switches to the first whose block is more than 150 seconds newer. If none is, it stays and does not ask again for 60 seconds. Use **180 seconds** in the scenarios below.
 
 ## What you need
 
@@ -116,7 +116,7 @@ scripts/rpc-lag/set-lag --seconds 0 --rpc all
 
 `0` clears the lag. You do not restart the proxy. The next block response uses the new value.
 
-The wallet rechecks nodes about every **10 seconds**. After you set a lag, wait that long before deciding nothing happened. A node that was marked stale stays unused for **60 seconds** after it looks healthy again. Clearing the lag does not switch back on the next tap.
+The wallet looks at the node it is using about every **10 seconds**. After you set a lag, wait that long before deciding nothing happened. If no other node is far enough ahead, it stays for **60 seconds** before asking again. After it has left Temple, it checks Temple about every **5 minutes** and comes back once that block is within 2.5 minutes of the phone's clock.
 
 ## What you should see
 
@@ -131,7 +131,7 @@ Sending, balances, and WalletConnect should keep working. Those requests are not
 
 **One node is behind.** `set-lag --seconds 180 --rpc temple`. Within about 10 seconds the Debug URL should change to another node. Blocks should keep arriving.
 
-**That node recovers.** `set-lag --seconds 0 --rpc temple`. For about 60 seconds the wallet should keep using the other node. After that, the next check can move the URL back to Temple.
+**That node recovers.** `set-lag --seconds 0 --rpc temple`. The wallet keeps using the other node until the next Temple check, about 5 minutes after the switch. Then the Debug URL can move back to Temple.
 
 **Only one node is healthy.** `set-lag --seconds 180 --rpc smartpy --rpc tzkt --rpc tzbeta`, and `set-lag --seconds 0 --rpc temple`. The Debug URL should stay on Temple.
 

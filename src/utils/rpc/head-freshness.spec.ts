@@ -1,72 +1,18 @@
-import { DEFAULT_HEAD_STALE_THRESHOLD_MS, judgeHeadFreshness } from './head-freshness';
+import { DEFAULT_HEAD_STALE_THRESHOLD_MS, isHeadNewerBy, isHeadStaleByClock } from './head-freshness';
 
-describe('judgeHeadFreshness', () => {
+describe('head freshness', () => {
   const now = 1_700_000_000_000;
+  const threshold = DEFAULT_HEAD_STALE_THRESHOLD_MS;
 
-  it('treats a node as stale when its block timestamp is behind the leading head', () => {
-    const verdicts = judgeHeadFreshness(
-      [
-        { index: 0, level: 1_000, timestampMs: now },
-        { index: 1, level: 990, timestampMs: now - DEFAULT_HEAD_STALE_THRESHOLD_MS - 1 }
-      ],
-      now,
-      DEFAULT_HEAD_STALE_THRESHOLD_MS
-    );
-
-    expect(verdicts).toEqual([
-      { index: 0, fresh: true },
-      { index: 1, fresh: false }
-    ]);
+  it('treats a head as stale only when it is older than the threshold by the clock', () => {
+    expect(isHeadStaleByClock(now - threshold, now, threshold)).toBe(false);
+    expect(isHeadStaleByClock(now - threshold - 1, now, threshold)).toBe(true);
   });
 
-  it('keeps a node whose timestamp is still inside the threshold', () => {
-    const verdicts = judgeHeadFreshness(
-      [
-        { index: 0, level: 1_000, timestampMs: now },
-        { index: 1, level: 995, timestampMs: now - 30_000 }
-      ],
-      now,
-      DEFAULT_HEAD_STALE_THRESHOLD_MS
-    );
+  it('treats a candidate as newer only when it leads by more than the threshold', () => {
+    const current = now - 400_000;
 
-    expect(verdicts.every(verdict => verdict.fresh)).toBe(true);
-  });
-
-  it('marks a lower level with a later timestamp as not fresh', () => {
-    const verdicts = judgeHeadFreshness(
-      [
-        { index: 0, level: 1_000, timestampMs: now - 60_000 },
-        { index: 1, level: 990, timestampMs: now }
-      ],
-      now,
-      DEFAULT_HEAD_STALE_THRESHOLD_MS
-    );
-
-    expect(verdicts).toEqual([
-      { index: 0, fresh: true },
-      { index: 1, fresh: false }
-    ]);
-  });
-
-  it('falls back to the head timestamp when no other node can be compared', () => {
-    expect(
-      judgeHeadFreshness(
-        [{ index: 0, level: 1, timestampMs: now - DEFAULT_HEAD_STALE_THRESHOLD_MS }],
-        now,
-        DEFAULT_HEAD_STALE_THRESHOLD_MS
-      )
-    ).toEqual([{ index: 0, fresh: true }]);
-
-    expect(
-      judgeHeadFreshness(
-        [{ index: 0, level: 1_000, timestampMs: now - DEFAULT_HEAD_STALE_THRESHOLD_MS - 1 }],
-        now,
-        DEFAULT_HEAD_STALE_THRESHOLD_MS
-      )
-    ).toEqual([{ index: 0, fresh: false }]);
-  });
-
-  it('returns no verdicts when every probe failed', () => {
-    expect(judgeHeadFreshness([], now, DEFAULT_HEAD_STALE_THRESHOLD_MS)).toEqual([]);
+    expect(isHeadNewerBy(current + threshold, current, threshold)).toBe(false);
+    expect(isHeadNewerBy(current + threshold + 1, current, threshold)).toBe(true);
   });
 });
