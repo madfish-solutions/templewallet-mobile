@@ -18,11 +18,13 @@ import { formatSize } from 'src/styles/format-size';
 import { DisplayedCollectible } from 'src/utils/assets/types';
 import { toChainAssetSlug } from 'src/utils/chain-asset-slug';
 import { createGetItemLayout } from 'src/utils/flat-list.utils';
+import { setTestID } from 'src/utils/test-id.utils';
 
 import { useCollectiblesGridStyles } from '../styles';
 
 import { CollectibleItem } from './collectible-item';
 import { useCollectibleItemStyles } from './collectible-item/styles';
+import { CollectiblesListSelectors } from './collectibles-list.selectors';
 import { CollectiblesListStyles, GRID_GAP } from './styles';
 
 interface Props {
@@ -65,32 +67,38 @@ export const CollectiblesList = memo<Props>(({ collectibles, showInfo, onScroll 
     return (gridWidth - GRID_GAPS_TOTAL_WIDTH) / ITEMS_PER_ROW;
   }, [windowWidth]);
 
-  const getItemLayout = useMemo(
-    () =>
-      createGetItemLayout<DisplayedCollectible>(
-        showInfo
-          ? itemSize +
-              itemStyles.description.paddingTop +
-              itemStyles.description.paddingBottom +
-              itemStyles.name.fontSize +
-              itemStyles.price.fontSize
-          : itemSize,
-        GRID_GAP
-      ),
-    [showInfo, itemSize, itemStyles]
-  );
+  const getItemLayout = useMemo(() => {
+    const { description, name, price } = itemStyles;
+
+    return createGetItemLayout<DisplayedCollectible>(
+      showInfo
+        ? itemSize + description.paddingTop + description.paddingBottom + name.fontSize + price.fontSize
+        : itemSize,
+      GRID_GAP
+    );
+  }, [showInfo, itemSize, itemStyles]);
 
   const renderItem: ListRenderItem<DisplayedCollectible> = useCallback(
     ({ item: collectible, index }) => {
       const style = (index + 1) % ITEMS_PER_ROW !== 0 ? CollectiblesListStyles.marginRight : undefined;
 
-      return <CollectibleItem collectible={collectible} showInfo={showInfo} size={itemSize} style={style} />;
+      return (
+        <CollectibleItem
+          collectible={collectible}
+          showInfo={showInfo}
+          size={itemSize}
+          style={style}
+          isFirst={index === 0}
+          isLast={index === sortedCollectibles.length - 1}
+        />
+      );
     },
-    [itemSize, showInfo]
+    [itemSize, showInfo, sortedCollectibles.length]
   );
 
   return (
     <Animated.FlatList
+      {...setTestID(CollectiblesListSelectors.list)}
       data={sortedCollectibles}
       numColumns={ITEMS_PER_ROW}
       initialNumToRender={INITIAL_ROWS_TO_RENDER}

@@ -1,7 +1,10 @@
+import { noop } from 'lodash-es';
 import React, { useEffect, useState } from 'react';
 import { readFileAssets, MainBundlePath, readFile } from 'react-native-fs';
 
 import { isAndroid } from 'src/config/system';
+import { HERMES_RELEASE_PROFILE_ENABLED } from 'src/utils/env.utils';
+import { installHermesReleaseProfileTrigger } from 'src/utils/hermes-release-profile';
 import { migrateLegacyAsyncStorageIfNeeded } from 'src/utils/legacy-async-storage-migration';
 import { setSaplingParamsProvider } from 'src/utils/sapling/sapling-params-provider';
 
@@ -23,6 +26,8 @@ export const AppBootstrap: React.FC = () => {
   const [App, setApp] = useState<React.ComponentType | null>(null);
 
   useEffect(() => {
+    const removeProfileTrigger = HERMES_RELEASE_PROFILE_ENABLED ? installHermesReleaseProfileTrigger() : noop;
+
     setSaplingParamsProvider(async () => ({
       spend: {
         saplingSpendParams: await readBundledBinary('sapling-spend.params')
@@ -40,6 +45,7 @@ export const AppBootstrap: React.FC = () => {
 
     return () => {
       cancelled = true;
+      removeProfileTrigger();
     };
   }, []);
 

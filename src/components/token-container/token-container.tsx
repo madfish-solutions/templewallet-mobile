@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { INITIAL_APR_VALUE } from 'src/apis/youves/constants';
 import { formatSize } from 'src/styles/format-size';
 import { TokenInterface } from 'src/token/interfaces/token.interface';
+import { setTestID } from 'src/utils/test-id.utils';
 
 import { Divider } from '../divider/divider';
 import { TokenIcon } from '../token-icon/token-icon';
@@ -20,13 +21,14 @@ export const TokenContainer: FCWithChildren<TokenContainerProps> = ({
   apy = INITIAL_APR_VALUE,
   scam,
   style,
+  testID,
   children
 }) => {
   const styles = useTokenContainerStyles();
   const tokenWithMetadata = isTokenWithMetadata(token) ? token : undefined;
 
   return (
-    <View>
+    <View {...setTestID(testID)}>
       <View style={[styles.container, style]}>
         <View style={styles.leftContainer}>
           {leadingIcon ?? <TokenIcon iconName={token.iconName} thumbnailUri={token.thumbnailUri} />}

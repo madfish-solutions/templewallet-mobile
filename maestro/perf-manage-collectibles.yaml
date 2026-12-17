@@ -1,0 +1,18 @@
+# Opens Manage assets on Collectibles. Scrolling down and back up are separate processes.
+appId: ${APP_ID}
+name: Open manage collectibles
+---
+- tapOn:
+    id: "Tab/Wallet"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Manage Assets Button"
+    timeout: 30000
+- tapOn:
+    id: "Wallet/Manage Assets Button"
+- tapOn:
+    id: "Manage Assets/Collectibles Tab"
+- extendedWaitUntil:
+    visible:
+      id: "Manage Assets/Collectibles List"
+    timeout: 30000
