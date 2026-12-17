@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { RpcClient } from '@taquito/rpc';
+import { BlockHeaderResponse, RpcClient } from '@taquito/rpc';
 import memoize from 'memoizee';
 
 import { isDefined } from '../is-defined';
@@ -12,23 +12,20 @@ export class FastRpcClient extends RpcClient {
   refreshInterval = 10000; // 10 sec
   memoizeMaxAge = 180000; // 3 min
 
-  private latestBlock?: {
-    hash: string;
-    refreshedAt: number; // timestamp
-  };
+  private latestBlockHeader?: BlockHeaderResponse;
 
   async getBlockHash(opts?: RPCOptions) {
-    await this.loadLatestBlock(opts);
+    await this.loadLatestBlockHeader(opts);
 
-    if (wantsHead(opts) && this.latestBlock) {
-      return this.latestBlock.hash;
+    if (wantsHead(opts) && this.latestBlockHeader) {
+      return this.latestBlockHeader.hash;
     }
 
     return super.getBlockHash(opts);
   }
 
   async getBalance(address: string, opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getBalanceMemo(address, opts);
   }
@@ -40,7 +37,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getLiveBlocks(opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getLiveBlocksMemo(opts);
   }
@@ -52,7 +49,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getStorage(address: string, opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getStorageMemo(address, opts);
   }
@@ -64,7 +61,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getScript(address: string, opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getScriptMemo(address, opts);
   }
@@ -76,7 +73,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getContract(address: string, opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getContractMemo(address, opts);
   }
@@ -96,7 +93,7 @@ export class FastRpcClient extends RpcClient {
       }
     } catch {}
 
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
     const result = await this.getEntrypointsMemo(contract, opts);
     await AsyncStorage.setItem(cacheKey, JSON.stringify(result));
 
@@ -110,7 +107,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getManagerKey(address: string, opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getManagerKeyMemo(address, opts);
   }
@@ -122,7 +119,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getDelegate(address: string, opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getDelegateMemo(address, opts);
   }
@@ -134,7 +131,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getBigMapExpr(id: string, expr: string, opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getBigMapExprMemo(id, expr, opts);
   }
@@ -146,7 +143,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getDelegates(address: string, opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getDelegatesMemo(address, opts);
   }
@@ -158,7 +155,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getConstants(opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getConstantsMemo(opts);
   }
@@ -170,7 +167,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getBlock(opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getBlockMemo(opts);
   }
@@ -182,7 +179,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getBlockHeader(opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getBlockHeaderMemo(opts);
   }
@@ -194,7 +191,7 @@ export class FastRpcClient extends RpcClient {
   });
 
   async getBlockMetadata(opts?: RPCOptions) {
-    opts = await this.loadLatestBlock(opts);
+    opts = await this.loadLatestBlockHeader(opts);
 
     return this.getBlockMetadataMemo(opts);
   }
@@ -207,25 +204,44 @@ export class FastRpcClient extends RpcClient {
 
   getChainId = memoize(super.getChainId.bind(this), { promise: true });
 
-  private async loadLatestBlock(opts?: RPCOptions) {
+  /**
+   * Live head header, skipping the block-hash pin and the 3-minute header memo.
+   * Freshness checks call this directly so a stuck node is not hidden by the cache.
+   */
+  getHeadHeader() {
+    return this.httpBackend.createRequest<BlockHeaderResponse>({
+      url: this.createURL(`/chains/${this.chain}/blocks/head/header`),
+      method: 'GET',
+      timeout: HEAD_PROBE_TIMEOUT_MS
+    });
+  }
+
+  /** Pin later head-scoped reads to a hash we already fetched. */
+  adoptHeader(header: BlockHeaderResponse) {
+    this.latestBlockHeader = header;
+  }
+
+  private async loadLatestBlockHeader(opts?: RPCOptions) {
     const head = wantsHead(opts);
     if (!head) {
       return opts;
     }
 
-    await this.refreshLatestBlock();
+    await this.refreshLatestBlockHeader();
 
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    return { block: this.latestBlock!.hash };
+    return { block: this.latestBlockHeader!.hash };
   }
 
-  private refreshLatestBlock = onlyOncePerExec(async () => {
-    if (!this.latestBlock || Date.now() - this.latestBlock.refreshedAt > this.refreshInterval) {
-      const hash = await super.getBlockHash();
-      this.latestBlock = { hash, refreshedAt: Date.now() };
+  private refreshLatestBlockHeader = onlyOncePerExec(async () => {
+    if (!this.latestBlockHeader || Date.now() - Date.parse(this.latestBlockHeader.timestamp) > this.refreshInterval) {
+      this.latestBlockHeader = await super.getBlockHeader();
     }
   });
 }
+
+/** Bound a freshness probe so one hung node cannot stall every RPC for the default 30s. */
+const HEAD_PROBE_TIMEOUT_MS = 10_000;
 
 function wantsHead(opts?: RPCOptions) {
   return !isDefined(opts) || !isDefined(opts.block) || opts.block === 'head';

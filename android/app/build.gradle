@@ -23,10 +23,9 @@ react {
     // cliFile = file("../../node_modules/react-native/cli.js")
 
     /* Variants */
-    //   The list of variants to that are debuggable. For those we're going to
-    //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
-    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
-    // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
+    //   Variants listed here skip the JS bundle and load it from Metro.
+    //   "qa" is omitted on purpose: that build embeds a production bundle.
+    debuggableVariants = ["debug", "debugOptimized"]
 
     /* Bundling */
     //   A list containing the node command and its flags. Default is just 'node'.
@@ -121,6 +120,16 @@ android {
         debug {
             signingConfig signingConfigs.debug
         }
+        // Production runtime, signed with the debug key so it can be installed by hand.
+        // A debuggable build compiles worklets without NDEBUG. Hermes then crashes while
+        // parsing production worklet source maps, and startup waits for Metro.
+        qa {
+            initWith release
+            matchingFallbacks += ['release']
+            signingConfig signingConfigs.debug
+            // React Native sets this placeholder only on the debug and release types.
+            manifestPlaceholders.usesCleartextTraffic = "false"
+        }
         release {
             signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
@@ -143,3 +152,10 @@ dependencies {
 }
 
 apply plugin: 'com.google.gms.google-services'
+
+// The qa build is for manual RPC tests. Skip Sentry upload so it does not need sentry.properties.
+tasks.configureEach { task ->
+    if (task.name.contains("Sentry") && (task.name.contains("Qa") || task.name.contains("qa"))) {
+        task.enabled = false
+    }
+}
