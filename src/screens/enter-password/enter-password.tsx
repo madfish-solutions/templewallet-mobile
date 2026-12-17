@@ -1,7 +1,7 @@
 import { Formik } from 'formik';
 import { noop } from 'lodash-es';
-import React, { useEffect } from 'react';
-import { Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Dimensions, Keyboard, KeyboardMetrics, Text, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 
 import { ABTestGroup } from 'src/apis/temple-wallet';
@@ -16,6 +16,7 @@ import { InsetSubstitute } from 'src/components/inset-substitute/inset-substitut
 import { Label } from 'src/components/label/label';
 import { Quote } from 'src/components/quote/quote';
 import { ScreenContainer } from 'src/components/screen-container/screen-container';
+import { isIOS } from 'src/config/system';
 import { FormPasswordInput } from 'src/form/form-password-input';
 import { useAtBootsplash } from 'src/hooks/use-hide-bootsplash';
 import { usePasswordLock } from 'src/hooks/use-password-lock.hook';
@@ -38,6 +39,30 @@ import {
 import { EnterPasswordSelectors } from './enter-password.selectors';
 import { useEnterPasswordStyles } from './enter-password.styles';
 
+const getKeyboardOverlap = ({ screenY, height }: KeyboardMetrics) =>
+  Math.min(Math.max(Dimensions.get('window').height - screenY, 0), height);
+
+const useIOSKeyboardOverlap = () => {
+  const [keyboardOverlap, setKeyboardOverlap] = useState(0);
+
+  useEffect(() => {
+    if (!isIOS) {
+      return;
+    }
+
+    const subscriptions = [
+      Keyboard.addListener('keyboardWillShow', ({ endCoordinates }) =>
+        setKeyboardOverlap(getKeyboardOverlap(endCoordinates))
+      ),
+      Keyboard.addListener('keyboardWillHide', () => setKeyboardOverlap(0))
+    ];
+
+    return () => subscriptions.forEach(subscription => subscription.remove());
+  }, []);
+
+  return keyboardOverlap;
+};
+
 export const EnterPassword = () => {
   const styles = useEnterPasswordStyles();
   const groupName = useUserTestingGroupNameSelector();
@@ -52,6 +77,7 @@ export const EnterPassword = () => {
   const { isDisabled, timeleft } = usePasswordLock();
 
   const biometricsEnabled = useBiometricsEnabledSelector();
+  const keyboardOverlap = useIOSKeyboardOverlap();
 
   const isBiometryAvailable = isDefined(biometryType) && biometricsEnabled;
   const biometryIconName = biometryType === 'FaceID' ? IconNameEnum.FaceId : IconNameEnum.TouchId;
@@ -76,8 +102,8 @@ export const EnterPassword = () => {
     : `Too many attempts. Wait ${timeleft}`;
 
   return (
-    <View style={styles.root}>
-      <ScreenContainer keyboardBehavior="padding" isFullScreenMode={true}>
+    <View style={[styles.root, { paddingBottom: keyboardOverlap }]}>
+      <ScreenContainer keyboardBehavior="padding" isFullScreenMode={true} keyboardAvoidingEnabled={!isIOS}>
         <View style={styles.imageView}>
           <InsetSubstitute />
           <Icon name={IconNameEnum.TempleLogoWithText} width={formatSize(208)} height={formatSize(64)} />
