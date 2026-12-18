@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo, useRef } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, ViewInstance } from 'react-native';
 
 import { useCallbackIfOnline } from 'src/hooks/use-callback-if-online';
 import { Account } from 'src/interfaces/account.interfaces.ts';
@@ -65,7 +65,7 @@ const CreateAccountPopupBase = OptionsPopupHOC<AddAccountOption>(
 const SearchActionButtons: DropdownActionButtonsComponent = ({ closeDropdown }) => {
   const navigateToScreen = useNavigateToScreen();
   const navigateToModal = useNavigateToModal();
-  const createAccountButtonRef = useRef<View>(null);
+  const createAccountButtonRef = useRef<ViewInstance>(null);
   const popupControlRef = useRef<OptionsPopupController>(null);
   const { trackEvent } = useAnalytics();
   const { createHdAccount } = useShelter();

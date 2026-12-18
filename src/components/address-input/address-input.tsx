@@ -1,6 +1,6 @@
 import Clipboard from '@react-native-clipboard/clipboard';
 import React, { FC, useRef } from 'react';
-import { StyleProp, TextInput, TextStyle, View, ViewStyle } from 'react-native';
+import { StyleProp, TextInputInstance, TextStyle, View, ViewStyle } from 'react-native';
 
 import { emptyFn } from 'src/config/general';
 import { TestIdProps } from 'src/interfaces/test-id.props';
@@ -35,7 +35,7 @@ export const AddressInput: FC<Props> = ({
   pasteButtonStyle,
   inputStyle
 }) => {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const { trackEvent } = useAnalytics();
 
   const handlePasteButtonPress = async () => {

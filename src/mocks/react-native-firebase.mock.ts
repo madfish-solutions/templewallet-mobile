@@ -15,7 +15,15 @@ const mockReactNativeFirebaseAppCheck = {
   }
 };
 
-jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter');
+jest.mock(
+  'react-native/Libraries/EventEmitter/NativeEventEmitter',
+  () =>
+    jest.fn().mockImplementation(() => ({
+      addListener: jest.fn(),
+      removeAllListeners: jest.fn()
+    })),
+  { virtual: true }
+);
 
 jest.mock('@react-native-firebase/messaging', () => mockReactNativeFirebaseMessaging);
 

@@ -1,0 +1,26 @@
+diff --git a/ios/React/CameraDevicesManager.swift b/ios/React/CameraDevicesManager.swift
+index f3aa276f670d552796cd12099cc35a1084bbb6ef..e5481790566d6d157f25f24f947816f03fd51edf 100644
+--- a/ios/React/CameraDevicesManager.swift
++++ b/ios/React/CameraDevicesManager.swift
+@@ -40,7 +40,7 @@ final class CameraDevicesManager: RCTEventEmitter {
+     return false
+   }
+ 
+-  override func constantsToExport() -> [AnyHashable: Any]! {
++  override func constantsToExport() -> [AnyHashable: Any] {
+     let devices = getDevicesJson()
+     let preferredDevice = getPreferredDeviceJson()
+     VisionLogger.log(level: .info, message: "Found \(devices.count) initial Camera Devices.")
+diff --git a/ios/React/CameraViewManager.swift b/ios/React/CameraViewManager.swift
+index f7bd9e8d0ee3be56ae4e515498aa09ef09c3d046..99544055023a5e4b096e60afc165d0eedfcde480 100644
+--- a/ios/React/CameraViewManager.swift
++++ b/ios/React/CameraViewManager.swift
+@@ -14,7 +14,7 @@ import Foundation
+ final class CameraViewManager: RCTViewManager {
+   // pragma MARK: Properties
+ 
+-  override var methodQueue: DispatchQueue! {
++  override var methodQueue: DispatchQueue {
+     return DispatchQueue.main
+   }
+ 

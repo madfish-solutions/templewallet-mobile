@@ -1,6 +1,6 @@
 import { noop } from 'lodash-es';
 import React, { memo, useEffect, useMemo } from 'react';
-import { StyleProp, FlexStyle, TransformsStyle, ShadowStyleIOS } from 'react-native';
+import { StyleProp, ViewStyle } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { SvgCssUri } from 'react-native-svg/css';
 
@@ -13,7 +13,7 @@ interface UnknownTypeImageProps {
   width: number;
   height: number;
   uri: string;
-  style?: StyleProp<FlexStyle & TransformsStyle & ShadowStyleIOS>;
+  style?: StyleProp<ViewStyle>;
   onLoad?: EmptyFn;
   onError?: EmptyFn;
 }

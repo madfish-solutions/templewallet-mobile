@@ -1,0 +1,22 @@
+diff --git a/typings/index.d.ts b/typings/index.d.ts
+index 0b54844021b3c4d5fb4cbef979ee1d1bc77e2ebe..7c79341576fefee20237f1cbdc371ba588711da9 100644
+--- a/typings/index.d.ts
++++ b/typings/index.d.ts
+@@ -3,8 +3,6 @@ import { FC } from 'react';
+ import * as ReactNative from 'react-native';
+ import { ImageURISource } from 'react-native';
+ 
+-type Constructor<T> = new (...args: any[]) => T;
+-
+ type SliderReferenceType =
+   | (React.MutableRefObject<SliderRef> & React.LegacyRef<Slider>)
+   | undefined;
+@@ -202,7 +200,6 @@ export interface SliderProps
+  * A component used to select a single value from a range of values.
+  */
+ declare class SliderComponent extends React.Component<SliderProps> {}
+-declare const SliderBase: Constructor<ReactNative.NativeMethods> &
+-  typeof SliderComponent;
++declare const SliderBase: typeof SliderComponent;
+ export default class Slider extends SliderBase {}
+ export type SliderIOS = Slider;

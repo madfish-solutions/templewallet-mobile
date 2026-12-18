@@ -7,7 +7,7 @@ import { Optional } from '../interfaces/optional.type';
 export type AnimateTimingConfig = Optional<Animated.TimingAnimationConfig, 'useNativeDriver'>;
 
 export const animateTiming = (
-  animation: Animated.AnimatedValue | Animated.AnimatedValueXY,
+  animation: Animated.Value | Animated.ValueXY,
   {
     toValue,
     easing = Easing.linear,

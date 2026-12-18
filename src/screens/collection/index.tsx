@@ -1,5 +1,5 @@
 import React, { FC, memo, useCallback, useMemo } from 'react';
-import { ListRenderItem, ViewToken, ScrollView, View, ActivityIndicator } from 'react-native';
+import { ActivityIndicator, ListRenderItem, ListViewToken, ScrollView, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
@@ -45,7 +45,7 @@ export const Collection = memo(() => {
 
   const { setInnerScreenIndex } = useInnerScreenProgress(collectionSize ?? collectibles.length, false, true);
 
-  const onViewableItemsChanged = useCallback((info: { viewableItems: ViewToken[] }) => {
+  const onViewableItemsChanged = useCallback((info: { viewableItems: ListViewToken[] }) => {
     const index = info.viewableItems[0]?.index;
     if (isDefined(index)) {
       setInnerScreenIndex(index);

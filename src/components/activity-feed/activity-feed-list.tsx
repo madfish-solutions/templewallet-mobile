@@ -1,6 +1,6 @@
 import { FlashList, ListRenderItem } from '@shopify/flash-list';
 import React, { memo, ReactElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutChangeEvent, Text, View } from 'react-native';
+import { LayoutChangeEvent, Text, View, ViewInstance } from 'react-native';
 
 import type { ActivityFeedAssetFilter } from 'src/activity/feed';
 import { Activity } from 'src/activity/types';
@@ -117,7 +117,7 @@ export const ActivityFeedList = memo<Props>(
       return result;
     }, [activities]);
 
-    const adRef = useRef<View>(null);
+    const adRef = useRef<ViewInstance>(null);
 
     const { onAdLoad, onIsVisible, onAdImpression } = useInternalAdsAnalyticsWithImpressionCallback(pageName);
 

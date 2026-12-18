@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { ListRenderItem, RefreshControl, Text, View } from 'react-native';
+import { ListRenderItem, RefreshControl, Text, View, ViewInstance } from 'react-native';
 import { SwipeListView } from 'react-native-swipe-list-view';
 
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
@@ -36,8 +36,8 @@ export const TopTokensTable = () => {
   const ref = useRef<SwipeListView<MarketToken>>(null);
   const [promotionErrorOccurred, setPromotionErrorOccurred] = useState(false);
 
-  const adRef = useRef<View>(null);
-  const adParentRef = useRef<View>(null);
+  const adRef = useRef<ViewInstance>(null);
+  const adParentRef = useRef<ViewInstance>(null);
   const adPageName = 'Market';
   const { onAdLoad, onIsVisible, onAdImpression } = useInternalAdsAnalyticsWithImpressionCallback(
     adPageName,
