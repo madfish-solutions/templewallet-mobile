@@ -1,0 +1,23 @@
+# Opens one visible NFT. NFT_INDEX is chosen once for the comparison, from 0 to 2.
+appId: ${APP_ID}
+name: Open collectible
+---
+- tapOn:
+    id: "Tab/Collectibles"
+- extendedWaitUntil:
+    visible:
+      id: "Collectibles/Item"
+    timeout: 120000
+- tapOn:
+    id: "Collectibles/Item"
+    index: ${Number(NFT_INDEX)}
+- extendedWaitUntil:
+    visible:
+      id: "Collectible \\(Modal\\)/Send Button"
+    timeout: 30000
+- tapOn:
+    id: "Header/Close Button"
+- extendedWaitUntil:
+    visible:
+      id: "Collectibles/List"
+    timeout: 30000
