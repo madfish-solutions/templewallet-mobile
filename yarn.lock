@@ -14094,10 +14094,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-cloud-fs@madfish-solutions/react-native-cloud-fs#1d64024c39e529c1d4c46ca9996e42a2d80bf67f":
+"react-native-cloud-fs@madfish-solutions/react-native-cloud-fs#90a0db97679f9ddb32e0e51ce2e37707dba8036f":
   version: 2.6.0
-  resolution: "react-native-cloud-fs@https://github.com/madfish-solutions/react-native-cloud-fs.git#commit=1d64024c39e529c1d4c46ca9996e42a2d80bf67f"
-  checksum: 10c0/babf807ef9aa43eaebb26c3c5278e1d8f58128bfbb7feaa652c1eeaac7a2c14958f4fa2819ce75d246bbcbefa7369d9bbea90bed79a1a5abb31c3eaa135f2aab
+  resolution: "react-native-cloud-fs@https://github.com/madfish-solutions/react-native-cloud-fs.git#commit=90a0db97679f9ddb32e0e51ce2e37707dba8036f"
+  checksum: 10c0/d8f2ac579cbf25157d5de40bacdff20534edf5cdd1cfe0c0bc58b1482a0d16647560ea82c37417b74230401bfd19a3ae66fafa56683ca3172257957d86f1ad19
   languageName: node
   linkType: hard
 
@@ -16266,7 +16266,7 @@ react-native-randombytes@madfish-solutions/react-native-randombytes:
     react-native-android-open-settings: "npm:^1.3.0"
     react-native-biometrics: "npm:^3.0.1"
     react-native-bootsplash: "npm:^6.3.11"
-    react-native-cloud-fs: "madfish-solutions/react-native-cloud-fs#1d64024c39e529c1d4c46ca9996e42a2d80bf67f"
+    react-native-cloud-fs: "madfish-solutions/react-native-cloud-fs#90a0db97679f9ddb32e0e51ce2e37707dba8036f"
     react-native-config: "npm:^1.6.1"
     react-native-device-info: "npm:^15.0.1"
     react-native-dialog: "npm:^9.3.0"
