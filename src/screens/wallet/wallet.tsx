@@ -1,5 +1,5 @@
 import { StackActions, useFocusEffect } from '@react-navigation/native';
-import React, { memo, useCallback, useEffect } from 'react';
+import React, { memo, useCallback, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 
 import { CurrentAccountDropdown } from 'src/components/account-dropdown/current-account-dropdown';
@@ -9,6 +9,7 @@ import { HeaderCardActionButtons } from 'src/components/header-card-action-butto
 import { TokenEquityValue } from 'src/components/token-equity-value/token-equity-value';
 import { useEtherlinkDataLoading } from 'src/hooks/evm/use-etherlink-data-loading.hook';
 import { useApkBuildIdEvent } from 'src/hooks/use-apk-build-id-event';
+import { useInAppReviewPrompt } from 'src/hooks/use-in-app-review-prompt.hook';
 import { usePushNotificationsEvent } from 'src/hooks/use-push-notifications-event';
 import { KoloCryptoCardPreview } from 'src/modals/kolo-card';
 import { ModalsEnum } from 'src/navigator/enums/modals.enum';
@@ -19,9 +20,14 @@ import { useShouldShowNewsletterModalSelector } from 'src/store/newsletter/newsl
 import { useHasSeenRewardsAnnouncementSelector } from 'src/store/rewards/rewards-selectors';
 import { useHasSeenSaplingAnnouncementSelector } from 'src/store/sapling';
 import { setKoloCardAnimationShownAction, walletOpenedAction } from 'src/store/settings/settings-actions';
-import { useIsAnyBackupMadeSelector, useIsKoloCardAnimationShownSelector } from 'src/store/settings/settings-selectors';
+import {
+  useApplicationOpenCounterSelector,
+  useIsAnyBackupMadeSelector,
+  useIsKoloCardAnimationShownSelector
+} from 'src/store/settings/settings-selectors';
 import { formatSize } from 'src/styles/format-size';
 import { useAnalytics } from 'src/utils/analytics/use-analytics.hook';
+import { noteWalletOpen } from 'src/utils/in-app-review/in-app-review-session';
 
 import { ContactSuggestion } from './contact-suggestion.tsx';
 import { NotificationsBell } from './notifications-bell';
@@ -40,6 +46,8 @@ export const Wallet = memo(() => {
   const hasSeenSaplingAnnouncement = useHasSeenSaplingAnnouncementSelector();
   const hasSeenRewardsAnnouncement = useHasSeenRewardsAnnouncementSelector();
   const isKoloCardAnimationShown = useIsKoloCardAnimationShownSelector();
+  const applicationOpenCount = useApplicationOpenCounterSelector();
+  const openCountOnMountRef = useRef(applicationOpenCount);
 
   const handleKoloCardAnimationComplete = useCallback(() => {
     dispatch(setKoloCardAnimationShownAction());
@@ -79,7 +87,12 @@ export const Wallet = memo(() => {
 
   useFocusEffect(trackPageOpened);
 
-  useEffect(() => void dispatch(walletOpenedAction()), []);
+  useEffect(() => {
+    noteWalletOpen(openCountOnMountRef.current);
+    dispatch(walletOpenedAction());
+  }, []);
+
+  useInAppReviewPrompt();
 
   return (
     <>

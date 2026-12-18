@@ -99,6 +99,7 @@ export const SaplingOperationsConfirmation = (props: Props) => {
             isShieldedTez
             onEstimationComplete={handleEstimationComplete}
             confirmEventProperties={confirmEventProperties}
+            qualifyingOperation={props.variant === 'rebalance' ? 'rebalance' : 'send'}
           />
         </View>
       )}

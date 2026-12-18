@@ -1,3 +1,4 @@
+import { OpKind } from '@taquito/rpc';
 import React, { FC, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
@@ -10,6 +11,7 @@ import { useModalParams } from 'src/navigator/hooks/use-navigation.hook';
 import { usePreparedOpParamsSelector } from 'src/store/sapling';
 import { cancelSaplingPreparationAction, clearPreparedOpParamsAction } from 'src/store/sapling/sapling-actions';
 import { usePageAnalytic } from 'src/utils/analytics/use-analytics.hook';
+import { QualifyingOperation } from 'src/utils/in-app-review/in-app-review.types';
 
 import { BridgeDepositConfirmation } from './bridge-confirmation/bridge-deposit-confirmation';
 import { BridgeWithdrawConfirmation } from './bridge-confirmation/bridge-withdraw-confirmation';
@@ -20,6 +22,21 @@ import { EvmSwapConfirmation } from './evm-swap-confirmation';
 import { SaplingOperationsConfirmation } from './sapling-operations-confirmation/sapling-operations-confirmation';
 import { WcSessionProposalConfirmation } from './wc-session-proposal-confirmation';
 import { WcSessionRequestConfirmation } from './wc-session-request-confirmation';
+
+const resolveInternalQualifyingOperation = (
+  isSwap: boolean | undefined,
+  kind: string | undefined
+): QualifyingOperation => {
+  if (isSwap) {
+    return 'swap';
+  }
+
+  if (kind === OpKind.DELEGATION) {
+    return 'delegate';
+  }
+
+  return 'send';
+};
 
 export const ConfirmationModal: FC = () => (
   <>
@@ -69,6 +86,7 @@ const ConfirmationModalContent: FC = () => {
           modalTitle={params.modalTitle}
           testID={params.testID}
           disclaimerMessage={params.disclaimerMessage}
+          qualifyingOperation={resolveInternalQualifyingOperation(params.isSwap, params.opParams[0]?.kind)}
         />
       );
     }

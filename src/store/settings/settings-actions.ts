@@ -4,6 +4,7 @@ import { OnRampOverlayState } from 'src/enums/on-ramp-overlay-state.enum';
 import { RpcInterface } from 'src/interfaces/rpc.interface';
 import { ThemesEnum } from 'src/interfaces/theme.enum';
 import { FiatCurrenciesEnum } from 'src/utils/exchange-rate.util';
+import { QualifyingOperation } from 'src/utils/in-app-review/in-app-review.types';
 
 export const changeTheme = createAction<ThemesEnum>('settings/CHANGE_THEME');
 
@@ -65,3 +66,11 @@ export const setKoloForceLogoutOnNextOpenAction = createAction<boolean>(
 );
 
 export const ensureOldRpcUrlsRemovedAction = createAction<void>('settings/ENSURE_OLD_RPC_URLS_REMOVED_ACTION');
+
+export const recordQualifyingSuccessAction = createAction<{ operation: QualifyingOperation; armPrompt: boolean }>(
+  'settings/RECORD_QUALIFYING_SUCCESS'
+);
+
+export const clearPendingReviewAction = createAction<void>('settings/CLEAR_PENDING_REVIEW');
+
+export const setLastReviewRequestedAtAction = createAction<number>('settings/SET_LAST_REVIEW_REQUESTED_AT');

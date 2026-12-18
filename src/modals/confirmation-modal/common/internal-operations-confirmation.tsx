@@ -24,6 +24,7 @@ import { getAccountForTezos } from 'src/utils/account.utils.ts';
 import { AnalyticsEventProperties } from 'src/utils/analytics/analytics.util';
 import { useAnalytics } from 'src/utils/analytics/use-analytics.hook';
 import { TEMPLE_WALLET_EVERSTAKE_LINK_ID } from 'src/utils/env.utils';
+import { QualifyingOperation } from 'src/utils/in-app-review/in-app-review.types';
 import { isDefined } from 'src/utils/is-defined';
 import { isTruthy } from 'src/utils/is-truthy';
 import { EVERSTAKE_BAKER_ADDRESS } from 'src/utils/known-bakers';
@@ -39,9 +40,14 @@ type Props = Omit<InternalOperationsConfirmationModalParams, 'type'> & {
   isShieldedTez?: boolean;
   onEstimationComplete?: EmptyFn;
   confirmEventProperties?: AnalyticsEventProperties;
+  qualifyingOperation?: QualifyingOperation;
 };
 
-const approveInternalOperationRequest = ({ sender, opParams }: ApproveInternalOperationRequestActionPayloadInterface) =>
+const approveInternalOperationRequest = ({
+  sender,
+  opParams,
+  qualifyingOperation
+}: ApproveInternalOperationRequestActionPayloadInterface) =>
   sendTransaction$(sender.address, opParams).pipe(
     switchMap(({ hash }) =>
       opParams[0]?.kind === OpKind.DELEGATION && opParams[0]?.delegate === EVERSTAKE_BAKER_ADDRESS
@@ -62,7 +68,7 @@ const approveInternalOperationRequest = ({ sender, opParams }: ApproveInternalOp
 
       return [
         navigateAction({ screen: StacksEnum.MainStack }),
-        waitForOperationCompletionAction({ opHash: hash, sender })
+        waitForOperationCompletionAction({ opHash: hash, sender, qualifyingOperation })
       ];
     })
   );
@@ -76,7 +82,8 @@ export const InternalOperationsConfirmation: FC<Props> = ({
   renderPreview,
   isShieldedTez = false,
   onEstimationComplete,
-  confirmEventProperties
+  confirmEventProperties,
+  qualifyingOperation
 }) => {
   const account = useAccount();
   const tezosAccount = getAccountForTezos(account);
@@ -171,7 +178,7 @@ export const InternalOperationsConfirmation: FC<Props> = ({
       isSwap={isSwap}
       isLoading={isLoading}
       onEstimationError={handleEstimationError}
-      onSubmit={newOpParams => confirmRequest({ sender: tezosAccount, opParams: newOpParams })}
+      onSubmit={newOpParams => confirmRequest({ sender: tezosAccount, opParams: newOpParams, qualifyingOperation })}
       testID={testID}
       disclaimer={disclaimer}
       renderPreview={renderPreview}

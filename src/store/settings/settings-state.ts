@@ -7,6 +7,7 @@ import { RpcInterface } from 'src/interfaces/rpc.interface';
 import { ThemesEnum } from 'src/interfaces/theme.enum';
 import { EvmRpc, BlockExplorer, EvmChainSpecs, DEFAULT_EVM_CHAINS_SPECS } from 'src/types/networks';
 import { FiatCurrenciesEnum } from 'src/utils/exchange-rate.util';
+import { QualifyingOperation } from 'src/utils/in-app-review/in-app-review.types';
 import { RpcList } from 'src/utils/rpc/rpc-list';
 
 export interface SettingsState {
@@ -33,6 +34,9 @@ export interface SettingsState {
   /** @deprecated */
   isOnRampHasBeenShownBefore?: boolean;
   applicationOpenCounter: number;
+  qualifyingSuccessCount: number;
+  pendingReviewOperation: QualifyingOperation | null;
+  lastReviewRequestedAt: number | null;
   /** @deprecated */
   isEnableAdsBanner?: boolean;
   isApkBuildLaunchEventFired: boolean;
@@ -64,6 +68,9 @@ export const settingsInitialState: SettingsState = {
   isManualBackupMade: true,
   isCloudBackupMade: true,
   applicationOpenCounter: 0,
+  qualifyingSuccessCount: 0,
+  pendingReviewOperation: null,
+  lastReviewRequestedAt: null,
   onRampOverlayState: OnRampOverlayState.Closed,
   isApkBuildLaunchEventFired: false,
   isPushNotificationsEnabledEventFired: false,

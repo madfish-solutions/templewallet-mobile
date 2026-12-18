@@ -39,6 +39,7 @@ import { showErrorToast } from 'src/toast/toast.utils';
 import { AnalyticsEventCategory } from 'src/utils/analytics/analytics-event.enum';
 import { usePageAnalytic, useAnalytics } from 'src/utils/analytics/use-analytics.hook';
 import { copyStringToClipboard } from 'src/utils/clipboard.utils';
+import { recordQualifyingSuccess } from 'src/utils/in-app-review/record-qualifying-success';
 import { getTempleUniversalLink } from 'src/utils/universal-links';
 
 import { SettingsHeader } from './settings-header/settings-header';
@@ -73,9 +74,13 @@ export const Settings = () => {
   const handleShare = useCallback(async () => {
     try {
       const link = getTempleUniversalLink();
-      await Share.share({
+      const result = await Share.share({
         message: SHARE_CONTENT + link
       });
+
+      if (result.action === Share.sharedAction) {
+        recordQualifyingSuccess('app_share');
+      }
 
       await trackEvent(SettingsSelectors.shareSuccess, AnalyticsEventCategory.ButtonPress);
     } catch (e) {
