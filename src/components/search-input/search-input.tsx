@@ -19,9 +19,7 @@ import { TouchableIconV2 } from '../touchable-icon-v2';
 
 import { useSearchInputStyles } from './search-input.styles';
 
-interface Props
-  extends Pick<TextInputProps, 'value' | 'placeholder' | 'onChangeText' | 'onBlur' | 'testID'>,
-    TestIdProps {
+interface Props extends Pick<TextInputProps, 'value' | 'placeholder' | 'onChangeText' | 'onBlur'>, TestIdProps {
   containerStyle?: StyleProp<ViewStyle>;
 }
 

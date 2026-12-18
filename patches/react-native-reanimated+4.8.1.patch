@@ -1,0 +1,16 @@
+diff --git a/src/ReanimatedModule/js-reanimated/JSReanimated.ts b/src/ReanimatedModule/js-reanimated/JSReanimated.ts
+index bbffecf55ad770993aed78c324a916b60fe588cf..574eab24ea2a7b6a133778ba1cef3786b629c88d 100644
+--- a/src/ReanimatedModule/js-reanimated/JSReanimated.ts
++++ b/src/ReanimatedModule/js-reanimated/JSReanimated.ts
+@@ -269,6 +269,11 @@ class JSReanimated implements IReanimatedModule {
+   }
+ 
+   setCSSEventHandler(_handler: CSSEventHandler): void {
++    // Jest loads this module while setting up the official mock. The handler
++    // is native-only, and tests do not dispatch CSS animation events.
++    if (IS_JEST) {
++      return;
++    }
+     throw new Error(
+       '[Reanimated] `setCSSEventHandler` is not available in JSReanimated.'
+     );

@@ -1,6 +1,6 @@
 import Clipboard from '@react-native-clipboard/clipboard';
 import React, { FC, useRef, useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { TextInputInstance, View } from 'react-native';
 
 import { emptyFn } from 'src/config/general';
 import { autocorrectDisableProps } from 'src/utils/autocorrect-disable.utils';
@@ -23,7 +23,7 @@ export const MnemonicInput: FC<MnemonicProps> = ({
   onChangeText = emptyFn,
   testID
 }) => {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [isFocused, setIsFocused] = useState(false);
 
   const isShowOverlay = !isFocused && isString(value);

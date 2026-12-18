@@ -1,7 +1,7 @@
 import { BigNumber } from 'bignumber.js';
 import { FieldMetaProps } from 'formik';
 import React, { FC, memo, useCallback, useMemo, useRef } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, TextInputInstance, View } from 'react-native';
 
 import { Divider } from 'src/components/divider/divider';
 import { Dropdown, DropdownValueComponent } from 'src/components/dropdown/dropdown';
@@ -82,7 +82,7 @@ const AssetAmountInputComponent: FC<
   const isMinError = errorStr === 'min';
   const isMaxError = errorStr === 'max';
 
-  const amountInputRef = useRef<TextInput>(null);
+  const amountInputRef = useRef<TextInputInstance>(null);
 
   const amount = value.amount;
 

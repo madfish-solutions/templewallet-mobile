@@ -8,7 +8,7 @@ import { hasError } from '../utils/has-error';
 
 import { ErrorMessage } from './error-message/error-message';
 
-interface Props extends Pick<MnemonicProps, 'placeholder' | 'testID'>, TestIdProps {
+interface Props extends Pick<MnemonicProps, 'placeholder'>, TestIdProps {
   name: string;
 }
 

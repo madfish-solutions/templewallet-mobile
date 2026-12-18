@@ -1,6 +1,6 @@
 import { useFormik } from 'formik';
 import React, { ReactNode, Ref } from 'react';
-import { LayoutChangeEvent, ScrollView, Text, View } from 'react-native';
+import { LayoutChangeEvent, ScrollViewInstance, Text, View } from 'react-native';
 
 import { CheckboxGroup } from 'src/components/checkbox-group';
 import { CheckboxGroupItem } from 'src/components/checkbox-group-item';
@@ -28,7 +28,7 @@ export interface WalletInitFinalStepInputsProps<T extends WalletInitFormValuesBa
   useBiometricsToUnlockCheckBoxTestID: string;
   viewAdsCheckboxTestID: string;
   formik: ReturnType<typeof useFormik<T>>;
-  refScrollView?: Ref<ScrollView>;
+  refScrollView?: Ref<ScrollViewInstance>;
   children?: ReactNode | ReactNode[];
   onMainPartLayout?: (event: LayoutChangeEvent) => void;
   onAcceptTermsLayout?: (event: LayoutChangeEvent) => void;

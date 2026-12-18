@@ -127,7 +127,11 @@ export const useListElementIntersection = (
       e.persist();
 
       if (isDefined(lastNativeScrollConfigRef.current)) {
-        lastNativeScrollConfigRef.current.layoutMeasurement = e.nativeEvent.layout;
+        // NativeScrollEvent is readonly, so layoutMeasurement cannot be assigned in place.
+        lastNativeScrollConfigRef.current = {
+          ...lastNativeScrollConfigRef.current,
+          layoutMeasurement: e.nativeEvent.layout
+        };
       } else {
         lastNativeScrollConfigRef.current = {
           layoutMeasurement: e.nativeEvent.layout,
