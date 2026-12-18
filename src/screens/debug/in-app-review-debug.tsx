@@ -21,6 +21,7 @@ import {
   IN_APP_REVIEW_CONFIG_KEY,
   MS_IN_DAY
 } from 'src/utils/in-app-review/in-app-review-config';
+import { inAppReviewConfigFetchError } from 'src/utils/in-app-review/in-app-review-config-store';
 import {
   getIsFirstWalletSession,
   hasReviewBeenAttemptedThisSession,
@@ -174,6 +175,7 @@ export const InAppReviewDebug: FC = () => {
       {QUALIFYING_OPERATIONS.map(operation => (
         <StatsRow key={operation} name={operation} value={config.operations[operation] ? 'enabled' : 'disabled'} />
       ))}
+      <StatsRow name="Fetch error" value={JSON.stringify(inAppReviewConfigFetchError())} />
       {isReady && (
         <StatsRow name="Raw config" value={getValue(getRemoteConfig(), IN_APP_REVIEW_CONFIG_KEY).asString()} />
       )}

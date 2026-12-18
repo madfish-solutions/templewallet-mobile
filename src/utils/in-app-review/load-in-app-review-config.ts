@@ -10,7 +10,7 @@ import { ONE_MINUTE } from 'src/config/fixed-times';
 import { getFirebaseApp } from 'src/utils/firebase-app.util';
 
 import { DEFAULT_IN_APP_REVIEW_CONFIG, IN_APP_REVIEW_CONFIG_KEY, parseInAppReviewConfig } from './in-app-review-config';
-import { setInAppReviewConfig } from './in-app-review-config-store';
+import { setInAppReviewConfig, setInAppReviewConfigFetchError } from './in-app-review-config-store';
 
 const MINIMUM_FETCH_INTERVAL_MILLIS = __DEV__ ? 0 : 12 * 60 * ONE_MINUTE;
 
@@ -33,8 +33,10 @@ const fetchRemoteConfig = async () => {
     }
 
     setInAppReviewConfig(parseInAppReviewConfig(getValue(remoteConfig, IN_APP_REVIEW_CONFIG_KEY).asString()), true);
-  } catch {
+    setInAppReviewConfigFetchError(null);
+  } catch (error) {
     setInAppReviewConfig(DEFAULT_IN_APP_REVIEW_CONFIG, true);
+    setInAppReviewConfigFetchError(error);
   }
 };
 
