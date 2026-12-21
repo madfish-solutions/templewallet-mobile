@@ -1,0 +1,22 @@
+diff --git a/android/src/main/java/io/invertase/notifee/HeadlessTask.java b/android/src/main/java/io/invertase/notifee/HeadlessTask.java
+--- a/android/src/main/java/io/invertase/notifee/HeadlessTask.java
++++ b/android/src/main/java/io/invertase/notifee/HeadlessTask.java
+@@ -365,15 +365,9 @@
+    * @return
+    */
+   public static boolean isBridgelessArchitectureEnabled() {
+-    try {
+-      Class<?> entryPoint =
+-          Class.forName("com.facebook.react.defaults.DefaultNewArchitectureEntryPoint");
+-      Method bridgelessEnabled = entryPoint.getMethod("getBridgelessEnabled");
+-      Object result = bridgelessEnabled.invoke(null);
+-      return (result == Boolean.TRUE);
+-    } catch (Exception e) {
+-      return false;
+-    }
++    // React Native 0.89 removed DefaultNewArchitectureEntryPoint.getBridgelessEnabled().
++    // Bridgeless is the only architecture, and this app does not expose a ReactNativeHost.
++    return true;
+   }
+ 
+   /** Wrapper for a client event. Inserts our custom taskId into the RN ClientEvent params. */

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Keyboard, TextInput, View } from 'react-native';
+import { Keyboard, TextInputInstance, View } from 'react-native';
 
 import { emptyFn } from 'src/config/general';
 import { formatSize } from 'src/styles/format-size';
@@ -14,7 +14,7 @@ import { PatchedTextInput } from '../patched-text-input';
 import { StyledTextInputProps } from './styled-text-input.props';
 import { useStyledTextInputStyles } from './styled-text-input.styles';
 
-export const StyledTextInput: FCWithRef<TextInput, StyledTextInputProps> = ({
+export const StyledTextInput: FCWithRef<TextInputInstance, StyledTextInputProps> = ({
   value,
   style,
   isError = false,

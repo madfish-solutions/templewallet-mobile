@@ -1,10 +1,16 @@
 {
   "entry": ["shim.js", "handle-js-exception.js"],
   "project": ["src/**/*.{ts,tsx,js,jsx}"],
-  "ignoreFiles": ["src/screens/swap/swap-form/dex-icon/**", "src/mocks/ecadlabs-beacon-*.mock.metro.js"],
+  "ignoreFiles": [
+    "src/screens/swap/swap-form/dex-icon/**",
+    "src/mocks/ecadlabs-beacon-*.mock.metro.js",
+    "src/mocks/empty-module.mock.js"
+  ],
   "ignoreDependencies": [
+    "babel-plugin-transform-remove-console",
     "@ecadlabs/beacon-transport-walletconnect",
     "@react-native-masked-view/masked-view",
+    "@react-native/community-cli-plugin",
     "@babel/preset-env",
     "@react-native-community/cli*",
     "reassure"

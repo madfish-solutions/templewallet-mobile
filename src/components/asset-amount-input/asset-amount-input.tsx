@@ -1,6 +1,6 @@
 import BigNumber from 'bignumber.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { Text, TextInputInstance, View } from 'react-native';
 
 import { DEFAULT_EXPECTED_GAS_EXPENSE, emptyFn } from 'src/config/general';
 import { useNumericInput } from 'src/hooks/use-numeric-input.hook';
@@ -152,7 +152,7 @@ const AssetAmountInputHOC = (variant: AssetAmountInputVariant) => {
       return slug === TEZ_TOKEN_SLUG ? tezosBalance : getTokenBalance(slug) ?? value.asset.balance ?? '0';
     }, [getTokenBalance, slug, tezosBalance, value.asset, balanceFromProps]);
 
-    const amountInputRef = useRef<TextInput>(null);
+    const amountInputRef = useRef<TextInputInstance>(null);
     const resetSelectionRef = useRef(false);
     const renderTokenListItem = useCallback<DropdownListItemComponent<AssetInterface>>(
       ({ item }) =>

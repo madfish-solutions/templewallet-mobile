@@ -1,0 +1,50 @@
+diff --git a/lib/commonjs/getConfig.js b/lib/commonjs/getConfig.js
+--- a/lib/commonjs/getConfig.js
++++ b/lib/commonjs/getConfig.js
+@@ -7,8 +7,9 @@
+ var _child_process = require("child_process");
+ function getConfig() {
+   return new Promise((resolve, reject) => {
+-    // Get path to react-native binary:
+-    const reactNativePath = require.resolve('react-native/cli.js');
++    // React Native 0.89 no longer exports ./cli.js. Resolve it next to package.json.
++    const path = require('path');
++    const reactNativePath = path.join(path.dirname(require.resolve('react-native/package.json')), 'cli.js');
+     (0, _child_process.exec)(`${reactNativePath} config`, (error, stdout, stderr) => {
+       if (error) {
+         console.error(`exec error: ${error}`);
+diff --git a/lib/module/getConfig.js b/lib/module/getConfig.js
+--- a/lib/module/getConfig.js
++++ b/lib/module/getConfig.js
+@@ -1,8 +1,9 @@
+ import { exec } from 'child_process';
++import path from 'path';
+ function getConfig() {
+   return new Promise((resolve, reject) => {
+-    // Get path to react-native binary:
+-    const reactNativePath = require.resolve('react-native/cli.js');
++    // React Native 0.89 no longer exports ./cli.js. Resolve it next to package.json.
++    const reactNativePath = path.join(path.dirname(require.resolve('react-native/package.json')), 'cli.js');
+     exec(`${reactNativePath} config`, (error, stdout, stderr) => {
+       if (error) {
+         console.error(`exec error: ${error}`);
+diff --git a/src/getConfig.ts b/src/getConfig.ts
+--- a/src/getConfig.ts
++++ b/src/getConfig.ts
+@@ -1,4 +1,5 @@
+ import { exec } from 'child_process';
++import path from 'path';
+ 
+ interface Config {
+   project: {
+@@ -11,8 +12,8 @@
+ 
+ function getConfig(): Promise<Config | null> {
+   return new Promise((resolve, reject) => {
+-    // Get path to react-native binary:
+-    const reactNativePath = require.resolve('react-native/cli.js');
++    // React Native 0.89 no longer exports ./cli.js. Resolve it next to package.json.
++    const reactNativePath = path.join(path.dirname(require.resolve('react-native/package.json')), 'cli.js');
+ 
+     exec(`${reactNativePath} config`, (error, stdout, stderr) => {
+       if (error) {

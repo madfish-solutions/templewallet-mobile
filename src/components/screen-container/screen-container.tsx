@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView,
   KeyboardAvoidingViewProps,
   ScrollView,
+  ScrollViewInstance,
   ScrollViewProps,
   StyleProp,
   ViewStyle
@@ -24,7 +25,7 @@ interface Props
   keyboardBehavior?: KeyboardAvoidingViewProps['behavior'];
   scrollViewRefreshControl?: ScrollViewProps['refreshControl'];
   isFullScreenMode?: boolean;
-  scrollViewRef?: Ref<ScrollView>;
+  scrollViewRef?: Ref<ScrollViewInstance>;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
   scrollEnabled?: boolean;

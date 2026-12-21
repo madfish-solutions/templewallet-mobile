@@ -2,7 +2,7 @@ import { RouteProp, useIsFocused, useRoute } from '@react-navigation/native';
 import { BigNumber } from 'bignumber.js';
 import { noop } from 'lodash-es';
 import React, { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ActivityIndicator, ScrollViewInstance, View, ViewInstance } from 'react-native';
 import { useDispatch } from 'react-redux';
 
 import { ButtonLargePrimary } from 'src/components/button/button-large/button-large-primary/button-large-primary';
@@ -62,8 +62,8 @@ export const ManageEarnOpportunityModal: FC = () => {
   const dispatch = useDispatch();
   const [tabIndex, setTabIndex] = useState(0);
   const showDeposit = tabIndex === 0;
-  const scrollViewRef = useRef<ScrollView>(null);
-  const acceptRisksRef = useRef<View>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const acceptRisksRef = useRef<ViewInstance>(null);
 
   const stakeFormik = useStakeFormik(earnOpportunityItem);
   const {

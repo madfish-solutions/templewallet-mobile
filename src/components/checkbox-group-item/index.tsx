@@ -40,13 +40,8 @@ export const CheckboxGroupItem = memo<CheckboxGroupItemProps>(({ infoAlertArgs, 
           >
             <Dialog.Title>{infoAlertArgs.title}</Dialog.Title>
             <Dialog.Description>{infoAlertArgs.message}</Dialog.Description>
-            {infoAlertArgs.buttons?.map((button, index) => (
-              <Dialog.Button
-                key={index}
-                label={button.text ?? ''}
-                bold={button.isPreferred}
-                onPress={button.onPress ?? hideAlert}
-              />
+            {infoAlertArgs.buttons?.map(({ text = '', isPreferred, onPress }, index) => (
+              <Dialog.Button key={index} label={text} bold={isPreferred} onPress={() => (onPress ?? hideAlert)()} />
             ))}
           </Dialog.Container>
         </>

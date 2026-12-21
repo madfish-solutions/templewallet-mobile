@@ -1,6 +1,6 @@
 import { FlashList, ListRenderItem } from '@shopify/flash-list';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { View, ViewInstance } from 'react-native';
 import { useDispatch } from 'react-redux';
 
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
@@ -35,7 +35,7 @@ export const Notifications = () => {
   const partnersPromoShown = useIsPartnersPromoShown(PROMOTION_ID, PromotionProviderEnum.HypeLab);
   const [promotionErrorOccurred, setPromotionErrorOccurred] = useState(false);
 
-  const adRef = useRef<View>(null);
+  const adRef = useRef<ViewInstance>(null);
 
   const adPageName = 'Notifications';
   const { onAdLoad, onIsVisible, onAdImpression } = useInternalAdsAnalyticsWithImpressionCallback(adPageName);

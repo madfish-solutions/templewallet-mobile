@@ -15,10 +15,12 @@ Install [Maestro](https://docs.maestro.dev/get-started/quickstart). It drives th
 
 Install [Flashlight](https://docs.flashlight.dev/test/) when you want an Android score. It stays a separate command and cannot run beside Perfetto.
 
-Use an Android emulator with 4 GB of RAM and 2 cores. There is no such stock AVD in Android Studio, so you have to either create it in Android studio, using 'Additional settings' tab of 'Configure virtual device' step, or create it in these steps:
+Use an Android emulator with 4 GB of RAM, 2 cores, and 24 GB of internal storage. There is no such stock AVD in Android Studio, so you have to either create it in Android studio, using 'Additional settings' tab of 'Configure virtual device' step, or create it in these steps:
 1. Ensure you have Android SDK installed and `avdmanager` is found by your command shell. If you don't have Android SDK installed, use Android Studio to install it. If it is just not found by your shell, edit shell configuration file (like `.bashrc` for Bash or `.zshrc` for Zsh) and apply its changes.
 2. Run `avdmanager create avd -n temple_perf -k "system-images;android-35;google_apis_playstore;arm64-v8a" -d pixel_9_pro`. If you want to use another image than Android 15 arm64-8a, adjust `-k` option according to the parameter of your image.
-3. Set `hw.ramSize=4096` and `hw.cpu.ncore=2` in `config.ini` file of the new emulator.
+3. Set `hw.ramSize=4096`, `hw.cpu.ncore=2`, and `disk.dataPartition.size=24G` in `config.ini` file of the new emulator.
+
+Android Studio can show 24 GB while an existing Play Store emulator still mounts the 6 GB userdata image it was created with. Changing Internal storage later does not enlarge that qcow2 image, and a snapshot restores the old size. Before an Android comparison, install, or Maestro flow, the test script reads `df /data`. If the mounted partition is smaller than 16 GB, it writes `disk.dataPartition.size=24G`, cold-boots the emulator with `-wipe-data`, and checks `df /data` again. That reset clears the emulator, so set a screen lock PIN and trust the mitmproxy certificate again. A physical device is only checked. The same script also stops the run when `/data` has less than 2 GB free, after deleting leftover Perfetto traces.
 
 On Android 15, Gboard opens its "Try out your stylus" tutorial over the first text field, and the watch-only import cannot type. Before an Android flow, the test script runs `adb shell settings put secure stylus_handwriting_enabled 0` when the device is API 35 or newer and that setting is not already off.
 
@@ -67,9 +69,8 @@ Before running tests on Android simulator, set up screen lock at least with PIN 
 # --serve starts mitmdump again if it exits.
 TW_API_CACHE_FILL=1 python3 api-cache.py --serve
 
-# Replace TW-2411-only-add-tests-selectors with $(git merge-base HEAD development) when all necessary selectors appear there
-yarn perf --platform android base=origin/TW-2411-only-add-tests-selectors mine=.
-yarn perf --platform ios --profile etherlink base=origin/TW-2411-only-add-tests-selectors mine=.
+yarn perf --platform android base=$(git merge-base HEAD development) mine=.
+yarn perf --platform ios --profile etherlink base=$(git merge-base HEAD development) mine=.
 ```
 
 `.env.perf` is gitignored. It holds `XCTRACE_TEMPLATE`, `DEFAULT_HD_ACCOUNT_SEED_PHRASE`, `DEFAULT_PASSWORD`, `TW_API_CACHE`, `MYAPP_UPLOAD_STORE_PASSWORD`, and `MYAPP_UPLOAD_KEY_PASSWORD`. When `TW_API_CACHE` is unset, the proxy and the comparison both use the `api-cache` directory at the repository root. A comparison stops if a proxy is already listening and recording into a different directory. A run stops if the seed, the password, or, on Android, either keystore password is missing. The keystore passwords are written only for the Gradle install and cleared again when that step ends. Default `XCTRACE_TEMPLATE` is Time Profiler and can be set to any Xcode instruments template.

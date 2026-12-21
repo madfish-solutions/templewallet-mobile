@@ -1,4 +1,4 @@
 import { RefObject } from 'react';
-import { View } from 'react-native';
+import { ViewInstance } from 'react-native';
 
-export type IntersectionHookRef = RefObject<View | null>;
+export type IntersectionHookRef = RefObject<ViewInstance | null>;
