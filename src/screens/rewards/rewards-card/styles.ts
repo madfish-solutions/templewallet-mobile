@@ -1,3 +1,5 @@
+import { StyleSheet } from 'react-native';
+
 import { createUseStylesMemoized } from 'src/styles/create-use-styles';
 import { formatSize } from 'src/styles/format-size';
 import { iosCardShadow } from 'src/styles/shadows';
@@ -11,7 +13,7 @@ export const useRewardsCardStyles = createUseStylesMemoized(({ colors, typograph
     borderRadius: BORDER_RADIUS
   },
   clippedArea: { borderRadius: BORDER_RADIUS, overflow: 'hidden' },
-  border: { position: 'absolute', top: 0, left: 0 },
+  border: { ...StyleSheet.absoluteFill },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

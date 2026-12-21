@@ -43,7 +43,7 @@ export const RewardsCard = ({
       </View>
       {children}
       {layoutWidth > 0 && (
-        <Svg pointerEvents="none" style={styles.border} width={layoutWidth} height={layoutHeight}>
+        <Svg pointerEvents="none" style={styles.border}>
           <Defs>
             <LinearGradient id="rewardsCardBorder" x1="0%" y1="0%" x2="100%" y2="0%">
               <Stop offset="0%" stopColor={borderStartColor} />
