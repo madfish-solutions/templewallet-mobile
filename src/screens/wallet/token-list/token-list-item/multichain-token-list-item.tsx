@@ -22,7 +22,10 @@ import { formatSize } from 'src/styles/format-size';
 import { useColors } from 'src/styles/use-colors';
 import { TEZ_TOKEN_SLUG } from 'src/token/data/tokens-metadata';
 import { isDefined } from 'src/utils/is-defined';
+import { listPositionTestID, setTestID } from 'src/utils/test-id.utils';
 import { mutezToTz } from 'src/utils/tezos.util';
+
+import { WalletSelectors } from '../../wallet.selectors';
 
 import { useMultichainTokenListItemStyles } from './multichain-token-list-item.styles';
 
@@ -36,9 +39,11 @@ interface Props {
   token: MultichainDisplayedToken;
   scam?: boolean;
   apy?: number;
+  isFirst?: boolean;
+  isLast?: boolean;
 }
 
-export const MultichainTokenListItem = memo<Props>(({ token, scam, apy }) => {
+export const MultichainTokenListItem = memo<Props>(({ token, scam, apy, isFirst, isLast }) => {
   const styles = useMultichainTokenListItemStyles();
   const colors = useColors();
   const navigateToScreen = useNavigateToScreen();
@@ -61,6 +66,8 @@ export const MultichainTokenListItem = memo<Props>(({ token, scam, apy }) => {
       }),
     [token, navigateToScreen]
   );
+
+  const rowTestID = setTestID(listPositionTestID(WalletSelectors.tokenItem, isFirst, isLast));
 
   const content = (
     <>
@@ -104,7 +111,7 @@ export const MultichainTokenListItem = memo<Props>(({ token, scam, apy }) => {
 
   if (isTezosGasToken) {
     return (
-      <TouchableOpacity onPress={handlePress} style={styles.gasTokenContainer}>
+      <TouchableOpacity onPress={handlePress} style={styles.gasTokenContainer} {...rowTestID}>
         <View style={[styles.container, styles.gasTokenSubcontainer]}>{content}</View>
 
         <View style={styles.balanceSplitContainer}>
@@ -125,7 +132,7 @@ export const MultichainTokenListItem = memo<Props>(({ token, scam, apy }) => {
   }
 
   return (
-    <TouchableOpacity onPress={handlePress} style={styles.container}>
+    <TouchableOpacity onPress={handlePress} style={styles.container} {...rowTestID}>
       {content}
     </TouchableOpacity>
   );

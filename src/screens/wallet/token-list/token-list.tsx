@@ -64,6 +64,8 @@ const emptyListItems: ListItem[] = [];
 
 const keyExtractor = (item: ListItem) => (item === AD_PLACEHOLDER ? item : toChainAssetSlug(item, item.slug));
 const getItemType = (item: ListItem) => (typeof item === 'string' ? 'promotion' : 'row');
+const isRealToken = (item: ListItem): item is MultichainDisplayedToken =>
+  item !== AD_PLACEHOLDER && !item.slug.startsWith(FILLER_SLUG_PREFIX);
 
 interface Props {
   onRefreshEtherlink: () => Promise<void>;
@@ -157,6 +159,14 @@ export const TokensList = memo<Props>(({ onRefreshEtherlink }) => {
 
   const shouldShowEmptyListComponent = filteredTokens.length === 0;
   const isNonEmptyRenderList = renderData.length > 1;
+  const firstTokenIndex = useMemo(() => renderData.findIndex(isRealToken), [renderData]);
+  const lastTokenIndex = useMemo(() => {
+    for (let index = renderData.length - 1; index >= 0; index -= 1) {
+      if (isRealToken(renderData[index])) return index;
+    }
+
+    return -1;
+  }, [renderData]);
 
   const handleLayout = useCallback((event: LayoutChangeEvent) => setListHeight(event.nativeEvent.layout.height), []);
   const handlePromotionError = useCallback(() => setPromotionErrorOccurred(true), []);
@@ -199,6 +209,8 @@ export const TokensList = memo<Props>(({ onRefreshEtherlink }) => {
           token={item}
           scam={isTezosItem ? scamTokenSlugsRecord[item.slug] : undefined}
           apy={apy}
+          isFirst={index === firstTokenIndex}
+          isLast={index === lastTokenIndex}
         />
       );
     },
@@ -210,7 +222,9 @@ export const TokensList = memo<Props>(({ onRefreshEtherlink }) => {
       onAdLoad,
       onElementLayoutChange,
       styles,
-      onAdImpression
+      onAdImpression,
+      firstTokenIndex,
+      lastTokenIndex
     ]
   );
 
@@ -234,8 +248,16 @@ export const TokensList = memo<Props>(({ onRefreshEtherlink }) => {
           containerStyle={styles.searchInputContainer}
           placeholder="Search"
         />
-        <ActionButton iconName={IconNameV2Enum.Clock} onPress={navigateToActivity} />
-        <ActionButton iconName={IconNameV2Enum.Slider} onPress={navigateToManageAssets} />
+        <ActionButton
+          iconName={IconNameV2Enum.Clock}
+          onPress={navigateToActivity}
+          testID={WalletSelectors.activityButton}
+        />
+        <ActionButton
+          iconName={IconNameV2Enum.Slider}
+          onPress={navigateToManageAssets}
+          testID={WalletSelectors.manageAssetsButton}
+        />
       </View>
 
       {isInAppUpdateAvailable ? <InAppUpdateBanner style={styles.banner} /> : null}

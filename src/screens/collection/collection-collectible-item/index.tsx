@@ -26,8 +26,10 @@ import { isDefined } from 'src/utils/is-defined';
 import { formatAssetAmount } from 'src/utils/number.util';
 import { SUPPORTED_CONTRACTS, buildBuyCollectibleParams, buildSellCollectibleParams } from 'src/utils/objkt';
 import { createTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
+import { setTestID } from 'src/utils/test-id.utils';
 import { mutezToTz } from 'src/utils/tezos.util';
 
+import { CollectionSelectors } from '../selectors';
 import { IMAGE_SIZE, navigateToObjktForBuy } from '../utils';
 
 import { useCollectionCollectibleItemStyles } from './styles';
@@ -36,9 +38,11 @@ interface Props {
   item: CollectionItemInterface;
   collectionContract: string;
   accountPkh: string;
+  isFirst?: boolean;
+  isLast?: boolean;
 }
 
-export const CollectionCollectibleItem = memo<Props>(({ item, collectionContract, accountPkh }) => {
+export const CollectionCollectibleItem = memo<Props>(({ item, collectionContract, accountPkh, isFirst, isLast }) => {
   const slug = getTokenSlug(item);
 
   const styles = useCollectionCollectibleItemStyles();
@@ -201,7 +205,12 @@ export const CollectionCollectibleItem = memo<Props>(({ item, collectionContract
   const imageSize = formatSize(IMAGE_SIZE);
 
   return (
-    <View style={styles.collectibleContainer}>
+    <View
+      style={styles.collectibleContainer}
+      {...setTestID(
+        isFirst ? CollectionSelectors.firstItem : isLast ? CollectionSelectors.lastItem : CollectionSelectors.item
+      )}
+    >
       {isDefined(item.lowestAsk) && (
         <View style={styles.listed}>
           <Text style={styles.listedText}>LISTED</Text>
