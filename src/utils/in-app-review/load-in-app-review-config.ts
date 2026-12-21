@@ -28,12 +28,12 @@ const fetchRemoteConfig = async () => {
 
     try {
       await fetchAndActivate(remoteConfig);
-    } catch {
-      // A failed fetch keeps the in-code defaults.
+      setInAppReviewConfigFetchError(null);
+    } catch (error) {
+      setInAppReviewConfigFetchError(error);
     }
 
     setInAppReviewConfig(parseInAppReviewConfig(getValue(remoteConfig, IN_APP_REVIEW_CONFIG_KEY).asString()), true);
-    setInAppReviewConfigFetchError(null);
   } catch (error) {
     setInAppReviewConfig(DEFAULT_IN_APP_REVIEW_CONFIG, true);
     setInAppReviewConfigFetchError(error);

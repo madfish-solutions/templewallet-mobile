@@ -1,4 +1,4 @@
-import { useFocusEffect } from '@react-navigation/native';
+import { useIsFocused } from '@react-navigation/native';
 import { useCallback, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 
@@ -49,6 +49,7 @@ export const useInAppReviewSession = () => {
 
 export const useInAppReviewPrompt = () => {
   const dispatch = useDispatch();
+  const isFocused = useIsFocused();
   const { trackEvent } = useAnalytics();
   const { config, isReady } = useInAppReviewConfig();
   const pendingReviewOperation = usePendingReviewOperationSelector();
@@ -64,6 +65,7 @@ export const useInAppReviewPrompt = () => {
   const latestRef = useRef({
     config,
     isReady,
+    isFocused,
     pendingReviewOperation,
     qualifyingSuccessCount,
     lastReviewRequestedAt,
@@ -72,6 +74,7 @@ export const useInAppReviewPrompt = () => {
   latestRef.current = {
     config,
     isReady,
+    isFocused,
     pendingReviewOperation,
     qualifyingSuccessCount,
     lastReviewRequestedAt,
@@ -80,14 +83,18 @@ export const useInAppReviewPrompt = () => {
 
   const tryRequest = useCallback(() => {
     const run = async () => {
+      const snapshot = latestRef.current;
+
       if (
-        !isReady ||
-        announcementPending ||
-        pendingReviewOperation == null ||
-        !config.enabled ||
-        !config.operations[pendingReviewOperation] ||
-        qualifyingSuccessCount < config.minSuccessfulOperations ||
-        (lastReviewRequestedAt != null && Date.now() - lastReviewRequestedAt < config.cooldownDays * MS_IN_DAY)
+        !snapshot.isFocused ||
+        !snapshot.isReady ||
+        snapshot.announcementPending ||
+        snapshot.pendingReviewOperation == null ||
+        !snapshot.config.enabled ||
+        !snapshot.config.operations[snapshot.pendingReviewOperation] ||
+        snapshot.qualifyingSuccessCount < snapshot.config.minSuccessfulOperations ||
+        (snapshot.lastReviewRequestedAt != null &&
+          Date.now() - snapshot.lastReviewRequestedAt < snapshot.config.cooldownDays * MS_IN_DAY)
       ) {
         return;
       }
@@ -110,6 +117,9 @@ export const useInAppReviewPrompt = () => {
         const operation = current.pendingReviewOperation;
 
         if (
+          !current.isFocused ||
+          !current.isReady ||
+          current.announcementPending ||
           operation == null ||
           !canRequestInAppReview({
             config: current.config,
@@ -143,20 +153,23 @@ export const useInAppReviewPrompt = () => {
     };
 
     void run();
+  }, [dispatch, trackEvent]);
+
+  // Confirmation is recorded after the user is already back on Wallet, so re-check while focused.
+  useEffect(() => {
+    if (!isFocused) {
+      return;
+    }
+
+    tryRequest();
   }, [
     announcementPending,
     config,
-    dispatch,
+    isFocused,
     isReady,
     lastReviewRequestedAt,
     pendingReviewOperation,
     qualifyingSuccessCount,
-    trackEvent
+    tryRequest
   ]);
-
-  useFocusEffect(
-    useCallback(() => {
-      tryRequest();
-    }, [tryRequest])
-  );
 };

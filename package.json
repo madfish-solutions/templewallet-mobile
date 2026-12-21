@@ -1,6 +1,6 @@
 {
   "name": "temple-wallet",
-  "version": "2.02",
+  "version": "2.03",
   "private": true,
   "packageManager": "yarn@4.15.0",
   "scripts": {
