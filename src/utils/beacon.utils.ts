@@ -1,4 +1,4 @@
-import { BeaconRequestOutputMessage, TezosOperationType } from '@ecadlabs/beacon-sdk';
+import { TezosOperationType, WalletRequestOutputMessage } from '@ecadlabs/beacon-sdk';
 import { ParamsWithKind } from '@taquito/taquito';
 import { of } from 'rxjs';
 
@@ -69,5 +69,5 @@ const IS_BEACON_PAYLOAD_CHECK = /^tezos:\/\/[?]((type=.*&data=.*)|(data=.*&type=
 
 export const isBeaconPayload = (link: string) => IS_BEACON_PAYLOAD_CHECK.test(link);
 
-export const isBeaconRequestForMissingAccount = (message: BeaconRequestOutputMessage, accounts: Account[]) =>
+export const isBeaconRequestForMissingAccount = (message: WalletRequestOutputMessage, accounts: Account[]) =>
   'sourceAddress' in message && !hasSameChainAddress(accounts, TempleChainKind.Tezos, message.sourceAddress);
