@@ -1,0 +1,58 @@
+# Fills a transfer to another of my accounts, opens the confirmation sheet, and leaves it unconfirmed.
+appId: ${APP_ID}
+name: Prepare send
+---
+- tapOn:
+    id: "Tab/Wallet"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Send Button"
+    timeout: 30000
+- tapOn:
+    id: "Wallet/Send Button"
+- extendedWaitUntil:
+    visible:
+      id: "Send \\(Modal\\)/Transef Between My Accounts Check Box"
+    timeout: 30000
+- tapOn:
+    id: "Send \\(Modal\\)/Transef Between My Accounts Check Box"
+- tapOn:
+    id: "Send \\(Modal\\)/Section Dropdown"
+- extendedWaitUntil:
+    visible:
+      id: "Dropdown/Option"
+    timeout: 20000
+- tapOn:
+    id: "Dropdown/Option"
+- tapOn:
+    id: "Asset amount input/Amount input"
+- inputText: "0.01"
+- pressKey: Enter
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "android:id/input_method_nav_back"
+          commands:
+            - back
+- tapOn:
+    id: "Send \\(Modal\\)/Send Button"
+- extendedWaitUntil:
+    visible:
+      id: "Confirmation \\(Modal\\)/Back Button"
+    timeout: 60000
+- tapOn:
+    id: "Confirmation \\(Modal\\)/Back Button"
+- extendedWaitUntil:
+    visible:
+      id: "Send \\(Modal\\)/Close Button"
+    timeout: 20000
+- tapOn:
+    id: "Send \\(Modal\\)/Close Button"
+- extendedWaitUntil:
+    visible:
+      id: "Wallet/Token List"
+    timeout: 30000

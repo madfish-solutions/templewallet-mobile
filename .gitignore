@@ -1,6 +1,7 @@
 # Env
 .env*
 !.env.dist
+!.env.perf.dist
 
 # OSX
 #
@@ -76,6 +77,15 @@ api-*.json
 
 # testing
 /coverage
+/flashlight-reports
+/perfetto-reports
+/xctrace-reports
+/hermes-profiles
+/api-cache
+/perf/out
+*-converted.json
+*.cpuprofile
+**/__pycache__/
 
 # Yarn
 .yarn/
@@ -94,3 +104,5 @@ scripts/rpc-lag/lags.json
 scripts/rpc-lag/lags.json.tmp
 scripts/rpc-lag/__pycache__/
 .vscode/
+# Reassure output directory
+.reassure

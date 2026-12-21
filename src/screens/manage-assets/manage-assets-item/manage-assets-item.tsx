@@ -28,6 +28,7 @@ import { isEvmCollectibleManageAsset, isEvmManageAsset, ManageAsset } from 'src/
 
 interface Props {
   asset: ManageAsset;
+  testID?: string;
 }
 
 const ASSET_ICON_SIZE = formatSize(40);
@@ -56,7 +57,7 @@ const styles = StyleSheet.create({
   }
 });
 
-export const ManageAssetsItem: FC<Props> = ({ asset }) => {
+export const ManageAssetsItem: FC<Props> = ({ asset, testID }) => {
   const dispatch = useDispatch();
   const iconStyles = useMultichainTokenIconStyles();
   const evmAddress = useAccountAddressForEvm();
@@ -156,7 +157,7 @@ export const ManageAssetsItem: FC<Props> = ({ asset }) => {
     );
 
   return (
-    <TokenContainer token={asset} showTokenTag={false} leadingIcon={leadingIcon}>
+    <TokenContainer token={asset} showTokenTag={false} leadingIcon={leadingIcon} testID={testID}>
       <TouchableIconV2
         name={IconNameV2Enum.Trash}
         size={formatSize(16)}

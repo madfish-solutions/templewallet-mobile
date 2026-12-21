@@ -2,6 +2,7 @@ import { switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { AccountTypeEnum } from 'src/enums/account-type.enum';
 import { TempleChainKind } from 'src/enums/temple-chain-kind.enum';
+import { mockEvmImportedAccount, mockNewHdAccount } from 'src/interfaces/account.interface.mock';
 import { Account } from 'src/interfaces/account.interfaces';
 import { mockAccountCredentials, mockHDAccountCredentials } from 'src/mocks/account-credentials.mock';
 import {
@@ -444,6 +445,34 @@ describe('Shelter', () => {
             );
           }, done)
         );
+    });
+
+    it('should remove both private keys and the sapling key of a derived account', done => {
+      Shelter.removeAccountCredentials$(mockNewHdAccount).subscribe(
+        rxJsTestingHelper(() => {
+          expect(mockKeychain.resetGenericPassword).toHaveBeenCalledTimes(3);
+          expect(mockKeychain.resetGenericPassword).toHaveBeenCalledWith(
+            getKeychainOptions(mockNewHdAccount.tezosAddress, 0)
+          );
+          expect(mockKeychain.resetGenericPassword).toHaveBeenCalledWith(
+            getKeychainOptions(mockNewHdAccount.evmAddress, 0)
+          );
+          expect(mockKeychain.resetGenericPassword).toHaveBeenCalledWith(
+            getKeychainOptions(`sapling_sk_${mockNewHdAccount.tezosAddress}`, 0)
+          );
+        }, done)
+      );
+    });
+
+    it('should remove only the address key of an imported EVM account', done => {
+      Shelter.removeAccountCredentials$(mockEvmImportedAccount).subscribe(
+        rxJsTestingHelper(() => {
+          expect(mockKeychain.resetGenericPassword).toHaveBeenCalledTimes(1);
+          expect(mockKeychain.resetGenericPassword).toHaveBeenCalledWith(
+            getKeychainOptions(mockEvmImportedAccount.address, 0)
+          );
+        }, done)
+      );
     });
   });
 

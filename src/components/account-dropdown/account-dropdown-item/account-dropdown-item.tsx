@@ -11,6 +11,7 @@ import { RobotIcon } from 'src/components/robot-icon/robot-icon';
 import { getSeedFromAccount } from 'src/components/robot-icon/robot-icon.utils.ts';
 import { TruncatedText } from 'src/components/truncated-text';
 import { Account } from 'src/interfaces/account.interfaces.ts';
+import { CollectiblesListSelectors } from 'src/screens/collectibles-home/collectibles-list/collectibles-list.selectors';
 import { useAllCollectiblesDetailsSelector } from 'src/store/collectibles/collectibles-selectors';
 import { useContactsSelector } from 'src/store/contact-book/contact-book-selectors';
 import { formatSize } from 'src/styles/format-size';
@@ -23,6 +24,7 @@ import { copyStringToClipboard } from 'src/utils/clipboard.utils';
 import { conditionalStyle } from 'src/utils/conditional-style';
 import { formatNumber } from 'src/utils/format-price';
 import { isDefined } from 'src/utils/is-defined';
+import { setTestID } from 'src/utils/test-id.utils';
 import { mutezToTz } from 'src/utils/tezos.util';
 import { useTezosTokenOfKnownAccount } from 'src/utils/wallet.utils';
 
@@ -104,6 +106,7 @@ const CollectiblesInfo = memo(() => {
 
   const tezosCollectibles = useCurrentAccountCollectiblesWithPositiveBalance();
   const evmCollectibles = useCurrentAccountEvmCollectiblesWithPositiveBalance();
+  const itemsCount = tezosCollectibles.length + evmCollectibles.length;
 
   const allTezosDetails = useAllCollectiblesDetailsSelector();
 
@@ -132,7 +135,9 @@ const CollectiblesInfo = memo(() => {
       <View style={styles.collectiblesData}>
         <View style={styles.headerInfoColumn}>
           <Text style={styles.headerText}>Items</Text>
-          <Text style={styles.headerBoldText}>{tezosCollectibles.length + evmCollectibles.length}</Text>
+          <Text style={styles.headerBoldText} {...setTestID(`${CollectiblesListSelectors.itemsCount}/${itemsCount}`)}>
+            {itemsCount}
+          </Text>
         </View>
         <View style={styles.headerInfoColumn}>
           <Text style={styles.headerText}>Total Floor Price</Text>

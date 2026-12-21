@@ -14,6 +14,7 @@ import { useInternalAdsAnalyticsWithImpressionCallback } from 'src/hooks/use-int
 import { useOutsideOfListIntersection } from 'src/hooks/use-outside-of-list-intersection.hook';
 import { useIsPartnersPromoEnabledSelector } from 'src/store/partners-promotion/partners-promotion-selectors';
 import { isDefined } from 'src/utils/is-defined';
+import { setTestID } from 'src/utils/test-id.utils';
 
 import { ActivityFeedItem } from './activity-feed-item';
 import { useActivityFeedListStyles } from './activity-feed-list.styles';
@@ -28,10 +29,9 @@ const ALL_ERRORED_TEXT = "Couldn't load activity. Pull to refresh to try again";
 
 const getItemType = (item: ListItem) => (typeof item === 'string' ? 'sectionHeader' : 'row');
 
-const keyExtractor = (item: ListItem) => (typeof item === 'string' ? item : toActivityKey(item));
-
 interface Props {
   activities: Activity[];
+  feedKey?: string;
   isInitialLoading: boolean;
   isEmpty: boolean;
   isAllErrored: boolean;
@@ -41,6 +41,7 @@ interface Props {
   withPromotion?: boolean;
   faceAssetFilter?: ActivityFeedAssetFilter;
   headerComponent?: ReactElement;
+  belowPromotionComponent?: ReactElement;
   emptyText?: string;
   onEndReached?: EmptyFn;
   onRefresh?: EmptyFn;
@@ -50,6 +51,7 @@ interface Props {
 export const ActivityFeedList = memo<Props>(
   ({
     activities,
+    feedKey = '',
     isInitialLoading,
     isEmpty,
     isAllErrored,
@@ -59,6 +61,7 @@ export const ActivityFeedList = memo<Props>(
     withPromotion = false,
     faceAssetFilter,
     headerComponent,
+    belowPromotionComponent,
     emptyText = 'No activity yet',
     onEndReached,
     onRefresh,
@@ -139,11 +142,13 @@ export const ActivityFeedList = memo<Props>(
         <View onLayout={handleHeaderLayout}>
           {headerComponent}
           {promotionJsx}
+          {belowPromotionComponent}
         </View>
       );
     }, [
       shouldShowPromotion,
       headerComponent,
+      belowPromotionComponent,
       styles,
       onElementOrParentLayout,
       pageName,
@@ -169,6 +174,11 @@ export const ActivityFeedList = memo<Props>(
       );
     }, [isInitialLoading, isAllErrored, isEmpty, emptyText, styles, listHeight, headerHeight]);
 
+    const keyExtractor = useCallback(
+      (item: ListItem) => `${feedKey}:${typeof item === 'string' ? item : toActivityKey(item)}`,
+      [feedKey]
+    );
+
     const renderItem: ListRenderItem<ListItem> = useCallback(
       ({ item }) =>
         typeof item === 'string' ? (
@@ -190,7 +200,7 @@ export const ActivityFeedList = memo<Props>(
     const ListFooterComponent = useMemo(
       () =>
         shouldRenderAdditionalLoader ? (
-          <View style={styles.additionalLoader}>
+          <View style={styles.additionalLoader} {...setTestID(ActivityFeedSelectors.loadMore)}>
             <ActivitySpinner size={24} />
           </View>
         ) : null,
@@ -203,7 +213,7 @@ export const ActivityFeedList = memo<Props>(
     );
 
     return (
-      <View style={styles.contentContainer} onLayout={handleContainerLayout}>
+      <View style={styles.contentContainer} onLayout={handleContainerLayout} {...setTestID(ActivityFeedSelectors.list)}>
         <FlashList
           data={sections}
           stickyHeaderIndices={stickyHeaderIndices}

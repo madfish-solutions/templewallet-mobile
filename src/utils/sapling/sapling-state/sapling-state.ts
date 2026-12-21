@@ -59,8 +59,8 @@ export class SaplingState {
    * @returns a promise of a string that serves as the Merkle path that can be passed on to the Sapling forger or the transaction builder
    */
   public async getWitness(stateTree: SaplingStateTree, position: BigNumber): Promise<string> {
-    const heightBuffer: Buffer = hex2Bytes(changeEndianness(num2PaddedHex(stateTree.height)));
-    const posBuffer: Buffer = hex2Bytes(changeEndianness(num2PaddedHex(position, 64)));
+    const heightBuffer: Uint8Array = hex2Bytes(changeEndianness(num2PaddedHex(stateTree.height)));
+    const posBuffer: Uint8Array = hex2Bytes(changeEndianness(num2PaddedHex(position, 64)));
 
     const neighbouringHashes: Buffer[] = await this.getNeighbouringHashes(
       [],

@@ -1,5 +1,40 @@
 import { isDefined } from './is-defined';
 
+// RN's AbortController ignores abort reasons.
+const abortWithReason = (controller: AbortController, reason: unknown) => {
+  if (!('reason' in controller.signal)) {
+    Object.defineProperty(controller.signal, 'reason', { value: reason });
+  }
+  controller.abort(reason);
+};
+
+// RN's AbortSignal does not reference its controller, so a combined signal in use keeps it alive here.
+const combinedControllers = new WeakMap<AbortSignal, AbortController>();
+const combinedBySource = new WeakMap<AbortSignal, Set<WeakRef<AbortController>>>();
+
+const getCombined = (source: AbortSignal) => {
+  const known = combinedBySource.get(source);
+
+  if (isDefined(known)) {
+    return known;
+  }
+
+  const combined = new Set<WeakRef<AbortController>>();
+  combinedBySource.set(source, combined);
+  source.addEventListener('abort', () => {
+    combined.forEach(controllerRef => {
+      const controller = controllerRef.deref();
+
+      if (isDefined(controller)) {
+        abortWithReason(controller, source.reason);
+      }
+    });
+    combined.clear();
+  });
+
+  return combined;
+};
+
 export const polyfillAbortSignal = (): void => {
   if (typeof AbortSignal === 'undefined') {
     return;
@@ -14,27 +49,31 @@ export const polyfillAbortSignal = (): void => {
     };
   }
 
-  // Beacon uses timeout() for relay discovery
-  if (typeof AbortSignal.timeout === 'function') {
-    return;
-  }
+  // Beacon combines a long-lived signal with a new one on every relay request; weak references let finished ones go.
+  if (typeof AbortSignal.any !== 'function') {
+    AbortSignal.any = (signals: AbortSignal[]): AbortSignal => {
+      const controller = new AbortController();
+      const abortedSignal = signals.find(signal => signal.aborted);
 
-  AbortSignal.timeout = (milliseconds: number): AbortSignal => {
-    if (!Number.isInteger(milliseconds) || milliseconds < 0 || milliseconds > 2 ** 31 - 1) {
-      throw new RangeError('The timeout must be an integer between 0 and 2147483647 milliseconds.');
-    }
+      if (isDefined(abortedSignal)) {
+        abortWithReason(controller, abortedSignal.reason);
 
-    const controller = new AbortController();
-    setTimeout(() => {
-      const reason = new Error('The operation timed out.');
-      reason.name = 'TimeoutError';
-      // RN's AbortController ignores abort reasons.
-      if (!('reason' in controller.signal)) {
-        Object.defineProperty(controller.signal, 'reason', { value: reason });
+        return controller.signal;
       }
-      controller.abort(reason);
-    }, milliseconds);
 
-    return controller.signal;
-  };
+      combinedControllers.set(controller.signal, controller);
+      const controllerRef = new WeakRef(controller);
+      signals.forEach(source => {
+        const combined = getCombined(source);
+        combined.forEach(otherRef => {
+          if (!isDefined(otherRef.deref())) {
+            combined.delete(otherRef);
+          }
+        });
+        combined.add(controllerRef);
+      });
+
+      return controller.signal;
+    };
+  }
 };

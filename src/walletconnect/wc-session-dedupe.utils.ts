@@ -9,7 +9,7 @@ import {
 
 import { WcHandler } from './wc-handler';
 
-const disconnectSessionsQuietly = async (sessions: SessionTypes.Struct[]) => {
+export const disconnectSessionsQuietly = async (sessions: SessionTypes.Struct[]) => {
   await Promise.allSettled(sessions.map(session => WcHandler.disconnectSession(session.topic)));
 };
 

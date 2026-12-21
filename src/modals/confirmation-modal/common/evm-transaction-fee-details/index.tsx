@@ -91,7 +91,7 @@ export const EvmTransactionFeeDetails: FC<Props> = ({ feeState }) => {
             </View>
             <Divider size={formatSize(8)} />
             <TouchableOpacity style={feeFormStyles.toggleViewButton} onPress={toggleDetailedInput}>
-              <IconV2 name={isDetailedInputVisible ? IconNameV2Enum.XBig : IconNameV2Enum.Settings} />
+              <IconV2 name={isDetailedInputVisible ? IconNameV2Enum.X : IconNameV2Enum.Settings} size={16} />
             </TouchableOpacity>
           </View>
         </>

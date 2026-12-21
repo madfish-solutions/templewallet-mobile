@@ -10,6 +10,7 @@ import {
   addAccountAction,
   addAccountsAction,
   addTokenAction,
+  deleteAccountActions,
   loadTezosBalanceActions,
   removeTokenAction,
   setSelectedAccountIdAction,
@@ -38,6 +39,11 @@ export const walletReducers = createReducer<WalletState>(walletInitialState, bui
 
   builder.addCase(updateAccountAction, (state, { payload: updatedAccount }) => {
     state.accounts = state.accounts.map(item => (item.id === updatedAccount.id ? updatedAccount : item));
+  });
+
+  builder.addCase(deleteAccountActions.success, (state, { payload: deletedAccount }) => {
+    state.accounts = state.accounts.filter(account => account.id !== deletedAccount.id);
+    delete state.accountsStateRecord[deletedAccount.id];
   });
 
   builder.addCase(completeEvmAccountsMigrationAction, (state, { payload: migratedAccounts }) => {
