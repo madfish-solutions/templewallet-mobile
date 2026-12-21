@@ -13,6 +13,7 @@ export class FastRpcClient extends RpcClient {
   memoizeMaxAge = 180000; // 3 min
 
   private latestBlockHeader?: BlockHeaderResponse;
+  private blockHeaderRefreshedAt = 0;
 
   async getBlockHash(opts?: RPCOptions) {
     await this.loadLatestBlockHeader(opts);
@@ -218,6 +219,7 @@ export class FastRpcClient extends RpcClient {
 
   /** Pin later head-scoped reads to a hash we already fetched. */
   adoptHeader(header: BlockHeaderResponse) {
+    this.blockHeaderRefreshedAt = Date.now();
     this.latestBlockHeader = header;
   }
 
@@ -234,8 +236,10 @@ export class FastRpcClient extends RpcClient {
   }
 
   private refreshLatestBlockHeader = onlyOncePerExec(async () => {
-    if (!this.latestBlockHeader || Date.now() - Date.parse(this.latestBlockHeader.timestamp) > this.refreshInterval) {
+    const newRefreshedAt = Date.now();
+    if (!this.latestBlockHeader || newRefreshedAt - this.blockHeaderRefreshedAt > this.refreshInterval) {
       this.latestBlockHeader = await super.getBlockHeader();
+      this.blockHeaderRefreshedAt = newRefreshedAt;
     }
   });
 }
