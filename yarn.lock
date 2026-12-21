@@ -4544,7 +4544,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native/community-cli-plugin@npm:0.89.1":
+"@react-native/community-cli-plugin@npm:0.89.1, @react-native/community-cli-plugin@npm:^0.89.1":
   version: 0.89.1
   resolution: "@react-native/community-cli-plugin@npm:0.89.1"
   dependencies:
@@ -14934,6 +14934,22 @@ react-native-randombytes@madfish-solutions/react-native-randombytes:
   languageName: node
   linkType: hard
 
+"react-native-release-profiler@patch:react-native-release-profiler@npm%3A0.4.5#./patches/react-native-release-profiler+0.4.5.patch::locator=temple-wallet%40workspace%3A.":
+  version: 0.4.5
+  resolution: "react-native-release-profiler@patch:react-native-release-profiler@npm%3A0.4.5#./patches/react-native-release-profiler+0.4.5.patch::version=0.4.5&hash=277b42&locator=temple-wallet%40workspace%3A."
+  dependencies:
+    "@margelo/hermes-profile-transformer": "npm:^0.0.10"
+    commander: "npm:^11.1.0"
+  peerDependencies:
+    "@react-native-community/cli-tools": "*"
+    react: "*"
+    react-native: "*"
+  bin:
+    react-native-release-profiler: lib/commonjs/cli.js
+  checksum: 10c0/915046310a36077b83e3eaa8857d614ff4c46632760307623eb4a13ea00cc6c76d08b2773c3657f784108b15e25858785e75aa4675fe560bb4e59fa5c44065dd
+  languageName: node
+  linkType: hard
+
 "react-native-restart@npm:^0.0.27":
   version: 0.0.27
   resolution: "react-native-restart@npm:0.0.27"
@@ -16792,7 +16808,7 @@ react-native-randombytes@madfish-solutions/react-native-randombytes:
     "@react-native-google-signin/google-signin": "npm:^16.1.1"
     "@react-native-masked-view/masked-view": "npm:^0.3.2"
     "@react-native/babel-preset": "npm:0.89.1"
-    "@react-native/community-cli-plugin": "npm:0.89.1"
+    "@react-native/community-cli-plugin": "npm:^0.89.1"
     "@react-native/eslint-config": "npm:0.89.1"
     "@react-native/jest-preset": "npm:0.89.1"
     "@react-native/metro-config": "npm:0.89.1"
@@ -16882,7 +16898,7 @@ react-native-randombytes@madfish-solutions/react-native-randombytes:
     react-native-quick-actions: "npm:^0.3.13"
     react-native-reanimated: "patch:react-native-reanimated@npm%3A4.8.1#./patches/react-native-reanimated+4.8.1.patch"
     react-native-reanimated-carousel: "npm:^4.0.3"
-    react-native-release-profiler: "npm:0.4.5"
+    react-native-release-profiler: "patch:react-native-release-profiler@npm%3A0.4.5#./patches/react-native-release-profiler+0.4.5.patch"
     react-native-restart: "npm:^0.0.27"
     react-native-safe-area-context: "npm:5.11.1"
     react-native-sapling: "npm:^0.0.2"
