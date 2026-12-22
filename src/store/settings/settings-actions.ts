@@ -60,6 +60,8 @@ export const setIsInAppBrowserEnabledAction = createAction<boolean>('settings/SE
 
 export const setKoloCardAnimationShownAction = createAction('settings/SET_KOLO_CARD_ANIMATION_SHOWN_ACTION');
 
+export const setCardReadyIntroShownAction = createAction('settings/SET_CARD_READY_INTRO_SHOWN_ACTION');
+
 export const setKoloForceLogoutOnNextOpenAction = createAction<boolean>(
   'settings/SET_KOLO_FORCE_LOGOUT_ON_NEXT_OPEN_ACTION'
 );

@@ -41,6 +41,7 @@ export interface SettingsState {
   isInAppUpdateAvailable: boolean;
   isInAppBrowserEnabled: boolean;
   isKoloCardAnimationShown: boolean;
+  isCardReadyIntroShown: boolean;
   koloForceLogoutOnNextOpen: boolean;
   customEvmRpcs: Record<number, EvmRpc[]>;
   customEvmBlockExplorers: Record<number, BlockExplorer[]>;
@@ -71,6 +72,7 @@ export const settingsInitialState: SettingsState = {
   isInAppUpdateAvailable: false,
   isInAppBrowserEnabled: !LIMIT_DAPPS_FEATURES,
   isKoloCardAnimationShown: false,
+  isCardReadyIntroShown: false,
   koloForceLogoutOnNextOpen: false,
   customEvmRpcs: {},
   customEvmBlockExplorers: {},
