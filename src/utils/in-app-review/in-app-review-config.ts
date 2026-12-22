@@ -1,3 +1,5 @@
+import { boolean, mixed, number, object } from 'yup';
+
 import { MS_IN_SECOND, SECONDS_IN_DAY } from 'src/utils/date.utils';
 
 import {
@@ -38,6 +40,60 @@ const readBoolean = (value: unknown, fallback: boolean) => (typeof value === 'bo
 const readNonNegativeNumber = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
 
+type ReviewTimeSchema = ReturnType<typeof number>;
+
+const earliestReviewTimeMs = (
+  installTimeMs: number,
+  lastReviewRequestedAt: number | null,
+  config: InAppReviewConfig
+) => {
+  const earliestByInstallAge = installTimeMs + config.minInstallAgeDays * MS_IN_DAY;
+
+  if (lastReviewRequestedAt == null) {
+    return earliestByInstallAge;
+  }
+
+  return Math.max(earliestByInstallAge, lastReviewRequestedAt + config.cooldownDays * MS_IN_DAY);
+};
+
+const reviewEligibilitySchema = object({
+  config: object({
+    enabled: boolean().strict().required().isTrue(),
+    minSuccessfulOperations: number().strict().required(),
+    minInstallAgeDays: number().strict().required(),
+    cooldownDays: number().strict().required(),
+    operations: object().required()
+  }).required(),
+  successfulOperationCount: number()
+    .strict()
+    .required()
+    .when('config', (config: InAppReviewConfig, schema) => schema.min(config.minSuccessfulOperations)),
+  installTimeMs: number().strict().required(),
+  nowMs: number()
+    .strict()
+    .required()
+    .when('config', (config: InAppReviewConfig, schema: ReviewTimeSchema) =>
+      schema.when('installTimeMs', (installTimeMs: number | null, withInstallTime: ReviewTimeSchema) =>
+        withInstallTime.when(
+          'lastReviewRequestedAt',
+          (lastReviewRequestedAt: number | null, withLastRequest: ReviewTimeSchema) =>
+            installTimeMs == null
+              ? withLastRequest
+              : withLastRequest.min(earliestReviewTimeMs(installTimeMs, lastReviewRequestedAt, config))
+        )
+      )
+    ),
+  isFirstSession: boolean().strict().required().isFalse(),
+  sessionHasError: boolean().strict().required().isFalse(),
+  lastReviewRequestedAt: number().strict().nullable().defined(),
+  pendingOperation: mixed<QualifyingOperation>()
+    .required()
+    .when('config', (config: InAppReviewConfig, schema) =>
+      schema.oneOf(QUALIFYING_OPERATIONS.filter(operation => config.operations[operation]))
+    ),
+  reviewAttemptedThisSession: boolean().strict().required().isFalse()
+});
+
 export const parseInAppReviewConfig = (raw: string | null | undefined): InAppReviewConfig => {
   if (!raw) {
     return cloneConfig(DEFAULT_IN_APP_REVIEW_CONFIG);
@@ -75,36 +131,4 @@ export const parseInAppReviewConfig = (raw: string | null | undefined): InAppRev
   }
 };
 
-export const canRequestInAppReview = ({
-  config,
-  successfulOperationCount,
-  installTimeMs,
-  nowMs,
-  isFirstSession,
-  sessionHasError,
-  lastReviewRequestedAt,
-  pendingOperation,
-  reviewAttemptedThisSession
-}: InAppReviewEligibilityInput) => {
-  if (!config.enabled || reviewAttemptedThisSession || sessionHasError || isFirstSession || pendingOperation == null) {
-    return false;
-  }
-
-  if (!config.operations[pendingOperation]) {
-    return false;
-  }
-
-  if (successfulOperationCount < config.minSuccessfulOperations) {
-    return false;
-  }
-
-  if (installTimeMs == null || nowMs - installTimeMs < config.minInstallAgeDays * MS_IN_DAY) {
-    return false;
-  }
-
-  if (lastReviewRequestedAt != null && nowMs - lastReviewRequestedAt < config.cooldownDays * MS_IN_DAY) {
-    return false;
-  }
-
-  return true;
-};
+export const canRequestInAppReview = (input: InAppReviewEligibilityInput) => reviewEligibilitySchema.isValidSync(input);

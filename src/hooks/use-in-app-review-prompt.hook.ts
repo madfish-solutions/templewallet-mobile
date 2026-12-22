@@ -1,5 +1,5 @@
 import { useIsFocused } from '@react-navigation/native';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { useShouldShowNewsletterModalSelector } from 'src/store/newsletter/newsletter-selectors';
@@ -28,6 +28,7 @@ import { readInstallTime } from 'src/utils/in-app-review/read-install-time';
 import { requestInAppReview } from 'src/utils/in-app-review/request-in-app-review';
 
 import { useInAppReviewConfig } from './use-in-app-review-config.hook';
+import { useUpdatableRef } from './use-updatable-ref.hook';
 
 const REVIEW_REQUESTED_EVENT = 'review_requested';
 
@@ -62,7 +63,7 @@ export const useInAppReviewPrompt = () => {
   const announcementPending =
     (shouldShowNewsletterModal && isAnyBackupMade) || !hasSeenSaplingAnnouncement || !hasSeenRewardsAnnouncement;
 
-  const latestRef = useRef({
+  const latestRef = useUpdatableRef({
     config,
     isReady,
     isFocused,
@@ -71,15 +72,6 @@ export const useInAppReviewPrompt = () => {
     lastReviewRequestedAt,
     announcementPending
   });
-  latestRef.current = {
-    config,
-    isReady,
-    isFocused,
-    pendingReviewOperation,
-    qualifyingSuccessCount,
-    lastReviewRequestedAt,
-    announcementPending
-  };
 
   const tryRequest = useCallback(() => {
     const run = async () => {
