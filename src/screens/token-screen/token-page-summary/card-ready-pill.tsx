@@ -1,5 +1,3 @@
-import { useCallback } from 'react';
-
 import { ModalsEnum } from 'src/navigator/enums/modals.enum';
 import { useNavigateToModal } from 'src/navigator/hooks/use-navigation.hook';
 
@@ -12,12 +10,10 @@ export const CardReadyPill = () => {
   const styles = useCardReadyPillStyles();
   const navigateToModal = useNavigateToModal();
 
-  const handlePress = useCallback(() => navigateToModal(ModalsEnum.KoloCard), [navigateToModal]);
-
   return (
     <FlamePill
       label="Card-Ready"
-      onPress={handlePress}
+      onPress={() => navigateToModal(ModalsEnum.KoloCard)}
       textStyle={styles.text}
       testID={TokenScreenSelectors.cardReadyPill}
     />

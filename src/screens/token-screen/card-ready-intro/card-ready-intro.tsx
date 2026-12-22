@@ -34,19 +34,21 @@ export const CardReadyIntro = () => {
   const isShown = useIsCardReadyIntroShownSelector();
   const [wasShownBefore] = useState(isShown);
 
-  useEffect(
-    () =>
-      navigation.addListener('transitionEnd', ({ data }) => {
-        if (data.closing || isShown || !navigation.isFocused()) {
-          return;
-        }
+  useEffect(() => {
+    if (isShown) {
+      return;
+    }
 
-        controller.open();
-        dispatch(setCardReadyIntroShownAction());
-        void pageEvent(AnalyticsPageName.CardReadyIntro, '');
-      }),
-    [navigation, isShown, controller, pageEvent]
-  );
+    return navigation.addListener('transitionEnd', ({ data }) => {
+      if (data.closing || !navigation.isFocused()) {
+        return;
+      }
+
+      controller.open();
+      dispatch(setCardReadyIntroShownAction());
+      void pageEvent(AnalyticsPageName.CardReadyIntro, '');
+    });
+  }, [navigation, isShown, controller, pageEvent]);
 
   const handleOpenCardPress = useCallback(() => {
     controller.close();

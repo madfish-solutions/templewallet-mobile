@@ -10,7 +10,7 @@ import { conditionalStyle } from 'src/utils/conditional-style';
 
 import { useFlamePillStyles } from './flame-pill.styles';
 
-interface Props extends TestIdProps {
+interface Props extends Pick<TestIdProps, 'testID'> {
   label: string;
   onPress: EmptyFn;
   style?: StyleProp<ViewStyle>;
