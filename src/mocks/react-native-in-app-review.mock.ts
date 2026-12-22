@@ -11,5 +11,9 @@ jest.mock('@react-native-firebase/remote-config', () => ({
   setConfigSettings: jest.fn(() => Promise.resolve()),
   setDefaults: jest.fn(() => Promise.resolve()),
   fetchAndActivate: jest.fn(() => Promise.resolve(false)),
+  fetch: jest.fn(() => Promise.resolve()),
+  reset: jest.fn(() => Promise.resolve()),
+  activate: jest.fn(() => Promise.resolve(false)),
+  onConfigUpdate: jest.fn(() => jest.fn()),
   getValue: jest.fn(() => ({ asString: () => '' }))
 }));

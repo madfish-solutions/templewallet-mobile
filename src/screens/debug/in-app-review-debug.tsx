@@ -4,6 +4,8 @@ import React, { FC, useCallback, useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import InAppReview from 'react-native-in-app-review';
 
+import { ButtonMedium } from 'src/components/button/button-medium/button-medium';
+import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { useInAppReviewConfig } from 'src/hooks/use-in-app-review-config.hook';
 import { useShouldShowNewsletterModalSelector } from 'src/store/newsletter/newsletter-selectors';
 import { useHasSeenRewardsAnnouncementSelector } from 'src/store/rewards/rewards-selectors';
@@ -29,7 +31,9 @@ import {
   subscribeSessionError
 } from 'src/utils/in-app-review/in-app-review-session';
 import { QUALIFYING_OPERATIONS } from 'src/utils/in-app-review/in-app-review.types';
+import { forceRefetchInAppReviewConfig } from 'src/utils/in-app-review/load-in-app-review-config';
 import { readInstallTime } from 'src/utils/in-app-review/read-install-time';
+import { isString } from 'src/utils/is-string';
 
 import { StatsRow } from './async-storage-details/stats-row';
 import { useAsyncStorageDetailsStyles } from './async-storage-details/styles';
@@ -67,6 +71,21 @@ const formatInstallAge = (installTimeMs: number | null | undefined, nowMs: numbe
   }
 
   return `${formatDays(installTimeMs, nowMs)} / ${minInstallAgeDays} days`;
+};
+
+// Firebase errors have only non-enumerable fields, so `JSON.stringify` turns them into '{}'
+const formatFetchError = (error: unknown) => {
+  if (error == null) {
+    return 'none';
+  }
+
+  if (error instanceof Error) {
+    const nativeMessage = 'nativeErrorMessage' in error ? error.nativeErrorMessage : undefined;
+
+    return [error.message, nativeMessage].filter(isString).join('; ');
+  }
+
+  return JSON.stringify(error);
 };
 
 const readNativeReviewAvailable = () => {
@@ -175,10 +194,31 @@ export const InAppReviewDebug: FC = () => {
       {QUALIFYING_OPERATIONS.map(operation => (
         <StatsRow key={operation} name={operation} value={config.operations[operation] ? 'enabled' : 'disabled'} />
       ))}
-      <StatsRow name="Fetch error" value={JSON.stringify(inAppReviewConfigFetchError())} />
-      {isReady && (
-        <StatsRow name="Raw config" value={getValue(getRemoteConfig(), IN_APP_REVIEW_CONFIG_KEY).asString()} />
-      )}
+      <StatsRow name="Fetch error" value={formatFetchError(inAppReviewConfigFetchError())} />
+      {isReady && <RemoteConfigDetails />}
+      <ButtonMedium
+        title="Force refetch config"
+        iconName={IconNameEnum.RetryIcon}
+        onPress={forceRefetchInAppReviewConfig}
+      />
+    </>
+  );
+};
+
+const RemoteConfigDetails: FC = () => {
+  const remoteConfig = getRemoteConfig();
+  const { lastFetchStatus, fetchTimeMillis } = remoteConfig;
+  const rawConfig = getValue(remoteConfig, IN_APP_REVIEW_CONFIG_KEY);
+
+  return (
+    <>
+      <StatsRow name="Last fetch status" value={lastFetchStatus} />
+      <StatsRow
+        name="Last successful fetch"
+        value={fetchTimeMillis > 0 ? new Date(fetchTimeMillis).toISOString() : 'never'}
+      />
+      <StatsRow name="Raw config source" value={rawConfig.getSource()} />
+      <StatsRow name="Raw config" value={rawConfig.asString()} />
     </>
   );
 };
