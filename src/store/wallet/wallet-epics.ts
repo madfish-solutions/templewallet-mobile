@@ -1,4 +1,4 @@
-import { OpKind } from '@taquito/rpc';
+import { OperationContentsAndResult, OperationContentsAndResultMetadata, OperationResult, OpKind } from '@taquito/rpc';
 import { ParamsWithKind } from '@taquito/taquito';
 import { BigNumber } from 'bignumber.js';
 import { combineEpics } from 'redux-observable';
@@ -24,6 +24,7 @@ import { sendErrorAnalyticsEvent } from 'src/utils/analytics/analytics.util';
 import { MS_IN_SECOND } from 'src/utils/date.utils';
 import { withUserAnalyticsCredentials } from 'src/utils/error-analytics-data.utils';
 import { getSelectedAccountFromWallet } from 'src/utils/get-selected-account-from-wallet.util.ts';
+import { buildQualifyingSuccessAction } from 'src/utils/in-app-review/qualifying-success';
 import { isDefined } from 'src/utils/is-defined';
 import { BURN_ADDRESS } from 'src/utils/known-addresses';
 import { createReadOnlyTezosToolkit } from 'src/utils/rpc/tezos-toolkit.utils';
@@ -46,6 +47,10 @@ import {
   setSelectedAccountIdAction,
   waitForOperationCompletionAction
 } from './wallet-actions';
+
+type OperationContentsAndResultWithStatus = OperationContentsAndResult & {
+  metadata: OperationContentsAndResultMetadata & { operation_result: OperationResult };
+};
 
 const hasAccountId = (accounts: Account[], accountId: string) => accounts.some(account => account.id === accountId);
 
@@ -199,14 +204,15 @@ const sendAssetEpic: AnyActionEpic = (action$, state$) =>
       return getTransferParams$(asset, undefined, selectedAccount, receiverPublicKeyHash, new BigNumber(amount)).pipe(
         map((transferParams): ParamsWithKind[] => [{ ...transferParams, kind: OpKind.TRANSACTION }]),
         map(opParams => {
-          const modalTitle = receiverPublicKeyHash === BURN_ADDRESS ? 'Confirm Burn' : 'Confirm Send';
+          const isBurn = receiverPublicKeyHash === BURN_ADDRESS;
 
           return navigateAction({
             screen: ModalsEnum.Confirmation,
             params: {
               type: ConfirmationTypeEnum.InternalOperations,
               opParams,
-              modalTitle
+              modalTitle: isBurn ? 'Confirm Burn' : 'Confirm Send',
+              qualifyingOperation: isBurn ? undefined : 'send'
             }
           });
         })
@@ -219,12 +225,36 @@ const waitForOperationCompletionEpic: AnyActionEpic = (action$, state$) =>
     ofType(waitForOperationCompletionAction),
     toPayload(),
     withUserAnalyticsCredentials(state$),
-    switchMap(([{ opHash, sender }, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
+    switchMap(([{ opHash, sender, qualifyingOperation }, { isAnalyticsEnabled, userId, ABTestingCategory }]) => {
       const tezos = createReadOnlyTezosToolkit(sender);
 
       return from(
         Promise.all([tezos.operation.createOperation(opHash), tezos.rpc.getConstants()]).then(
-          ([operation, constants]) => Promise.all([operation.confirmation(1), Promise.resolve(constants)])
+          ([operation, constants]) =>
+            Promise.all([
+              (async () => {
+                const confirmation = await operation.confirmation(1);
+
+                const results = await operation.operationResults();
+
+                const lastOperationWithStatus = results
+                  ?.filter(
+                    (result): result is OperationContentsAndResultWithStatus =>
+                      'metadata' in result && 'operation_result' in result.metadata
+                  )
+                  .at(-1);
+
+                if (
+                  !lastOperationWithStatus ||
+                  lastOperationWithStatus.metadata.operation_result.status === 'applied'
+                ) {
+                  return confirmation;
+                }
+
+                throw new Error('Failed to confirm operation');
+              })(),
+              Promise.resolve(constants)
+            ])
         )
       ).pipe(
         catchError(err => {
@@ -251,14 +281,19 @@ const waitForOperationCompletionEpic: AnyActionEpic = (action$, state$) =>
           }
 
           const rawDelay = results && results[1].minimal_block_delay;
+          const recordAction =
+            results && qualifyingOperation ? buildQualifyingSuccessAction(qualifyingOperation) : null;
 
-          return of(true).pipe(
-            delay(rawDelay ? rawDelay.toNumber() * MS_IN_SECOND : BLOCK_DURATION),
-            concatMap(() => [
-              loadTezosBalanceActions.submit(),
-              loadAssetsBalancesActions.submit(),
-              loadLiquidityBakingStakeActions.submit(sender.address)
-            ])
+          return concat(
+            recordAction ? of(recordAction) : EMPTY,
+            of(true).pipe(
+              delay(rawDelay ? rawDelay.toNumber() * MS_IN_SECOND : BLOCK_DURATION),
+              concatMap(() => [
+                loadTezosBalanceActions.submit(),
+                loadAssetsBalancesActions.submit(),
+                loadLiquidityBakingStakeActions.submit(sender.address)
+              ])
+            )
           );
         }),
         catchError(err => {

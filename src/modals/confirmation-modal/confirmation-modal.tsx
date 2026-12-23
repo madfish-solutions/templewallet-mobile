@@ -58,6 +58,7 @@ const ConfirmationModalContent: FC = () => {
             modalTitle={params.modalTitle}
             testID={params.testID}
             disclaimerMessage={params.disclaimerMessage}
+            qualifyingOperation={params.qualifyingOperation}
           />
         );
       }
@@ -69,6 +70,7 @@ const ConfirmationModalContent: FC = () => {
           modalTitle={params.modalTitle}
           testID={params.testID}
           disclaimerMessage={params.disclaimerMessage}
+          qualifyingOperation={params.qualifyingOperation}
         />
       );
     }

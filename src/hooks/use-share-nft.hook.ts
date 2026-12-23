@@ -27,7 +27,6 @@ export const useShareNFT = (slug: string, title?: string, description?: string) 
       await Share.share({
         message: `View ${LIMIT_NFT_FEATURES ? 'collectible' : 'NFT'} with Temple Wallet mobile: ${linkUrl}`
       });
-
       await trackEvent(CollectibleModalSelectors.shareNFTSuccess, AnalyticsEventCategory.ButtonPress);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Unknown error';

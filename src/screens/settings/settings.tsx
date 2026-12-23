@@ -73,10 +73,7 @@ export const Settings = () => {
   const handleShare = useCallback(async () => {
     try {
       const link = getTempleUniversalLink();
-      await Share.share({
-        message: SHARE_CONTENT + link
-      });
-
+      await Share.share({ message: SHARE_CONTENT + link });
       await trackEvent(SettingsSelectors.shareSuccess, AnalyticsEventCategory.ButtonPress);
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Unknown error';

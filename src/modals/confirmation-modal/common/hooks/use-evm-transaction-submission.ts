@@ -14,15 +14,17 @@ import { loadEtherlinkBalancesOnChain } from 'src/utils/evm/etherlink-balances.u
 import { normalizeEvmTransactionError } from 'src/utils/evm/evm-transaction-error';
 import { evmTransactionSubmissionService } from 'src/utils/evm/evm-transaction-submission';
 import { showEvmTransactionSuccessToast } from 'src/utils/evm/transaction-toast.utils';
+import { recordQualifyingSuccess } from 'src/utils/in-app-review/record-qualifying-success';
 import { ETHERLINK_MAINNET_CHAIN_ID } from 'src/utils/rpc/rpc-list';
 
 interface Props {
   chainId: number;
   sourceAddress?: HexString;
   request?: EvmTransactionRequest;
+  recordAsSend?: boolean;
 }
 
-export const useEvmTransactionSubmission = ({ chainId, sourceAddress, request }: Props) => {
+export const useEvmTransactionSubmission = ({ chainId, sourceAddress, request, recordAsSend = true }: Props) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submissionInProgressRef = useRef(false);
   const chain = useEvmChain(chainId);
@@ -63,10 +65,13 @@ export const useEvmTransactionSubmission = ({ chainId, sourceAddress, request }:
       const hash = result.receipt.transactionHash;
 
       showEvmTransactionSuccessToast(chain, hash, 'confirmed');
+      if (recordAsSend) {
+        recordQualifyingSuccess('send');
+      }
 
       void loadEtherlinkBalancesOnChain({ network, account: sourceAddress, knownAssets }).catch(console.error);
     },
-    [chain, knownAssets, request, sourceAddress]
+    [chain, knownAssets, recordAsSend, request, sourceAddress]
   );
 
   return { isSubmitting, submit };

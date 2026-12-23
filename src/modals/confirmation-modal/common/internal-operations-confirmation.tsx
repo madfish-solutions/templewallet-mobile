@@ -42,7 +42,11 @@ type Props = Omit<InternalOperationsConfirmationModalParams, 'type'> & {
   confirmEventProperties?: AnalyticsEventProperties;
 };
 
-const approveInternalOperationRequest = ({ sender, opParams }: ApproveInternalOperationRequestActionPayloadInterface) =>
+const approveInternalOperationRequest = ({
+  sender,
+  opParams,
+  qualifyingOperation
+}: ApproveInternalOperationRequestActionPayloadInterface) =>
   sendTransaction$(sender.address, opParams).pipe(
     switchMap(({ hash }) =>
       opParams[0]?.kind === OpKind.DELEGATION && opParams[0]?.delegate === EVERSTAKE_BAKER_ADDRESS
@@ -65,7 +69,7 @@ const approveInternalOperationRequest = ({ sender, opParams }: ApproveInternalOp
 
       return [
         navigateAction({ screen: StacksEnum.MainStack }),
-        waitForOperationCompletionAction({ opHash: hash, sender }),
+        waitForOperationCompletionAction({ opHash: hash, sender, qualifyingOperation }),
         ...(firstOpParams?.kind === OpKind.DELEGATION
           ? [waitForDelegationSettlementAction({ opHash: hash, sender, delegate: firstOpParams.delegate })]
           : [])
@@ -82,7 +86,8 @@ export const InternalOperationsConfirmation: FC<Props> = ({
   renderPreview,
   isShieldedTez = false,
   onEstimationComplete,
-  confirmEventProperties
+  confirmEventProperties,
+  qualifyingOperation
 }) => {
   const account = useAccount();
   const tezosAccount = getAccountForTezos(account);
@@ -177,7 +182,7 @@ export const InternalOperationsConfirmation: FC<Props> = ({
       isSwap={isSwap}
       isLoading={isLoading}
       onEstimationError={handleEstimationError}
-      onSubmit={newOpParams => confirmRequest({ sender: tezosAccount, opParams: newOpParams })}
+      onSubmit={newOpParams => confirmRequest({ sender: tezosAccount, opParams: newOpParams, qualifyingOperation })}
       testID={testID}
       disclaimer={disclaimer}
       renderPreview={renderPreview}
