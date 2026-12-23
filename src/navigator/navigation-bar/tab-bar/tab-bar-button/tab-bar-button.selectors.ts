@@ -5,7 +5,7 @@ enum TabBarButtonSelectors {
   collectibles = 'Tab/Collectibles',
   swap = 'Tab/Swap',
   dApps = 'Tab/DApps',
-  market = 'Tab/Market'
+  rewards = 'Tab/Rewards'
 }
 
 export type TabRoute =
@@ -13,12 +13,12 @@ export type TabRoute =
   | ScreensEnum.CollectiblesHome
   | ScreensEnum.SwapScreen
   | ScreensEnum.DApps
-  | ScreensEnum.Market;
+  | ScreensEnum.Rewards;
 
 export const tabBarButtonTestID: Record<TabRoute, TabBarButtonSelectors> = {
   [ScreensEnum.Wallet]: TabBarButtonSelectors.wallet,
   [ScreensEnum.CollectiblesHome]: TabBarButtonSelectors.collectibles,
   [ScreensEnum.SwapScreen]: TabBarButtonSelectors.swap,
   [ScreensEnum.DApps]: TabBarButtonSelectors.dApps,
-  [ScreensEnum.Market]: TabBarButtonSelectors.market
+  [ScreensEnum.Rewards]: TabBarButtonSelectors.rewards
 };

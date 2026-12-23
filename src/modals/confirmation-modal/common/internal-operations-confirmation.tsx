@@ -15,6 +15,7 @@ import { ApproveInternalOperationRequestActionPayloadInterface } from 'src/hooks
 import { useRequestConfirmation } from 'src/hooks/request-confirmation/use-request-confirmation.hook';
 import { StacksEnum } from 'src/navigator/enums/stacks.enum';
 import { dispatch } from 'src/store';
+import { waitForDelegationSettlementAction } from 'src/store/baking/baking-actions';
 import { navigateAction } from 'src/store/root-state.actions';
 import { setOnRampOverlayStateAction } from 'src/store/settings/settings-actions';
 import { waitForOperationCompletionAction } from 'src/store/wallet/wallet-actions';
@@ -60,9 +61,14 @@ const approveInternalOperationRequest = ({ sender, opParams }: ApproveInternalOp
         title: 'Success!'
       });
 
+      const firstOpParams = opParams.at(0);
+
       return [
         navigateAction({ screen: StacksEnum.MainStack }),
-        waitForOperationCompletionAction({ opHash: hash, sender })
+        waitForOperationCompletionAction({ opHash: hash, sender }),
+        ...(firstOpParams?.kind === OpKind.DELEGATION
+          ? [waitForDelegationSettlementAction({ opHash: hash, sender, delegate: firstOpParams.delegate })]
+          : [])
       ];
     })
   );

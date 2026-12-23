@@ -32,6 +32,8 @@ type MigratableRootState = Omit<RootState, 'wallet' | 'dApps' | 'contactBook'> &
     /** @deprecated */
     contactsStateRecord?: Record<string, { tezosBalance: string }>;
   };
+  /** @deprecated */
+  market?: unknown;
 };
 
 interface LegacyContact {

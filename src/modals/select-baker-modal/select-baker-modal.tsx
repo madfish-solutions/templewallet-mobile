@@ -1,4 +1,3 @@
-import { OpKind } from '@taquito/rpc';
 import { BigNumber } from 'bignumber.js';
 import { debounce } from 'lodash-es';
 import React, { memo, useCallback, useMemo, useState } from 'react';
@@ -19,8 +18,8 @@ import { LIMIT_FIN_FEATURES } from 'src/config/system';
 import { BakersSortFieldEnum } from 'src/enums/bakers-sort-field.enum';
 import { OnRampOverlayState } from 'src/enums/on-ramp-overlay-state.enum';
 import { useOnRampContinueOverlay } from 'src/hooks/use-on-ramp-continue-overlay.hook';
-import { ConfirmationTypeEnum } from 'src/interfaces/confirm-payload/confirmation-type.enum';
 import { ModalButtonsFloatingContainer } from 'src/layouts/modal-buttons-floating-container';
+import { buildDelegationConfirmationParams } from 'src/modals/confirmation-modal/build-delegation-confirmation-params';
 import { ModalsEnum } from 'src/navigator/enums/modals.enum';
 import { useNavigateToModal, useNavigation } from 'src/navigator/hooks/use-navigation.hook';
 import { OnRampOverlay } from 'src/screens/wallet/on-ramp-overlay/on-ramp-overlay';
@@ -92,7 +91,6 @@ export const SelectBakerModal = memo(() => {
     if (isDefined(selectedBaker)) {
       const isTempleBakerSelected = selectedBaker.address === TEMPLE_BAKER_ADDRESS;
       const isEverstakeBakerSelected = selectedBaker.address === EVERSTAKE_BAKER_ADDRESS;
-      const isHelpUkraineBakerSelected = selectedBaker.address === HELP_UKRAINE_BAKER_ADDRESS;
 
       trackEvent(
         `${isTempleBakerSelected ? 'TEMPLE' : isEverstakeBakerSelected ? 'EVERSTAKE' : 'HELP_UKRAINE'}_BAKER_SELECTED`,
@@ -107,14 +105,14 @@ export const SelectBakerModal = memo(() => {
       } else if (new BigNumber(tezosBalance).isZero() && !LIMIT_FIN_FEATURES) {
         dispatch(setOnRampOverlayStateAction(OnRampOverlayState.Continue));
       } else {
-        navigateToModal(ModalsEnum.Confirmation, {
-          type: ConfirmationTypeEnum.InternalOperations,
-          opParams: [{ kind: OpKind.DELEGATION, delegate: selectedBaker.address, source: tezosAddress }],
-          ...(isTempleBakerSelected && { testID: 'TEMPLE_BAKER_DELEGATION' }),
-          ...(isEverstakeBakerSelected && { testID: 'EVERSTAKE_BAKER_DELEGATION' }),
-          ...(isHelpUkraineBakerSelected && { testID: 'HELP_UKRAINE_BAKER_DELEGATION' }),
-          ...(Boolean(selectedBaker.isUnknownBaker) && { disclaimerMessage: DISCLAIMER_MESSAGE })
-        });
+        navigateToModal(
+          ModalsEnum.Confirmation,
+          buildDelegationConfirmationParams(
+            tezosAddress,
+            selectedBaker.address,
+            selectedBaker.isUnknownBaker ? DISCLAIMER_MESSAGE : undefined
+          )
+        );
       }
     }
   };

@@ -14,7 +14,6 @@ import { evmExchangeRatesPersistedReducer } from './evm/exchange-rates/evm-excha
 import { evmTokensMetadataPersistedReducer } from './evm/tokens-metadata/evm-tokens-metadata-reducers';
 import { exolixReducers } from './exolix/exolix-reducers';
 import { farmsReducer } from './farms/reducers';
-import { marketReducers } from './market/market-reducers';
 import { newsletterReducers } from './newsletter/newsletter-reducers';
 import { notificationsReducers } from './notifications/notifications-reducers';
 import { partnersPromotionReducers } from './partners-promotion/partners-promotion-reducers';
@@ -36,7 +35,6 @@ export const rootStateReducersMap = {
   currency: currencyReducers,
   exolix: exolixReducers,
   advertising: advertisingReducers,
-  market: marketReducers,
   notifications: notificationsReducers,
   swap: swapPersistedReducer,
   contactBook: contactBookReducers,
