@@ -97,6 +97,12 @@ api-*.json
 
 ios/sentry.properties
 android/sentry.properties
+android/app/src/main/assets/modules.json
+
+# Live lag settings for the manual RPC proxy
+scripts/rpc-lag/lags.json
+scripts/rpc-lag/lags.json.tmp
+scripts/rpc-lag/__pycache__/
 .vscode/
 # Reassure output directory
 .reassure
