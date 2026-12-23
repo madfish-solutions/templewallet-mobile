@@ -360,7 +360,8 @@ export const TezosSwapForm: FC<TezosSwapFormProps> = ({ inputToken, outputToken 
             opParams,
             isSwap: true,
             modalTitle: 'Confirm Swap',
-            testID: 'SWAP_TRANSACTION_SENT'
+            testID: 'SWAP_TRANSACTION_SENT',
+            qualifyingOperation: 'swap'
           }
         })
       );

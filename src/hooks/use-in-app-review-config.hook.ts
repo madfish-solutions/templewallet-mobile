@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 import {
   getInAppReviewConfig,
@@ -8,19 +8,11 @@ import {
 import { loadInAppReviewConfig } from 'src/utils/in-app-review/load-in-app-review-config';
 
 export const useInAppReviewConfig = () => {
-  const [config, setConfig] = useState(getInAppReviewConfig);
-  const [isReady, setIsReady] = useState(isInAppReviewConfigReady);
+  const config = useSyncExternalStore(subscribeInAppReviewConfig, getInAppReviewConfig);
+  const isReady = useSyncExternalStore(subscribeInAppReviewConfig, isInAppReviewConfigReady);
 
   useEffect(() => {
-    const sync = () => {
-      setConfig(getInAppReviewConfig());
-      setIsReady(isInAppReviewConfigReady());
-    };
-    const unsubscribe = subscribeInAppReviewConfig(sync);
-
     void loadInAppReviewConfig();
-
-    return unsubscribe;
   }, []);
 
   return { config, isReady };

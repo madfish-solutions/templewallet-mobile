@@ -4,9 +4,7 @@ export const QUALIFYING_OPERATIONS = [
   'delegate',
   'rebalance',
   'nft_page_closed',
-  'collection_closed',
-  'app_share',
-  'nft_share'
+  'collection_closed'
 ] as const;
 
 export type QualifyingOperation = (typeof QUALIFYING_OPERATIONS)[number];

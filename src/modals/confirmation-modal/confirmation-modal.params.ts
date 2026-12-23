@@ -7,6 +7,7 @@ import { TestIdProps } from 'src/interfaces/test-id.props';
 import { EvmSwapAsset, EvmSwapQuote } from 'src/types/evm-swap';
 import { EvmSendAsset } from 'src/types/send-asset';
 import { StrictWcSessionRequest } from 'src/types/strict-wc-session-request';
+import { QualifyingOperation } from 'src/utils/in-app-review/in-app-review.types';
 
 export type ConfirmationModalParams =
   | EvmSwapConfirmationModalParams
@@ -36,6 +37,7 @@ export interface InternalOperationsConfirmationModalParams extends TestIdProps {
   modalTitle?: string;
   saplingAmount?: string;
   saplingType?: 'shield' | 'unshield' | 'transfer';
+  qualifyingOperation?: QualifyingOperation;
 }
 
 export interface DAppOperationsConfirmationModalParams {

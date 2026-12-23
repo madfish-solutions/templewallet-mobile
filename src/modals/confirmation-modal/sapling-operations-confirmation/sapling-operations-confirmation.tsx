@@ -9,6 +9,7 @@ import { ScreenContainer } from 'src/components/screen-container/screen-containe
 import { PromotionVariantEnum } from 'src/enums/promotion-variant.enum';
 import { useIsSaplingPreparingSelector } from 'src/store/sapling';
 import { TEZ_SHIELDED_ANALYTICS_NAME } from 'src/token/data/tokens-metadata';
+import { QualifyingOperation } from 'src/utils/in-app-review/in-app-review.types';
 
 import { InternalOperationsConfirmation } from '../common/internal-operations-confirmation';
 import { RebalanceAfterPreview } from '../rebalance-confirmation/rebalance-after-preview';
@@ -31,6 +32,7 @@ interface SendProps {
   modalTitle?: string;
   testID?: string;
   disclaimerMessage?: string;
+  qualifyingOperation?: QualifyingOperation;
 }
 
 type Props = RebalanceProps | SendProps;
@@ -99,7 +101,7 @@ export const SaplingOperationsConfirmation = (props: Props) => {
             isShieldedTez
             onEstimationComplete={handleEstimationComplete}
             confirmEventProperties={confirmEventProperties}
-            qualifyingOperation={props.variant === 'rebalance' ? 'rebalance' : 'send'}
+            qualifyingOperation={props.variant === 'rebalance' ? 'rebalance' : props.qualifyingOperation}
           />
         </View>
       )}

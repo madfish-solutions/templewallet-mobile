@@ -1,4 +1,4 @@
-import { OpKind } from '@taquito/rpc';
+import { OperationContentsAndResult, OperationContentsAndResultMetadata, OperationResult, OpKind } from '@taquito/rpc';
 import { ParamsWithKind } from '@taquito/taquito';
 import { BigNumber } from 'bignumber.js';
 import { combineEpics } from 'redux-observable';
@@ -47,6 +47,10 @@ import {
   setSelectedAccountIdAction,
   waitForOperationCompletionAction
 } from './wallet-actions';
+
+type OperationContentsAndResultWithStatus = OperationContentsAndResult & {
+  metadata: OperationContentsAndResultMetadata & { operation_result: OperationResult };
+};
 
 const hasAccountId = (accounts: Account[], accountId: string) => accounts.some(account => account.id === accountId);
 
@@ -200,14 +204,15 @@ const sendAssetEpic: AnyActionEpic = (action$, state$) =>
       return getTransferParams$(asset, undefined, selectedAccount, receiverPublicKeyHash, new BigNumber(amount)).pipe(
         map((transferParams): ParamsWithKind[] => [{ ...transferParams, kind: OpKind.TRANSACTION }]),
         map(opParams => {
-          const modalTitle = receiverPublicKeyHash === BURN_ADDRESS ? 'Confirm Burn' : 'Confirm Send';
+          const isBurn = receiverPublicKeyHash === BURN_ADDRESS;
 
           return navigateAction({
             screen: ModalsEnum.Confirmation,
             params: {
               type: ConfirmationTypeEnum.InternalOperations,
               opParams,
-              modalTitle
+              modalTitle: isBurn ? 'Confirm Burn' : 'Confirm Send',
+              qualifyingOperation: isBurn ? undefined : 'send'
             }
           });
         })
@@ -225,7 +230,31 @@ const waitForOperationCompletionEpic: AnyActionEpic = (action$, state$) =>
 
       return from(
         Promise.all([tezos.operation.createOperation(opHash), tezos.rpc.getConstants()]).then(
-          ([operation, constants]) => Promise.all([operation.confirmation(1), Promise.resolve(constants)])
+          ([operation, constants]) =>
+            Promise.all([
+              (async () => {
+                const confirmation = await operation.confirmation(1);
+
+                const results = await operation.operationResults();
+
+                const lastOperationWithStatus = results
+                  ?.filter(
+                    (result): result is OperationContentsAndResultWithStatus =>
+                      'metadata' in result && 'operation_result' in result.metadata
+                  )
+                  .at(-1);
+
+                if (
+                  !lastOperationWithStatus ||
+                  lastOperationWithStatus.metadata.operation_result.status === 'applied'
+                ) {
+                  return confirmation;
+                }
+
+                throw new Error('Failed to confirm operation');
+              })(),
+              Promise.resolve(constants)
+            ])
         )
       ).pipe(
         catchError(err => {
