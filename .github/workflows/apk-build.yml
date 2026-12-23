@@ -7,7 +7,7 @@ on:
     inputs:
       version:
         description: Version
-        default: "2.02"
+        default: "2.03"
         required: true
       build-number:
         description: Build number
