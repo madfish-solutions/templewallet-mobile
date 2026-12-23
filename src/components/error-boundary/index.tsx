@@ -2,11 +2,12 @@ import * as Sentry from '@sentry/react-native';
 import React, { Component, PropsWithChildren, ErrorInfo, FC } from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 
+import { globalNavigationRef } from 'src/navigator/global-nav-ref';
 import { store } from 'src/store';
 import { sendErrorAnalyticsEvent } from 'src/utils/analytics/analytics.util';
 
 import { ErrorBoundaryContent } from './content';
-import { BoundaryError } from './errors';
+import { BoundaryError, DeadEndBoundaryError } from './errors';
 
 export { DeadEndBoundaryError } from './errors';
 
@@ -36,7 +37,12 @@ export class ErrorBoundary extends Component<Props, ErrorBoundaryState> {
         error,
         [],
         { userId: settings.userId, ABTestingCategory: abTesting.groupName },
-        { componentStack: errorInfo.componentStack }
+        {
+          componentStack: errorInfo.componentStack,
+          isCrashScreen: !this.props.Fallback,
+          isDeadEnd: error instanceof DeadEndBoundaryError,
+          screen: globalNavigationRef.current?.getCurrentRoute()?.name
+        }
       );
     }
     console.error(error.message, errorInfo.componentStack);
