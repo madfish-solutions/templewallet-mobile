@@ -61,9 +61,7 @@ describe('parseInAppReviewConfig', () => {
         delegate: true,
         rebalance: false,
         nft_page_closed: true,
-        collection_closed: false,
-        app_share: true,
-        nft_share: false
+        collection_closed: false
       }
     };
 
