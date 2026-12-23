@@ -20,7 +20,7 @@ interface Props {
     | ScreensEnum.Wallet
     | ScreensEnum.DApps
     | ScreensEnum.SwapScreen
-    | ScreensEnum.Market
+    | ScreensEnum.Rewards
     | ScreensEnum.CollectiblesHome;
   focused: boolean;
   disabled?: boolean;

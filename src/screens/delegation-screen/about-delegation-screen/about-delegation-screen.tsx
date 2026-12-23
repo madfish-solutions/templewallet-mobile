@@ -9,6 +9,7 @@ import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { ScreenContainer } from 'src/components/screen-container/screen-container';
 import { SocialButton } from 'src/components/social-button';
 import { SocialIconNameEnum } from 'src/components/social-button/social-icon-name-enum';
+import { delegationApy } from 'src/config/general';
 import { discordUrl, redditUrl, telegramUrl, twitterUrl, youTubeUrl } from 'src/config/socials';
 import { formatSize } from 'src/styles/format-size';
 
@@ -28,7 +29,8 @@ export const AboutDelegationScreen: FC<Props> = ({ onDelegatePress }) => {
         <View style={styles.content}>
           <Divider size={formatSize(24)} />
           <Text style={styles.title}>
-            <Text style={styles.titleBlue}>Earn 5.6% interest</Text> on your Tezos annualy from Baking rewards
+            <Text style={styles.titleBlue}>Earn {delegationApy}% interest</Text> on your Tezos annualy from Baking
+            rewards
           </Text>
           <Divider size={formatSize(24)} />
           <View style={styles.descriptionContainer}>

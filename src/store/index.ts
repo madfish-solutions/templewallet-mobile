@@ -9,7 +9,6 @@ import { currencyEpics } from './currency/currency-epics';
 import { dAppsEpics } from './d-apps/d-apps-epics';
 import { exolixEpics } from './exolix/exolix-epics';
 import { farmsEpics } from './farms/epics';
-import { marketEpics } from './market/market-epics';
 import { notificationsEpics } from './notifications/notifications-epics';
 import { rewardsEpics } from './rewards/rewards-epics';
 import { rootStateEpics } from './root-state.epics';
@@ -32,7 +31,6 @@ export const { store, persistor } = createStore(
   currencyEpics,
   securityEpics,
   advertisingEpics,
-  marketEpics,
   notificationsEpics,
   swapEpics,
   collectionsEpics,

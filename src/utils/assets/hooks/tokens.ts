@@ -1,8 +1,7 @@
-import { isEqual, uniqBy } from 'lodash-es';
+import { uniqBy } from 'lodash-es';
 import { useMemo } from 'react';
 
 import { VisibilityEnum } from 'src/enums/visibility.enum';
-import { useMemoWithCompare } from 'src/hooks/use-memo-with-compare';
 import { useAssetExchangeRate, useAssetExchangeRateGetter } from 'src/store/settings/settings-selectors';
 import { useTokensMetadataSelector } from 'src/store/tokens-metadata/tokens-metadata-selectors';
 import {
@@ -44,30 +43,6 @@ export const useCurrentAccountTokens = (enabledOnly = false) => {
         return acc.concat(token);
       }, []),
     [accountTokens, allMetadatas, enabledOnly, getExchangeRate]
-  );
-};
-
-export const useAccountTokenBySlug = (slug: string): UsableAccountAsset | undefined => {
-  const accountTokens = useCurrentAccountStoredAssetsSelector('tokens');
-  const allMetadatas = useTokensMetadataSelector();
-  const exchageRate = useAssetExchangeRate(slug);
-
-  return useMemoWithCompare(
-    () => {
-      const metadata = allMetadatas[slug];
-
-      const token = accountTokens.find(t => t.slug === slug);
-
-      if (!metadata || !token) {
-        console.warn(`Token for slug '${slug}' is not ready`);
-
-        return undefined;
-      }
-
-      return buildUsableAccountAsset(token, metadata, exchageRate);
-    },
-    [slug, accountTokens, allMetadatas, exchageRate],
-    isEqual
   );
 };
 
