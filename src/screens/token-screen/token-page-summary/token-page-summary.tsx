@@ -22,6 +22,7 @@ import { mutezToTz } from 'src/utils/tezos.util';
 
 import { useTokenPageTitles } from '../use-token-page-titles.hook';
 
+import { CardReadyPill } from './card-ready-pill';
 import { TokenApyPill } from './token-apy-pill';
 import { useTokenPageSummaryStyles } from './token-page-summary.styles';
 
@@ -71,7 +72,7 @@ export const TokenPageSummary = memo<Props>(
                 <Text style={styles.scamText}>Scam</Text>
               </TouchableOpacity>
             ) : (
-              isTezos && <TokenApyPill token={token} isTezosGasToken={isTezosGasToken} />
+              isTezos && (isTezosGasToken ? <CardReadyPill /> : <TokenApyPill token={token} />)
             )}
           </View>
 

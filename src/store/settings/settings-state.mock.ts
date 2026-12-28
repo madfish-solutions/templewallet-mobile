@@ -33,6 +33,7 @@ export const mockSettingsState: SettingsState = {
   isInAppUpdateAvailable: false,
   isInAppBrowserEnabled: true,
   isKoloCardAnimationShown: false,
+  isCardReadyIntroShown: false,
   koloForceLogoutOnNextOpen: false,
   customEvmRpcs: {},
   customEvmBlockExplorers: {},

@@ -45,6 +45,7 @@ import { toChainAssetSlug } from 'src/utils/chain-asset-slug';
 import { isDefined } from 'src/utils/is-defined';
 import { jsonEqualityFn } from 'src/utils/store.utils';
 
+import { CardReadyIntro } from './card-ready-intro/card-ready-intro';
 import { PrivateTezosTokenHistory } from './private-tezos-token-history/private-tezos-token-history';
 import { PUBLIC_TAB_INDEX, TokenPageSummary } from './token-page-summary/token-page-summary';
 import { findDisplayedToken, toActivityAssetFilter, TokenScreenDescriptor } from './token-screen-descriptor';
@@ -282,6 +283,8 @@ const TokenScreenContent = memo<TokenScreenContentProps>(({ token, descriptor })
           </View>
         </BottomSheet>
       )}
+
+      {isTezosGasToken && <CardReadyIntro />}
 
       {isTezosKind && <OnRampOverlay isStart={false} onClose={onOnRampOverlayClose} isOpen={onRampOverlayIsOpened} />}
     </>

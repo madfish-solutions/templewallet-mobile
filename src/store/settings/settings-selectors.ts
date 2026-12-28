@@ -85,6 +85,8 @@ export const useIsShowCollectibleInfoSelector = () => useSelector(({ settings })
 export const useIsKoloCardAnimationShownSelector = () =>
   useSelector(({ settings }) => settings.isKoloCardAnimationShown);
 
+export const useIsCardReadyIntroShownSelector = () => useSelector(({ settings }) => settings.isCardReadyIntroShown);
+
 export const useKoloForceLogoutOnNextOpenSelector = () =>
   useSelector(({ settings }) => settings.koloForceLogoutOnNextOpen);
 

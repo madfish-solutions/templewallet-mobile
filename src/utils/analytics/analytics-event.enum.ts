@@ -10,5 +10,6 @@ export enum AnalyticsEventCategory {
 }
 
 export enum AnalyticsPageName {
-  SendShieldedTez = 'Send Shielded TEZ'
+  SendShieldedTez = 'Send Shielded TEZ',
+  CardReadyIntro = 'Card-Ready Intro'
 }

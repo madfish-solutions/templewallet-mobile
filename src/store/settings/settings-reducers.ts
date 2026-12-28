@@ -32,6 +32,7 @@ import {
   setIsInAppBrowserEnabledAction,
   resetPermanentInitialSettingsAction,
   setKoloCardAnimationShownAction,
+  setCardReadyIntroShownAction,
   setKoloForceLogoutOnNextOpenAction,
   ensureOldRpcUrlsRemovedAction,
   recordQualifyingSuccessAction,
@@ -161,6 +162,11 @@ export const settingsReducers = createReducer<SettingsState>(settingsInitialStat
   builder.addCase(setKoloCardAnimationShownAction, state => ({
     ...state,
     isKoloCardAnimationShown: true
+  }));
+
+  builder.addCase(setCardReadyIntroShownAction, state => ({
+    ...state,
+    isCardReadyIntroShown: true
   }));
 
   builder.addCase(setKoloForceLogoutOnNextOpenAction, (state, { payload }) => ({
