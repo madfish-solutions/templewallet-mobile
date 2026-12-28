@@ -1,5 +1,5 @@
 import { combineEpics } from 'redux-observable';
-import { of, map } from 'rxjs';
+import { of, map, timer } from 'rxjs';
 import { catchError, concatMap, switchMap } from 'rxjs/operators';
 import { ofType, toPayload } from 'ts-action-operators';
 
@@ -17,6 +17,8 @@ import {
   loadWhitelistAction,
   loadScamlistAction
 } from './tokens-metadata-actions';
+
+const FAILED_BATCH_RETRY_COOLDOWN = 10000;
 
 const loadWhitelistEpic: AnyActionEpic = (action$, state$) =>
   action$.pipe(
@@ -125,7 +127,7 @@ const loadTokensMetadataEpic: AnyActionEpic = (action$, state$) =>
             sendErrorAnalyticsEvent('LoadTokensMetadataEpicError', err, [], { userId, ABTestingCategory }, { slugs });
           }
 
-          return of(loadTokensMetadataActions.fail(err.message));
+          return timer(FAILED_BATCH_RETRY_COOLDOWN).pipe(map(() => loadTokensMetadataActions.fail(err.message)));
         })
       )
     )

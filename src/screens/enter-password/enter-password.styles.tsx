@@ -7,7 +7,8 @@ import { formatSize } from 'src/styles/format-size';
 export const useEnterPasswordStyles = createUseStyles(({ colors, typography }) => ({
   root: {
     ...StyleSheet.absoluteFill,
-    zIndex: zIndexEnum.PasswordLockScreen
+    zIndex: zIndexEnum.PasswordLockScreen,
+    backgroundColor: colors.pageBG
   },
   imageView: {
     marginTop: formatSize(108),

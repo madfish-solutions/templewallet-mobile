@@ -113,6 +113,10 @@
     <string>Allow to use camera for QR-code scan</string>
     <key>NSFaceIDUsageDescription</key>
     <string>$(PRODUCT_NAME) Authentication with TouchId or FaceID</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Allow to use microphone for identity verification on websites</string>
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Allow to save images to your photo library</string>
     <key>NSUbiquitousContainers</key>
     <dict>
       <key>iCloud.$(PRODUCT_BUNDLE_IDENTIFIER)</key>
