@@ -76,7 +76,7 @@ export const useBeaconHandler = () => {
       navigateToModal(ModalsEnum.Confirmation, { type: ConfirmationTypeEnum.DAppOperations, message });
     }).then(() => {
       emitter = Linking.addEventListener('url', listener);
-      Linking.getInitialURL().then(url => listener({ url }));
+      Linking.getInitialURL().then(url => listener({ url: url ?? null }));
     });
 
     return () => (isDefined(emitter) ? emitter.remove() : undefined);

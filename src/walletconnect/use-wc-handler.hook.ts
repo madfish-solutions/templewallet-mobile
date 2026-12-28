@@ -107,7 +107,7 @@ export const useWcHandler = () => {
     )
       .then(() => {
         emitter = Linking.addEventListener('url', listener);
-        Linking.getInitialURL().then(url => listener({ url }));
+        Linking.getInitialURL().then(url => listener({ url: url ?? null }));
       })
       .catch(error => {
         console.error(error);

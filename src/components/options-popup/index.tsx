@@ -1,5 +1,5 @@
 import { memo, RefObject, useCallback, useImperativeHandle, useMemo, useState } from 'react';
-import { NativeMethods, Text, TouchableOpacity } from 'react-native';
+import { Text, TouchableOpacity, ViewInstance } from 'react-native';
 import Popover, { Rect, PopoverPlacement } from 'react-native-popover-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,7 +29,7 @@ export interface OptionsPopupProps<T> {
   xOffset?: number;
   /** By Y axis direction if the placement is centered by Y axis; away from top/bottom edge otherwise */
   yOffset?: number;
-  triggerRef: RefObject<{ measureInWindow: NativeMethods['measureInWindow'] } | null>;
+  triggerRef: RefObject<Pick<ViewInstance, 'measureInWindow'> | null>;
 }
 
 const noArrowSize = { width: 0, height: 0 };

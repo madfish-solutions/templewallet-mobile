@@ -37,6 +37,19 @@ module.exports = withSentryConfig(
           };
         }
 
+        // Metro 0.88 follows dynamic `node:` imports. ox uses those only when
+        // process.versions.node is set. Reuse the node polyfills, and stub the rest.
+        if (moduleName.startsWith('node:')) {
+          try {
+            return context.resolveRequest(context, moduleName.slice('node:'.length), platform);
+          } catch {
+            return {
+              filePath: path.resolve(__dirname, 'src/mocks/empty-module.mock.js'),
+              type: 'sourceFile'
+            };
+          }
+        }
+
         return context.resolveRequest(context, moduleName, platform);
       }
     }

@@ -1,5 +1,5 @@
 import { RefObject } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollViewInstance } from 'react-native';
 
 interface FormFieldErrors {
   [key: string]: string | undefined;
@@ -9,7 +9,7 @@ interface FormFieldCoordinateY {
 }
 
 export const scrollToField = (
-  refScrollView: RefObject<ScrollView | null>,
+  refScrollView: RefObject<ScrollViewInstance | null>,
   errors: FormFieldErrors,
   yCoordinates: FormFieldCoordinateY
 ) => {

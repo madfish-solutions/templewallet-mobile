@@ -1,6 +1,6 @@
 import { FlashList, ListRenderItem } from '@shopify/flash-list';
 import React, { ReactElement, useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, View, ViewInstance } from 'react-native';
 
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
 import { PromotionItem } from 'src/components/promotion-item';
@@ -34,7 +34,7 @@ export const PrivateTezosTokenHistory = ({ headerComponent }: Props) => {
   const [promotionErrorOccurred, setPromotionErrorOccurred] = useState(false);
   const shouldShowPromotion = partnersPromotionEnabled && !promotionErrorOccurred && !isHiddenTemporarily;
 
-  const adRef = useRef<View>(null);
+  const adRef = useRef<ViewInstance>(null);
   const { onAdLoad, onIsVisible, onAdImpression } = useInternalAdsAnalyticsWithImpressionCallback(PAGE_NAME);
   const { onElementOrParentLayout } = useOutsideOfListIntersection(undefined, adRef, onIsVisible);
 

@@ -162,7 +162,7 @@ const CollectibleItemView = memo<CollectibleItemViewProps>(
 
         {showInfo ? (
           <View style={styles.description}>
-            <Text numberOfLines={1} lineBreakMode="tail" style={styles.name}>
+            <Text numberOfLines={1} style={styles.name}>
               {displayName}
             </Text>
             <Text style={styles.price}>{subtitle}</Text>

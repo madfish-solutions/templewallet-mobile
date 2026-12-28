@@ -395,6 +395,10 @@ disable_stylus_handwriting() {
   echo "Turned off Gboard's stylus tutorial on this Android 15 device."
 }
 
+if [[ "$APP_ID" == "com.templewallet" ]]; then
+  bash "$(pwd)/perf/ensure-android-storage.sh" || exit 1
+fi
+
 trap 'stop_log_watch; stop_video' EXIT
 start_video
 

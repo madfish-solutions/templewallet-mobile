@@ -178,6 +178,9 @@ const main = async () => {
       ctx.maestroDevice = booted[0];
     }
     process.stdout.write(`Maestro will use iOS simulator ${ctx.maestroDevice}\n`);
+  } else {
+    const storage = await run('bash', [path.join(root, 'perf', 'ensure-android-storage.sh')], { cwd: root });
+    if (storage.status !== 0) throw new Error('Android storage check failed');
   }
 
   fs.mkdirSync(ctx.dir, { recursive: true });

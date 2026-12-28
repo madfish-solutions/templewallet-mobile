@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { ViewInstance } from 'react-native';
 
 import { CopyAddressPopup } from 'src/components/copy-address-popup';
 import { AccountTypeEnum } from 'src/enums/account-type.enum';
@@ -62,7 +62,7 @@ export const AccountDropdownBase = memo<Props>(
     isCollectibleScreen,
     renderSearchActionButtons
   }) => {
-    const triggerRef = useRef<View>(null);
+    const triggerRef = useRef<ViewInstance>(null);
     const copyAddressPopupRef = useRef<OptionsPopupController>(null);
     const [searchValue, setSearchValue] = useState('');
     const getSaplingAddressForAccount = useGetSaplingAddressForAccount();

@@ -1,6 +1,6 @@
 import { identity } from 'lodash-es';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ListRenderItemInfo, ScrollView, Text, View } from 'react-native';
+import { ListRenderItemInfo, ScrollView, ScrollViewInstance, Text, View } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { DEFAULT_BORDER_WIDTH } from 'src/config/styles';
@@ -26,7 +26,7 @@ export const FallbackDemo = <S extends unknown>({
   const [messages, setMessages] = useState<string[]>([]);
   const [usedRpcUrl, setUsedRpcUrl] = useState(initialRpcUrl);
   const styles = useStyles();
-  const scrollViewRef = useRef<ScrollView>(null);
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
 
   const renderMessageItem = useCallback(
     (info: ListRenderItemInfo<string>) => <Text style={styles.messageText}>{info.item}</Text>,

@@ -1,14 +1,5 @@
 import React, { memo, ReactNode, Ref, useCallback, useMemo, useRef, useState } from 'react';
-import {
-  FlatListProps,
-  ListRenderItemInfo,
-  StyleProp,
-  Text,
-  View,
-  ViewStyle,
-  ActivityIndicator,
-  TouchableOpacity
-} from 'react-native';
+import { FlatListProps, ListRenderItemInfo, StyleProp, Text, View, ViewStyle, ActivityIndicator, TouchableOpacity, ViewInstance } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 
 import { emptyComponent } from 'src/config/general';
@@ -52,7 +43,7 @@ export interface DropdownProps<T> extends Pick<FlatListProps<T>, 'keyExtractor'>
   listHeader?: ReactNode;
   showCloseButton?: boolean;
   scrollToSelectedOnOpen?: boolean;
-  triggerWrapperRef?: Ref<View>;
+  triggerWrapperRef?: Ref<ViewInstance>;
   onLongPress?: EmptyFn;
 }
 

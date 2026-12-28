@@ -12,8 +12,8 @@ type GHTouchableOpacityProps = typeof GHTouchableOpacity extends ComponentType<i
 /** Taking `GHTouchableOpacityProps`, as a narrower type of the two */
 export type TouchableOpacityComponentProps = GHTouchableOpacityProps;
 
-interface Props extends TouchableOpacityComponentProps, TestIdProps {
-  Component?: typeof RNTouchableOpacity | typeof GHTouchableOpacity;
+interface Props extends Omit<TouchableOpacityComponentProps, 'testID'>, TestIdProps {
+  Component?: ComponentType<TouchableOpacityComponentProps>;
   shouldTrackShortPress?: boolean;
   shouldTrackLongPress?: boolean;
 }

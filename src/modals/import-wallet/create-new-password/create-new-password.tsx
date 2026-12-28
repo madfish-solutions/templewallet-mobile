@@ -1,6 +1,6 @@
 import { FormikProvider, useFormik } from 'formik';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutChangeEvent, ScrollView } from 'react-native';
+import { LayoutChangeEvent, ScrollViewInstance } from 'react-native';
 import { useDispatch } from 'react-redux';
 
 import { ButtonLargePrimary } from 'src/components/button/button-large/button-large-primary/button-large-primary';
@@ -33,7 +33,7 @@ export const CreateNewPassword = memo<Props>(({ onGoBackPress, seedPhrase, initi
 
   useNavigationSetOptions({ headerTitle: () => <HeaderTitle title="Create Password" /> }, []);
 
-  const refScrollView = useRef<ScrollView>(null);
+  const refScrollView = useRef<ScrollViewInstance>(null);
   const [fieldsPositions, setFieldsPositions] = useState({
     password: 0,
     acceptTerms: 0

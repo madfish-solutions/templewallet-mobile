@@ -1,6 +1,6 @@
 import { FormikProps, FormikProvider } from 'formik';
 import React, { FC, Ref, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, ViewInstance } from 'react-native';
 
 import { LiquidityBakingFarm } from 'src/apis/liquidity-baking/types';
 import { Divider } from 'src/components/divider/divider';
@@ -26,7 +26,7 @@ interface StakeFormProps {
   earnOpportunityItem: LiquidityBakingFarm;
   stake?: string;
   formik: FormikProps<StakeFormValues>;
-  acceptRisksRef?: Ref<View>;
+  acceptRisksRef?: Ref<ViewInstance>;
 }
 
 export const StakeForm: FC<StakeFormProps> = ({ earnOpportunityItem, formik, stake, acceptRisksRef }) => {

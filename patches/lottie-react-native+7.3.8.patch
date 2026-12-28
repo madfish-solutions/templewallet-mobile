@@ -1,0 +1,13 @@
+diff --git a/ios/LottieReactNative/AnimationViewManagerModule.swift b/ios/LottieReactNative/AnimationViewManagerModule.swift
+index 83beee3f46021550405c3914b634fe29e5c68875..88b17f12b3a4f898cdb74a62243237133eb3c00d 100644
+--- a/ios/LottieReactNative/AnimationViewManagerModule.swift
++++ b/ios/LottieReactNative/AnimationViewManagerModule.swift
+@@ -18,7 +18,7 @@ class AnimationViewManagerModule: RCTViewManager {
+         return ContainerView()
+     }
+ 
+-    @objc override func constantsToExport() -> [AnyHashable: Any]! {
++    @objc override func constantsToExport() -> [AnyHashable: Any] {
+         return ["VERSION": 1]
+     }
+ 

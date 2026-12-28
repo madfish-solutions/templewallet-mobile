@@ -14,7 +14,7 @@ export const useNFTUniversalLinks = () => {
   const navigateToModal = useNavigateToModal();
 
   const handleUniversalLinks = useCallback(
-    (link: string | null) => {
+    (link: string | nullish) => {
       if (!isString(link) || !isCollectibleUniversalLink(link)) {
         return;
       }

@@ -1,12 +1,15 @@
 buildscript {
     ext {
-        buildToolsVersion = "36.0.0"
+        buildToolsVersion = "37.0.0"
         minSdkVersion = 24
-        compileSdkVersion = 36
-        targetSdkVersion = 36
-        ndkVersion = "27.1.12297006"
-        kotlinVersion = "2.1.20"
+        compileSdkVersion = 37
+        targetSdkVersion = 37
+        ndkVersion = "28.2.13676358"
+        kotlinVersion = "2.3.21"
         glideVersion = "4.16.0"
+        // Themis reads its own ext keys and otherwise stays on compileSdk 34.
+        Themis_compileSdkVersion = 37
+        Themis_targetSdkVersion = 37
     }
     repositories {
         google()
@@ -22,3 +25,16 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+// Some libraries still hardcode an older compileSdk. React Native 0.89 pulls
+// AndroidX and fbjni artifacts that require 35 or 36, so compile every Android
+// module against the app SDK. The React Native root plugin evaluates library
+// projects before this file finishes, so the override runs after evaluation.
+gradle.projectsEvaluated {
+    subprojects { subproject ->
+        def androidExtension = subproject.extensions.findByName("android")
+        if (androidExtension != null) {
+            androidExtension.compileSdkVersion = rootProject.ext.compileSdkVersion
+        }
+    }
+}

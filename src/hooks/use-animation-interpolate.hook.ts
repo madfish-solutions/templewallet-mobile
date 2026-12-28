@@ -5,8 +5,8 @@ import { ANIMATION_INPUT_RANGE } from '../config/animation';
 import { Optional } from '../interfaces/optional.type';
 
 export const useAnimationInterpolate = (
-  animatedValue: Animated.AnimatedValue,
-  config: Optional<Animated.InterpolationConfigType, 'inputRange'>,
+  animatedValue: Animated.Value,
+  config: Optional<Animated.InterpolationConfig<number | string>, 'inputRange'>,
   deps: DependencyList = []
 ) =>
   useMemo(

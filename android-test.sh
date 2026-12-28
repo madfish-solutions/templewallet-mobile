@@ -358,7 +358,10 @@ if [[ -z "${ANDROID_SERIAL:-}" ]]; then
     printf '  %s\n' "${serials[@]}" >&2
     exit 1
   fi
+  export ANDROID_SERIAL="${serials[0]}"
 fi
+
+bash "$script_root/perf/ensure-android-storage.sh" || exit 1
 
 if [[ "$mode" == "collect" ]]; then
   hermes_started="${HERMES_STARTED:-0}"

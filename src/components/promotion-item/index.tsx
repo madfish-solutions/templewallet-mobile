@@ -1,6 +1,6 @@
 import { useIsFocused } from '@react-navigation/native';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { StyleProp, View, ViewProps, ViewStyle } from 'react-native';
+import { StyleProp, View, ViewProps, ViewStyle, ViewInstance } from 'react-native';
 import useSWR from 'swr';
 
 import { fetchInternalBlacklistedHypelabCampaignsSlugs } from 'src/apis/temple-wallet';
@@ -32,7 +32,7 @@ interface Props {
   onLayout?: ViewProps['onLayout'];
 }
 
-export const PromotionItem: FCWithRef<View, Props> = ({
+export const PromotionItem: FCWithRef<ViewInstance, Props> = ({
   id,
   style,
   shouldRefreshAd = false,

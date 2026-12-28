@@ -1,6 +1,6 @@
 import { FlashList, FlashListProps, FlashListRef, ListRenderItem } from '@shopify/flash-list';
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutChangeEvent, View } from 'react-native';
+import { LayoutChangeEvent, View, ViewInstance } from 'react-native';
 import { useDispatch } from 'react-redux';
 
 import { DataPlaceholder } from 'src/components/data-placeholder/data-placeholder';
@@ -86,8 +86,8 @@ export const TokensList = memo<Props>(({ onRefreshEtherlink }) => {
   const [searchValue, setSearchValue] = useState<string>();
 
   const flashListRef = useRef<FlashListRef<ListItem>>(null);
-  const adListItemRef = useRef<View>(null);
-  const flashListWrapperRef = useRef<View>(null);
+  const adListItemRef = useRef<ViewInstance>(null);
+  const flashListWrapperRef = useRef<ViewInstance>(null);
   const refs = useMemo(() => ({ parent: flashListWrapperRef, element: adListItemRef }), []);
 
   const refreshControlProps = useBalancesRefreshControlProps(onRefreshEtherlink);
