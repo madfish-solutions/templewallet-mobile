@@ -4,6 +4,7 @@ import { IconNameEnum } from 'src/components/icon/icon-name.enum';
 import { IconNameV2Enum } from 'src/components/icon-v2/icon-name.enum';
 import { ToastTypeEnum } from 'src/enums/toast-type.enum';
 import { errorMessageFilter } from 'src/utils/error-message.util';
+import { markSessionError } from 'src/utils/in-app-review/in-app-review-session';
 import { isString } from 'src/utils/is-string';
 
 interface ToastProps {
@@ -41,6 +42,8 @@ export const showErrorToast = ({
   if (description === TAQUITO_MISSED_BLOCK_ERROR_MESSAGE) {
     return;
   }
+
+  markSessionError();
 
   const commonParams: ToastShowParams = {
     type: ToastTypeEnum.Error,

@@ -176,7 +176,8 @@ const prepareSaplingTransactionEpic: AnyActionEpic = (action$, state$) =>
               type: ConfirmationTypeEnum.InternalOperations,
               opParams: [],
               saplingAmount: payload.amount,
-              saplingType: payload.type
+              saplingType: payload.type,
+              qualifyingOperation: 'send'
             };
 
       const hdIndex = selectedAccount.type === AccountTypeEnum.HD ? selectedAccount.hdIndex : undefined;

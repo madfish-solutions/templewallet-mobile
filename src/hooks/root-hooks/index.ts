@@ -1,5 +1,7 @@
 import { memo } from 'react';
 
+import { useInAppReviewSession } from 'src/hooks/use-in-app-review-prompt.hook';
+
 import { useCollectiblesDetailsLoading } from './use-collectibles-details-loading';
 import { useEnsureOldRpcUrlsRemoved } from './use-ensure-old-rpc-urls-removed';
 import { useFirebaseApp } from './use-firebase-app';
@@ -25,6 +27,7 @@ export const RootHooks = memo(() => {
   useEnsureOldRpcUrlsRemoved();
 
   useFirebaseApp();
+  useInAppReviewSession();
   usePushNotifications();
 
   return null;

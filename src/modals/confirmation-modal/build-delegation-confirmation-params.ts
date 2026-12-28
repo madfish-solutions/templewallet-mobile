@@ -19,5 +19,6 @@ export const buildDelegationConfirmationParams = (
   type: ConfirmationTypeEnum.InternalOperations,
   opParams: [{ kind: OpKind.DELEGATION, delegate, source }],
   testID: knownBakersDelegationTestIds[delegate],
-  disclaimerMessage
+  disclaimerMessage,
+  qualifyingOperation: 'delegate'
 });

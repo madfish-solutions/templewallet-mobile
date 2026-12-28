@@ -34,7 +34,9 @@ import {
   setKoloCardAnimationShownAction,
   setCardReadyIntroShownAction,
   setKoloForceLogoutOnNextOpenAction,
-  ensureOldRpcUrlsRemovedAction
+  ensureOldRpcUrlsRemovedAction,
+  recordQualifyingSuccessAction,
+  setLastReviewRequestedAtAction
 } from './settings-actions';
 import { SettingsState, settingsInitialState } from './settings-state';
 import { alterCustomRPC } from './utils';
@@ -169,6 +171,17 @@ export const settingsReducers = createReducer<SettingsState>(settingsInitialStat
   builder.addCase(setKoloForceLogoutOnNextOpenAction, (state, { payload }) => ({
     ...state,
     koloForceLogoutOnNextOpen: payload
+  }));
+
+  builder.addCase(recordQualifyingSuccessAction, (state, { payload }) => ({
+    ...state,
+    qualifyingSuccessCount: (state.qualifyingSuccessCount ?? 0) + 1,
+    pendingReviewOperation: payload.operation
+  }));
+
+  builder.addCase(setLastReviewRequestedAtAction, (state, { payload }) => ({
+    ...state,
+    lastReviewRequestedAt: payload
   }));
 
   builder.addCase(ensureOldRpcUrlsRemovedAction, state => {

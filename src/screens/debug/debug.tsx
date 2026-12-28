@@ -12,6 +12,7 @@ import { AsyncStorageDetails } from './async-storage-details';
 import { EtherlinkFallbackDemo } from './etherlink-fallback-demo';
 import { EtherlinkManualAssetDebug } from './etherlink-manual-asset-debug';
 import { ImportWatchOnlyDebug } from './import-watch-only-debug/import-watch-only-debug';
+import { InAppReviewDebug } from './in-app-review-debug';
 import { TezosFallbackDemo } from './tezos-fallback-demo';
 
 export const Debug: FC = () => {
@@ -45,6 +46,8 @@ export const Debug: FC = () => {
       <EtherlinkFallbackDemo />
       <Divider />
       <EtherlinkManualAssetDebug />
+      <Divider />
+      <InAppReviewDebug />
       <Divider />
       <AsyncStorageDetails />
     </ScreenContainer>
