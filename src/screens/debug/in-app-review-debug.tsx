@@ -160,7 +160,6 @@ export const InAppReviewDebug: FC = () => {
       isFirstSession: session.isFirstSession,
       sessionHasError: session.sessionHasError,
       lastReviewRequestedAt,
-      pendingOperation: pendingReviewOperation,
       reviewAttemptedThisSession: session.reviewAttemptedThisSession
     });
   const walletWouldRequest =
@@ -181,11 +180,7 @@ export const InAppReviewDebug: FC = () => {
         value={lastReviewRequestedAt == null ? 'never' : formatDateOutput(lastReviewRequestedAt)}
       />
       <StatsRow name="Since last request" value={sinceLastRequest} />
-      <StatsRow name="Pending operation" value={pendingReviewOperation ?? 'none'} />
-      <StatsRow
-        name="Pending operation enabled"
-        value={pendingReviewOperation == null ? 'n/a' : yesNo(config.operations[pendingReviewOperation])}
-      />
+      <StatsRow name="Last qualifying operation" value={pendingReviewOperation ?? 'none'} />
       <StatsRow name="Persisted open count" value={String(applicationOpenCount)} />
       <StatsRow name="Treated as first session" value={yesNo(session.isFirstSession)} />
       <StatsRow name="Error toast this process" value={yesNo(session.sessionHasError)} />

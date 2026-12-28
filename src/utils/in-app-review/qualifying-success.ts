@@ -1,7 +1,6 @@
 import { recordQualifyingSuccessAction } from 'src/store/settings/settings-actions';
 
 import { getInAppReviewConfig } from './in-app-review-config-store';
-import { hasSessionError } from './in-app-review-session';
 import { QualifyingOperation } from './in-app-review.types';
 
 export const buildQualifyingSuccessAction = (operation: QualifyingOperation) => {
@@ -11,5 +10,5 @@ export const buildQualifyingSuccessAction = (operation: QualifyingOperation) => 
     return null;
   }
 
-  return recordQualifyingSuccessAction({ operation, armPrompt: !hasSessionError() });
+  return recordQualifyingSuccessAction({ operation });
 };

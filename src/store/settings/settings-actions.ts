@@ -69,10 +69,8 @@ export const setKoloForceLogoutOnNextOpenAction = createAction<boolean>(
 
 export const ensureOldRpcUrlsRemovedAction = createAction<void>('settings/ENSURE_OLD_RPC_URLS_REMOVED_ACTION');
 
-export const recordQualifyingSuccessAction = createAction<{ operation: QualifyingOperation; armPrompt: boolean }>(
+export const recordQualifyingSuccessAction = createAction<{ operation: QualifyingOperation }>(
   'settings/RECORD_QUALIFYING_SUCCESS'
 );
-
-export const clearPendingReviewAction = createAction<void>('settings/CLEAR_PENDING_REVIEW');
 
 export const setLastReviewRequestedAtAction = createAction<number>('settings/SET_LAST_REVIEW_REQUESTED_AT');

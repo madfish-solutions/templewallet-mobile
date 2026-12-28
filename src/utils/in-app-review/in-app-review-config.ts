@@ -83,14 +83,9 @@ export const canRequestInAppReview = ({
   isFirstSession,
   sessionHasError,
   lastReviewRequestedAt,
-  pendingOperation,
   reviewAttemptedThisSession
 }: InAppReviewEligibilityInput) => {
-  if (!config.enabled || reviewAttemptedThisSession || sessionHasError || isFirstSession || pendingOperation == null) {
-    return false;
-  }
-
-  if (!config.operations[pendingOperation]) {
+  if (!config.enabled || reviewAttemptedThisSession || sessionHasError || isFirstSession) {
     return false;
   }
 

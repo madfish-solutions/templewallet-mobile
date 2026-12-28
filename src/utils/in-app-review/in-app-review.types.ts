@@ -25,6 +25,5 @@ export interface InAppReviewEligibilityInput {
   isFirstSession: boolean;
   sessionHasError: boolean;
   lastReviewRequestedAt: number | null;
-  pendingOperation: QualifyingOperation | null;
   reviewAttemptedThisSession: boolean;
 }

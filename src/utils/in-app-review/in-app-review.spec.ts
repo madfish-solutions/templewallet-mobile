@@ -16,7 +16,6 @@ const eligibleInput = (): InAppReviewEligibilityInput => ({
   isFirstSession: false,
   sessionHasError: false,
   lastReviewRequestedAt: null,
-  pendingOperation: 'send',
   reviewAttemptedThisSession: false
 });
 
@@ -81,7 +80,6 @@ describe('canRequestInAppReview', () => {
     expect(canRequestInAppReview({ ...eligibleInput(), isFirstSession: true })).toBe(false);
     expect(canRequestInAppReview({ ...eligibleInput(), sessionHasError: true })).toBe(false);
     expect(canRequestInAppReview({ ...eligibleInput(), reviewAttemptedThisSession: true })).toBe(false);
-    expect(canRequestInAppReview({ ...eligibleInput(), pendingOperation: null })).toBe(false);
   });
 
   it('allows an install that is exactly the minimum age old', () => {
@@ -103,20 +101,11 @@ describe('canRequestInAppReview', () => {
     ).toBe(true);
   });
 
-  it('blocks a disabled feature and a disabled operation', () => {
+  it('blocks a disabled feature', () => {
     expect(
       canRequestInAppReview({
         ...eligibleInput(),
         config: { ...DEFAULT_IN_APP_REVIEW_CONFIG, enabled: false }
-      })
-    ).toBe(false);
-    expect(
-      canRequestInAppReview({
-        ...eligibleInput(),
-        config: {
-          ...DEFAULT_IN_APP_REVIEW_CONFIG,
-          operations: { ...DEFAULT_IN_APP_REVIEW_CONFIG.operations, send: false }
-        }
       })
     ).toBe(false);
   });

@@ -5,7 +5,7 @@ import { useDispatch } from 'react-redux';
 import { useShouldShowNewsletterModalSelector } from 'src/store/newsletter/newsletter-selectors';
 import { useHasSeenRewardsAnnouncementSelector } from 'src/store/rewards/rewards-selectors';
 import { useHasSeenSaplingAnnouncementSelector } from 'src/store/sapling';
-import { clearPendingReviewAction, setLastReviewRequestedAtAction } from 'src/store/settings/settings-actions';
+import { setLastReviewRequestedAtAction } from 'src/store/settings/settings-actions';
 import {
   useIsAnyBackupMadeSelector,
   useLastReviewRequestedAtSelector,
@@ -21,8 +21,7 @@ import {
   getIsFirstWalletSession,
   hasReviewBeenAttemptedThisSession,
   hasSessionError,
-  markReviewAttempted,
-  subscribeSessionError
+  markReviewAttempted
 } from 'src/utils/in-app-review/in-app-review-session';
 import { readInstallTime } from 'src/utils/in-app-review/read-install-time';
 import { requestInAppReview } from 'src/utils/in-app-review/request-in-app-review';
@@ -33,19 +32,7 @@ import { useUpdatableRef } from './use-updatable-ref.hook';
 const REVIEW_REQUESTED_EVENT = 'review_requested';
 
 export const useInAppReviewSession = () => {
-  const dispatch = useDispatch();
-
   useInAppReviewConfig();
-
-  useEffect(() => {
-    if (hasSessionError()) {
-      dispatch(clearPendingReviewAction());
-    }
-
-    return subscribeSessionError(() => {
-      dispatch(clearPendingReviewAction());
-    });
-  }, [dispatch]);
 };
 
 export const useInAppReviewPrompt = () => {
@@ -53,7 +40,7 @@ export const useInAppReviewPrompt = () => {
   const isFocused = useIsFocused();
   const { trackEvent } = useAnalytics();
   const { config, isReady } = useInAppReviewConfig();
-  const pendingReviewOperation = usePendingReviewOperationSelector();
+  const lastQualifyingOperation = usePendingReviewOperationSelector();
   const qualifyingSuccessCount = useQualifyingSuccessCountSelector();
   const lastReviewRequestedAt = useLastReviewRequestedAtSelector();
   const shouldShowNewsletterModal = useShouldShowNewsletterModalSelector();
@@ -67,7 +54,7 @@ export const useInAppReviewPrompt = () => {
     config,
     isReady,
     isFocused,
-    pendingReviewOperation,
+    lastQualifyingOperation,
     qualifyingSuccessCount,
     lastReviewRequestedAt,
     announcementPending
@@ -81,9 +68,7 @@ export const useInAppReviewPrompt = () => {
         !snapshot.isFocused ||
         !snapshot.isReady ||
         snapshot.announcementPending ||
-        snapshot.pendingReviewOperation == null ||
         !snapshot.config.enabled ||
-        !snapshot.config.operations[snapshot.pendingReviewOperation] ||
         snapshot.qualifyingSuccessCount < snapshot.config.minSuccessfulOperations ||
         (snapshot.lastReviewRequestedAt != null &&
           Date.now() - snapshot.lastReviewRequestedAt < snapshot.config.cooldownDays * MS_IN_DAY)
@@ -99,20 +84,16 @@ export const useInAppReviewPrompt = () => {
 
       try {
         if (hasSessionError()) {
-          dispatch(clearPendingReviewAction());
-
           return;
         }
 
         const installTimeMs = await readInstallTime();
         const current = latestRef.current;
-        const operation = current.pendingReviewOperation;
 
         if (
           !current.isFocused ||
           !current.isReady ||
           current.announcementPending ||
-          operation == null ||
           !canRequestInAppReview({
             config: current.config,
             successfulOperationCount: current.qualifyingSuccessCount,
@@ -121,7 +102,6 @@ export const useInAppReviewPrompt = () => {
             isFirstSession: getIsFirstWalletSession(),
             sessionHasError: hasSessionError(),
             lastReviewRequestedAt: current.lastReviewRequestedAt,
-            pendingOperation: operation,
             reviewAttemptedThisSession: hasReviewBeenAttemptedThisSession()
           })
         ) {
@@ -136,7 +116,11 @@ export const useInAppReviewPrompt = () => {
         }
 
         dispatch(setLastReviewRequestedAtAction(Date.now()));
-        void trackEvent(REVIEW_REQUESTED_EVENT, AnalyticsEventCategory.General, { operation });
+        void trackEvent(
+          REVIEW_REQUESTED_EVENT,
+          AnalyticsEventCategory.General,
+          current.lastQualifyingOperation == null ? {} : { operation: current.lastQualifyingOperation }
+        );
       } finally {
         if (finishReviewCheck() && !requested) {
           void run();
@@ -147,21 +131,12 @@ export const useInAppReviewPrompt = () => {
     void run();
   }, [dispatch, trackEvent]);
 
-  // Confirmation is recorded after the user is already back on Wallet, so re-check while focused.
+  // Wallet remounts after unlock, so a focused re-check covers both a new eligibility and an unlock.
   useEffect(() => {
     if (!isFocused) {
       return;
     }
 
     tryRequest();
-  }, [
-    announcementPending,
-    config,
-    isFocused,
-    isReady,
-    lastReviewRequestedAt,
-    pendingReviewOperation,
-    qualifyingSuccessCount,
-    tryRequest
-  ]);
+  }, [announcementPending, config, isFocused, isReady, lastReviewRequestedAt, qualifyingSuccessCount, tryRequest]);
 };

@@ -14,23 +14,17 @@ it('closes a continued on-ramp overlay on a cold start', () => {
   expect(state.isShowLoader).toBe(false);
 });
 
-it('counts a qualifying success and arms the pending review', () => {
-  const state = settingsReducers(
-    settingsInitialState,
-    recordQualifyingSuccessAction({ operation: 'swap', armPrompt: true })
-  );
+it('counts a qualifying success and stores the operation', () => {
+  const state = settingsReducers(settingsInitialState, recordQualifyingSuccessAction({ operation: 'swap' }));
 
   expect(state.qualifyingSuccessCount).toBe(1);
   expect(state.pendingReviewOperation).toBe('swap');
 });
 
-it('counts a qualifying success without arming a prompt after a session error', () => {
-  const armed = settingsReducers(
-    settingsInitialState,
-    recordQualifyingSuccessAction({ operation: 'send', armPrompt: true })
-  );
-  const state = settingsReducers(armed, recordQualifyingSuccessAction({ operation: 'delegate', armPrompt: false }));
+it('counts a later qualifying success and keeps the latest operation', () => {
+  const first = settingsReducers(settingsInitialState, recordQualifyingSuccessAction({ operation: 'send' }));
+  const state = settingsReducers(first, recordQualifyingSuccessAction({ operation: 'delegate' }));
 
   expect(state.qualifyingSuccessCount).toBe(2);
-  expect(state.pendingReviewOperation).toBeNull();
+  expect(state.pendingReviewOperation).toBe('delegate');
 });
