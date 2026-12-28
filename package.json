@@ -109,7 +109,7 @@
     "react-native-gesture-handler": "^2.31.2",
     "react-native-get-random-values": "^2.0.0",
     "react-native-haptic-feedback": "^2.3.3",
-    "react-native-in-app-review": "4.4.2",
+    "react-native-in-app-review": "patch:react-native-in-app-review@npm%3A4.4.2#./patches/react-native-in-app-review+4.4.2.patch",
     "react-native-keychain": "^10.0.0",
     "react-native-orientation-locker": "^1.7.0",
     "react-native-permissions": "^5.4.4",

@@ -14166,6 +14166,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-in-app-review@patch:react-native-in-app-review@npm%3A4.4.2#./patches/react-native-in-app-review+4.4.2.patch::locator=temple-wallet%40workspace%3A.":
+  version: 4.4.2
+  resolution: "react-native-in-app-review@patch:react-native-in-app-review@npm%3A4.4.2#./patches/react-native-in-app-review+4.4.2.patch::version=4.4.2&hash=cec1c8&locator=temple-wallet%40workspace%3A."
+  checksum: 10c0/e58f5b2963a2049266b1f7bc5d1ab280be17325eaf37e87975f9f7a2f9789eedf3754a4d3ff13d2409c9b1367d79084aed8143f4580768d85d909ceab0fd49fb
+  languageName: node
+  linkType: hard
+
 "react-native-is-edge-to-edge@npm:^1.2.1":
   version: 1.2.1
   resolution: "react-native-is-edge-to-edge@npm:1.2.1"
@@ -16185,7 +16192,7 @@ react-native-randombytes@madfish-solutions/react-native-randombytes:
     react-native-gesture-handler: "npm:^2.31.2"
     react-native-get-random-values: "npm:^2.0.0"
     react-native-haptic-feedback: "npm:^2.3.3"
-    react-native-in-app-review: "npm:4.4.2"
+    react-native-in-app-review: "patch:react-native-in-app-review@npm%3A4.4.2#./patches/react-native-in-app-review+4.4.2.patch"
     react-native-keychain: "npm:^10.0.0"
     react-native-orientation-locker: "npm:^1.7.0"
     react-native-permissions: "npm:^5.4.4"
